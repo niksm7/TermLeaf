@@ -1,0 +1,4 @@
+1ad8460c095250463df019267d2f0067becd71ea4df9e47bdbaf9ce838517591  builds/Termleaf-Android.apk
+e96061f47c043b92cc90b2a4f0c2f6400813211f3c1a7dc8481057456dbcf3a9  builds/Termleaf-Chrome-Extension.zip
+9af36a840eccfcab808fc417eda89de656b4ba476493a2fbec7c9016c367a254  builds/Termleaf-iOS-Simulator.zip
+dfe04b2b1aac6029e4b89f707ad85f7029b595d0591f4bdd2fde5c0bbd27e146  builds/Termleaf-iPhone-Development.zip

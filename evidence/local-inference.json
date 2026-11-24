@@ -1,0 +1,12 @@
+{
+  "browser": "158.0.8127.88",
+  "requested": "local",
+  "availability": "unavailable",
+  "at": "2026-11-24T00:07:03.095Z",
+  "accepted": false,
+  "elapsedMs": 439,
+  "error": [
+    "AI: Local LanguageModel API not available in this environment. (AI/api-not-enabled)"
+  ],
+  "requests": []
+}

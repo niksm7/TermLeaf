@@ -1,0 +1,23 @@
+{
+  "device": "Desktop Chrome, fresh isolated profile",
+  "browser": "158.0.8127.88",
+  "route": "Prepared earlier",
+  "start": "2026-11-24T00:52:58.928Z",
+  "checks": {
+    "fiveMinuteAutomationSeconds": 0.62,
+    "twoTakes": true,
+    "versionedNumericsAndRestart": true,
+    "historyTwoTakes": true,
+    "webOfflineReload": "Browser network emulation",
+    "narrow320": true,
+    "importRestoresSourceAndDraft": true,
+    "warmOpenMs": {
+      "samples": 12,
+      "p50": 17,
+      "p95": 39
+    },
+    "modelAvailability": "unavailable"
+  },
+  "passed": true,
+  "errors": []
+}

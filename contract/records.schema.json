@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Termleaf notebook v1",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "theme": {
+      "type": "string"
+    },
+    "question": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "text",
+              "figure",
+              "image",
+              "audio",
+              "pdf"
+            ]
+          },
+          "origin": {
+            "type": "string"
+          },
+          "locator": {
+            "type": "string"
+          },
+          "rights": {
+            "type": "string"
+          },
+          "descriptionBy": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "contentHash": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "asset": {
+            "type": "string"
+          },
+          "preview": {
+            "type": "string"
+          },
+          "mime": {
+            "type": "string"
+          },
+          "box": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "timeMs": {
+            "type": "integer"
+          },
+          "replaces": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "topic",
+          "text",
+          "kind",
+          "origin",
+          "locator",
+          "rights",
+          "descriptionBy"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 500
+    },
+    "focus": {
+      "type": "string"
+    },
+    "page": {
+      "type": "string"
+    },
+    "draft": {
+      "type": "string"
+    },
+    "cursor": {
+      "type": "integer"
+    },
+    "rev": {
+      "type": "integer"
+    },
+    "change": {
+      "type": "string"
+    },
+    "ancestors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "edited": {
+      "type": "string"
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "selection": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "kind": {
+                  "enum": [
+                    "number",
+                    "choice",
+                    "short"
+                  ]
+                },
+                "key": {
+                  "type": "string"
+                },
+                "choices": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "guide": {
+                  "type": "string"
+                },
+                "provenance": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "question",
+                "sources",
+                "kind",
+                "key",
+                "guide",
+                "provenance"
+              ]
+            },
+            "minItems": 1
+          },
+          "answers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "ratings": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "index": {
+            "type": "integer"
+          },
+          "submitted": {
+            "type": "boolean"
+          },
+          "revealed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "mode",
+          "selection",
+          "items",
+          "answers",
+          "ratings",
+          "flags",
+          "index",
+          "submitted",
+          "revealed"
+        ]
+      }
+    },
+    "takes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "feedback": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "source",
+          "feedback",
+          "at",
+          "prompt"
+        ]
+      }
+    },
+    "rehearsal": {
+      "type": "string"
+    },
+    "rehearsing": {
+      "type": "string"
+    },
+    "plan": {
+      "type": "string"
+    },
+    "due": {
+      "type": "string"
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "route": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "source",
+          "route"
+        ]
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft",
+          "source",
+          "at"
+        ]
+      }
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "theme",
+    "question",
+    "sources",
+    "focus",
+    "page",
+    "draft",
+    "cursor",
+    "rev",
+    "change",
+    "ancestors",
+    "edited",
+    "tests",
+    "takes",
+    "rehearsal",
+    "rehearsing",
+    "plan",
+    "due",
+    "suggestions",
+    "history"
+  ]
+}

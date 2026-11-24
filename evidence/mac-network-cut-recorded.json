@@ -1,0 +1,39 @@
+{
+  "events": [
+    {
+      "name": "Armed. Waiting for the Mac to disconnect.",
+      "at": "2026-11-24T00:46:29.705Z",
+      "online": true,
+      "visibility": "visible",
+      "focused": false
+    },
+    {
+      "name": "Fresh source saved after disconnect",
+      "at": "2026-11-24T00:46:44.179Z",
+      "online": false,
+      "visibility": "hidden",
+      "focused": false,
+      "readings": [
+        48,
+        53
+      ]
+    },
+    {
+      "name": "Firebase returned a question on this device",
+      "at": "2026-11-24T00:46:58.263Z",
+      "online": false,
+      "visibility": "hidden",
+      "focused": false,
+      "latencyMs": 11004,
+      "review": "Review the question\nOn this device\nBased on the provided data, what is the change in water level between the first and second visit?\n\nOn the first visit, the water level was 48 cm. On the second visit, the water level was 53 cm.\n\nThe water level increased by 5 cm (53 cm - 48 cm = 5 cm) between the first and second visit. The measurements were taken using the same marked pole, indicating a consistent method of assessment.\n\nAccept and practice\nClose"
+    },
+    {
+      "name": "Passed \u00b7 saved offline practice",
+      "at": "2026-11-24T00:47:08.240Z",
+      "online": false,
+      "visibility": "hidden",
+      "focused": false,
+      "summary": "FIELD NOTEBOOK\nPractice\n1 of 1 selected topics sampled\nSAVED ATTEMPT\nPractice review\n\nReview your answer against the source.\n\n1. Based on the provided data, what is the change in water level between the first and second visit?\nYour answer \u00b7 The change was 5 cm, from 48 cm to 53 cm.\n\nThe water level increased by 5 cm (53 cm - 48 cm = 5 cm) between the first and second visit. The measurements were taken using the same marked pole, indicating a consistent method of assessment.\n\nField log \u00b7 entry 2 \u00b7 v1\nSelf-review\nDispute answer\nRehearse this\nRetry a concept\nNew set"
+    }
+  ]
+}

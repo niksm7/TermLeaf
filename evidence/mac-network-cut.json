@@ -1,0 +1,31 @@
+{
+  "events": [
+    {
+      "name": "Armed. Waiting for the Mac to disconnect.",
+      "at": "2026-11-24T00:10:20.848Z",
+      "online": true
+    },
+    {
+      "name": "Fresh source saved after disconnect",
+      "at": "2026-11-24T00:10:41.693Z",
+      "online": false,
+      "readings": [
+        54,
+        63
+      ]
+    },
+    {
+      "name": "Firebase returned a question on this device",
+      "at": "2026-11-24T00:10:44.571Z",
+      "online": false,
+      "latencyMs": 2818,
+      "review": "Review the question\nOn this device\nWhat was the water level on the second visit, according to the provided data?\n\nOn the second visit, the water level was 63 cm.\n\nThe source states that on the second visit, the water level was 63 cm.\n\nAccept and practice\nClose"
+    },
+    {
+      "name": "Passed \u00b7 saved offline practice",
+      "at": "2026-11-24T00:10:45.094Z",
+      "online": false,
+      "summary": "FIELD NOTEBOOK\nPractice\nSAVED ATTEMPT\nPractice review\n\nReview your answer against the source.\n\n1. What was the water level on the second visit, according to the provided data?\nYour answer \u00b7 The change was 9 cm, from 54 cm to 63 cm.\n\nThe source states that on the second visit, the water level was 63 cm. \u2014 On the second visit, the water level was 63 cm.\n\nField log \u00b7 entry 2 \u00b7 v1\nSelf-review\nDispute answer\nRehearse this\nRetry a concept\nNew set"
+    }
+  ]
+}

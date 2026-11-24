@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Termleaf · Capture</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <main class="stack">
+      <div class="brand">
+        <img alt="" src="brand/termleaf-mark.svg" />Termleaf
+      </div>
+      <h1>Pin a source</h1>
+      <p>
+        Select words in the current tab or crop a figure. Keep each pin with
+        your question.
+      </p>
+      <div class="chips">
+        <button id="selection">Capture selection</button
+        ><button id="figure">Capture figure</button>
+      </div>
+      <form id="pinForm" class="stack">
+        <label>Notebook<select id="target"></select></label
+        ><label id="newLabel"
+          >New notebook title<input
+            id="name"
+            value="My course notebook"
+            required /></label
+        ><label
+          >My question<input
+            id="prompt"
+            required
+            placeholder="What do you want to understand?" /></label
+        ><label
+          >Source title<input
+            id="title"
+            required
+            placeholder="Handout or lecture title"
+        /></label>
+        <section id="crop" class="smallstack" hidden>
+          <strong>Crop the figure</strong
+          ><small>Drag on the preview or enter percentages below.</small
+          ><canvas id="preview" aria-label="Screenshot crop preview"></canvas>
+          <div class="coords">
+            <label
+              >Left %<input
+                id="x"
+                type="number"
+                min="0"
+                max="99"
+                value="10" /></label
+            ><label
+              >Top %<input
+                id="y"
+                type="number"
+                min="0"
+                max="99"
+                value="10" /></label
+            ><label
+              >Width %<input
+                id="w"
+                type="number"
+                min="1"
+                max="100"
+                value="80" /></label
+            ><label
+              >Height %<input id="h" type="number" min="1" max="100" value="80"
+            /></label>
+          </div>
+        </section>
+        <label
+          >Quote or figure description<textarea
+            id="quote"
+            required
+            placeholder="Paste text here if the page blocks capture."
+          ></textarea></label
+        ><label
+          >Page, figure or time marker<input
+            id="location"
+            value="Selected passage"
+            required /></label
+        ><button class="primary" type="submit">Save pin</button>
+      </form>
+      <p id="message" role="status"></p>
+      <section id="pinned" class="paper"></section>
+      <div class="actions">
+        <button id="export">Export notebook</button
+        ><button id="open">Open notebook</button>
+      </div>
+    </main>
+    <script src="panel.js"></script>
+  </body>
+</html>

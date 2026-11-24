@@ -1,0 +1,31 @@
+{
+  "events": [
+    {
+      "name": "Armed. Waiting for the Mac to disconnect.",
+      "at": "2026-11-24T00:40:50.895Z",
+      "online": true
+    },
+    {
+      "name": "Fresh source saved after disconnect",
+      "at": "2026-11-24T00:41:11.245Z",
+      "online": false,
+      "readings": [
+        49,
+        57
+      ]
+    },
+    {
+      "name": "Firebase returned a question on this device",
+      "at": "2026-11-24T00:41:18.087Z",
+      "online": false,
+      "latencyMs": 3871,
+      "review": "Review the question\nOn this device\nAccording to the provided data, how much did the water level increase between the first and second visits?\n\nOn the first visit, the water level was 49 cm. On the second visit, the water level was 57 cm.\n\nTo determine the water level increase, subtract the first water level from the second. 57 cm - 49 cm = 8 cm.\n\nAccept and practice\nClose"
+    },
+    {
+      "name": "Passed \u00b7 saved offline practice",
+      "at": "2026-11-24T00:41:28.241Z",
+      "online": false,
+      "summary": "FIELD NOTEBOOK\nPractice\n1 of 1 selected topics sampled\nSAVED ATTEMPT\nPractice review\n\nReview your answer against the source.\n\n1. According to the provided data, how much did the water level increase between the first and second visits?\nYour answer \u00b7 The change was 8 cm, from 49 cm to 57 cm.\n\nTo determine the water level increase, subtract the first water level from the second. 57 cm - 49 cm = 8 cm.\n\nField log \u00b7 entry 2 \u00b7 v1\nSelf-review\nDispute answer\nRehearse this\nRetry a concept\nNew set"
+    }
+  ]
+}

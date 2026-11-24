@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-24T00:36:43.356Z",
+  "checks": {
+    "pdfPage2RenderedAndExtracted": true,
+    "syntheticAudioRecorded": true,
+    "singlePageOnly": true,
+    "textOnlyNoAudioOrImage": true,
+    "concurrentEditsKept": true,
+    "rejectedPacksPreserveWork": true,
+    "takeDeleted": true
+  },
+  "passed": true
+}

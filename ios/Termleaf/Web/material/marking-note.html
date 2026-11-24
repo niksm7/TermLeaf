@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build an explanation · Termleaf course material</title><style>
+:root { color-scheme:light;--paper:#fcfaf4;--ink:#20392f;--muted:#4f6258;--line:#c7cbbd;--accent:#87401f;--wash:#e8eee2;font:100%/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#ecece3}
+main{max-width:62rem;margin:2rem auto;background:var(--paper);padding:clamp(1.25rem,5vw,4.5rem);border-top:6px solid var(--ink);box-shadow:0 .25rem 1.75rem #192b2010}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:.8rem}
+header strong{font:600 1.12rem Georgia,serif} header span,footer{color:var(--muted);font-size:.88rem}
+h1,h2,h3,p,ul,figure,blockquote,ol,dl{margin:0}
+h1,h2,h3,blockquote{font-family:Georgia,"Times New Roman",serif;font-weight:normal;line-height:1.15;letter-spacing:-.025em}
+h1{font-size:clamp(2.65rem,7vw,4.875rem);max-width:16ch;margin:.18em 0}
+h2{font-size:clamp(1.65rem,3vw,2.25rem);margin:1.1em 0 .4em}
+h3{font-size:1.45rem;margin-bottom:.35rem}
+p{max-width:68ch}
+.intro{font-size:1.125rem;color:var(--muted);max-width:58ch}
+.kicker,.ref{font:650 .78rem/1.5 system-ui,sans-serif;color:var(--accent);letter-spacing:.075em;text-transform:uppercase}
+.kicker{margin-top:2rem}
+figure,.note{margin:1.75rem 0;border:1px solid var(--line);border-radius:.55rem;overflow:hidden}
+figure{background:#fffef9}
+.fighead,.note{padding:1.2rem clamp(1rem,3.5vw,2rem)}
+.fighead h2{margin:.18em 0 0}
+figcaption{border-top:1px solid var(--line);padding:1rem clamp(1rem,3.5vw,2rem);font-size:.94rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+.note{background:var(--wash);margin:1.35rem 0}
+.note h2{margin:.08em 0 .35em}
+table{border-collapse:collapse;width:100%;max-width:42rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);margin-bottom:.45rem} th,td{text-align:left;padding:.55em .5em;border-bottom:1px solid var(--line)} thead th{background:var(--wash)}
+a{color:#1f5744;text-underline-offset:.19em} a:focus-visible{outline:3px solid #a54b21;outline-offset:3px}
+:target{scroll-margin-top:1rem}
+.steps,.timeline{padding:0;list-style:none;margin:1.5rem 0}
+.steps li,.timeline li{display:grid;grid-template-columns:minmax(4.5rem,1fr) 4fr;gap:1rem;border-top:1px solid var(--line);padding:1.15rem 0}
+.steps li:last-child,.timeline li:last-child{border-bottom:1px solid var(--line)}
+.steps .ref,.timeline time{color:var(--accent);font-weight:650}
+.timeline time{font-family:Georgia,serif;font-size:1.55rem}
+blockquote{font-size:clamp(1.35rem,3vw,1.95rem);margin:.65rem 0 .55rem;max-width:36ch}
+.ledger-wrap{margin:1.65rem 0;padding:1.3rem clamp(1rem,4vw,2rem);background:#efeadd;border-left:4px double #695a46}
+footer{margin-top:2.25rem;border-top:1px solid var(--line);padding-top:1rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media(max-width:40rem){main{margin:0;border-radius:0}.steps li,.timeline li{grid-template-columns:1fr;gap:.15rem}.kicker{margin-top:1.2rem}}
+@media print{body,main{background:white}main{box-shadow:none;margin:0;padding:.2in;max-width:none}figure,table,.note,.steps li,.timeline li{break-inside:avoid}a{color:inherit}}
+</style></head>
+<body><main><header><strong>Termleaf course material</strong><span>Science · Heat transfer</span></header>
+<div class="kicker">Marking note</div><h1>Build an explanation</h1>
+<p class="intro">Use the two-cup experiment to answer the question “Why did the covered cup stay warmer?” Decide how much of your explanation the readings can support.</p>
+<ol class="steps">
+<li id="comparison"><span class="ref">Point 1</span><div><h3>Compare like with like</h3><p>Choose one time. Give both measured temperatures at that time and identify which cup was warmer. Include the units so a reader can check your claim.</p></div></li>
+<li id="meaning"><span class="ref">Point 2</span><div><h3>Connect the comparison to cooling</h3><p>Both cups started at the same temperature. Use that starting point to explain which cup cooled less during the interval.</p></div></li>
+<li id="evidence-limit"><span class="ref">Point 3</span><div><h3>Name the limit of the evidence</h3><p>Temperature readings alone cannot isolate evaporation from other ways heat leaves the cups. A lid may reduce evaporation, but this experiment did not measure how much water evaporated.</p></div></li>
+</ol>
+<aside class="note"><h2>Follow-up for discussion</h2><p>What extra measurement could help you estimate the amount of water that evaporated from each cup?</p></aside>
+<footer><span>Original fictional classroom material · Free to clip and adapt</span><a href="cooling.html#figure-2">Return to Figure 2</a></footer></main></body></html>

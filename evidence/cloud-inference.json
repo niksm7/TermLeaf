@@ -1,0 +1,21 @@
+{
+  "browser": "158.0.8127.88",
+  "requested": "cloud",
+  "availability": "unavailable",
+  "at": "2026-11-24T00:07:02.409Z",
+  "accepted": false,
+  "elapsedMs": 4271,
+  "error": [
+    "HTTP 429. The provider reported depleted project prepayment credits."
+  ],
+  "requests": [
+    {
+      "host": "content-firebaseappcheck.googleapis.com",
+      "status": 200
+    },
+    {
+      "host": "firebasevertexai.googleapis.com",
+      "status": 429
+    }
+  ]
+}

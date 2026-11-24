@@ -1,0 +1,24 @@
+{
+  "events": [
+    {
+      "name": "Armed. Waiting for the Mac to disconnect.",
+      "at": "2026-11-24T00:38:24.919Z",
+      "online": true
+    },
+    {
+      "name": "Fresh source saved after disconnect",
+      "at": "2026-11-24T00:39:20.048Z",
+      "online": false,
+      "readings": [
+        49,
+        56
+      ]
+    },
+    {
+      "name": "Test stopped",
+      "at": "2026-11-24T00:40:08.257Z",
+      "online": true,
+      "reason": "Error: Strict offline route could not be confirmed."
+    }
+  ]
+}

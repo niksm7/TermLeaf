@@ -1,0 +1,18 @@
+node_modules/
+.env*
+.firebase/
+*debug.log
+.gradle/
+local.properties
+DerivedData/
+xcuserdata/
+**/build/
+.DS_Store
+
+# Device-specific signing material stays on the developer Mac.
+/builds/Termleaf-iPhone-Development.zip
+*.mobileprovision
+*.p12
+*.p8
+*.jks
+*.keystore

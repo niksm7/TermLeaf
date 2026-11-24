@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two cups cooling · Termleaf course material</title><style>
+:root { color-scheme:light;--paper:#fcfaf4;--ink:#20392f;--muted:#4f6258;--line:#c7cbbd;--accent:#87401f;--wash:#e8eee2;font:100%/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#ecece3}
+main{max-width:62rem;margin:2rem auto;background:var(--paper);padding:clamp(1.25rem,5vw,4.5rem);border-top:6px solid var(--ink);box-shadow:0 .25rem 1.75rem #192b2010}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:.8rem}
+header strong{font:600 1.12rem Georgia,serif} header span,footer{color:var(--muted);font-size:.88rem}
+h1,h2,h3,p,ul,figure,blockquote,ol,dl{margin:0}
+h1,h2,h3,blockquote{font-family:Georgia,"Times New Roman",serif;font-weight:normal;line-height:1.15;letter-spacing:-.025em}
+h1{font-size:clamp(2.65rem,7vw,4.875rem);max-width:16ch;margin:.18em 0}
+h2{font-size:clamp(1.65rem,3vw,2.25rem);margin:1.1em 0 .4em}
+h3{font-size:1.45rem;margin-bottom:.35rem}
+p{max-width:68ch}
+.intro{font-size:1.125rem;color:var(--muted);max-width:58ch}
+.kicker,.ref{font:650 .78rem/1.5 system-ui,sans-serif;color:var(--accent);letter-spacing:.075em;text-transform:uppercase}
+.kicker{margin-top:2rem}
+figure,.note{margin:1.75rem 0;border:1px solid var(--line);border-radius:.55rem;overflow:hidden}
+figure{background:#fffef9}
+.fighead,.note{padding:1.2rem clamp(1rem,3.5vw,2rem)}
+.fighead h2{margin:.18em 0 0}
+figcaption{border-top:1px solid var(--line);padding:1rem clamp(1rem,3.5vw,2rem);font-size:.94rem;color:var(--muted)}
+svg{display:block;width:100%;height:auto}
+.note{background:var(--wash);margin:1.35rem 0}
+.note h2{margin:.08em 0 .35em}
+table{border-collapse:collapse;width:100%;max-width:42rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--muted);margin-bottom:.45rem} th,td{text-align:left;padding:.55em .5em;border-bottom:1px solid var(--line)} thead th{background:var(--wash)}
+a{color:#1f5744;text-underline-offset:.19em} a:focus-visible{outline:3px solid #a54b21;outline-offset:3px}
+:target{scroll-margin-top:1rem}
+.steps,.timeline{padding:0;list-style:none;margin:1.5rem 0}
+.steps li,.timeline li{display:grid;grid-template-columns:minmax(4.5rem,1fr) 4fr;gap:1rem;border-top:1px solid var(--line);padding:1.15rem 0}
+.steps li:last-child,.timeline li:last-child{border-bottom:1px solid var(--line)}
+.steps .ref,.timeline time{color:var(--accent);font-weight:650}
+.timeline time{font-family:Georgia,serif;font-size:1.55rem}
+blockquote{font-size:clamp(1.35rem,3vw,1.95rem);margin:.65rem 0 .55rem;max-width:36ch}
+.ledger-wrap{margin:1.65rem 0;padding:1.3rem clamp(1rem,4vw,2rem);background:#efeadd;border-left:4px double #695a46}
+footer{margin-top:2.25rem;border-top:1px solid var(--line);padding-top:1rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+@media(max-width:40rem){main{margin:0;border-radius:0}.steps li,.timeline li{grid-template-columns:1fr;gap:.15rem}.kicker{margin-top:1.2rem}}
+@media print{body,main{background:white}main{box-shadow:none;margin:0;padding:.2in;max-width:none}figure,table,.note,.steps li,.timeline li{break-inside:avoid}a{color:inherit}}
+</style></head>
+<body><main><header><strong>Termleaf course material</strong><span>Science · Heat transfer</span></header>
+<div class="kicker">Experiment sheet</div><h1>Two cups cooling</h1>
+<p class="intro">Two cups begin at the same temperature. Does the difference between them stay the same as the water cools?</p>
+<figure id="figure-2"><div class="fighead"><span class="ref">Figure 2</span><h2>Cooling over twenty minutes</h2></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 310" role="img" aria-labelledby="graph-title graph-desc">
+<title id="graph-title">Cooling of the covered and open cups</title>
+<desc id="graph-desc">Water temperature in degrees Celsius against minutes. Both begin at 80. At 10 minutes the covered cup is 68 and the open cup 60. At 20 minutes the covered cup is 58 and the open cup 46. Circles and a solid line indicate the covered cup; diamonds and a dashed line indicate the open cup.</desc>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#3e5147">
+<text x="68" y="26">Water temperature (°C)</text>
+<g stroke="#dedfd3" fill="none"><path d="M70 56H507M70 102H507M70 148H507M70 194H507M70 240H507"/></g>
+<g text-anchor="end"><text x="58" y="62">80</text><text x="58" y="108">70</text><text x="58" y="154">60</text><text x="58" y="200">50</text><text x="58" y="246">40</text></g>
+<path d="M70 56V240H507" fill="none" stroke="#89988b" stroke-width="2"/>
+<g text-anchor="middle"><text x="82" y="266">0</text><text x="287" y="266">10</text><text x="492" y="266">20</text><text x="285" y="297">Time (minutes)</text></g>
+<path d="M82 56 287 111.2 492 157.2" fill="none" stroke="#2b6348" stroke-width="4"/>
+<path d="M82 56 287 148 492 212.4" fill="none" stroke="#a34c2d" stroke-dasharray="9 6" stroke-width="4"/>
+<g fill="#fffef9" stroke="#2b6348" stroke-width="3"><circle cx="82" cy="56" r="7"/><circle cx="287" cy="111.2" r="6"/><circle cx="492" cy="157.2" r="6"/></g>
+<g fill="#a34c2d"><path d="m82 51 5 5-5 5-5-5z"/><path d="m287 141 7 7-7 7-7-7z"/><path d="m492 205.4 7 7-7 7-7-7z"/></g>
+<g font-weight="650"><text x="507" y="162" fill="#23573d">Covered · 58 °C</text><text x="507" y="219" fill="#8a3c21">Open · 46 °C</text></g>
+</g></svg>
+<figcaption>Each mark is one thermometer reading. The solid line joins the covered-cup readings. The dashed line joins the open-cup readings.</figcaption></figure>
+<section id="readings"><h2>Readings</h2><table><caption>Table 1 · Water temperature (°C)</caption>
+<thead><tr><th scope="col">Time (min)</th><th scope="col">Covered (°C)</th><th scope="col">Open (°C)</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>80</td><td>80</td></tr><tr><th scope="row">10</th><td>68</td><td>60</td></tr><tr id="reading-20"><th scope="row">20</th><td>58</td><td>46</td></tr></tbody></table></section>
+<section id="method"><h2>How we measured</h2><p>We poured equal volumes of hot water into matching cups and put a lid on one cup. The cups sat side by side. We recorded the temperature at the start, after ten minutes and after twenty minutes. We did not weigh the cups or collect water vapour.</p></section>
+<footer><span>Original fictional classroom material · Free to clip and adapt</span><a href="marking-note.html">Read the marking note</a></footer></main></body></html>

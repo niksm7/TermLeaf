@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-24",
+  "freshDirectory": true,
+  "node": "24.11.1",
+  "npmCi": "offline, lockfile and existing package cache",
+  "typescript": true,
+  "webBuild": true,
+  "distByteForByteEqual": true,
+  "cache": "termleaf-86c33bc66ae4",
+  "wrongFirebaseTargetRejected": true
+}

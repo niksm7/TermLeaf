@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Termleaf field test recording</title
+  ><style>
+    body {
+      font: 16px system-ui;
+      margin: 0;
+      color: #234b3b;
+      background: #f3f5ed;
+    }
+    header {
+      padding: 10px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+    }
+    button {
+      font: inherit;
+      padding: 6px 12px;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: calc(100vh - 64px);
+      border: 0;
+    }
+    output {
+      font-weight: 600;
+    }
+  </style>
+  <header>
+    <strong>Termleaf · physical network test</strong
+    ><output id="stage">Ready to start the test.</output
+    ><button id="arm">Prepare test</button>
+  </header>
+  <iframe title="Termleaf study notebook" src="/index.html"></iframe>
+  <script>
+    const frame = document.querySelector("iframe"),
+      stage = document.querySelector("output"),
+      doc = () => frame.contentDocument,
+      sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let evidence = { events: [] };
+    let priorFrame = "",
+      busy = false;
+    async function capture() {
+      if (busy || location.port !== "4179") return;
+      busy = true;
+      try {
+        const d = doc();
+        if (!d.body) return;
+        const c = d.body.cloneNode(true);
+        c.querySelectorAll("script").forEach((s) => s.remove());
+        const inputs = d.querySelectorAll("input,textarea,select");
+        c.querySelectorAll("input,textarea,select").forEach((t, i) => {
+          const real = inputs[i];
+          if (t.tagName === "TEXTAREA") t.textContent = real.value;
+          else if (t.tagName === "SELECT")
+            Array.from(t.options).forEach((o, i) =>
+              o.toggleAttribute("selected", i === real.selectedIndex),
+            );
+          else {
+            t.setAttribute("value", real.type === "file" ? "" : real.value);
+            t.toggleAttribute("checked", real.checked);
+          }
+        });
+        const html = c.innerHTML,
+          signature = html + stage.textContent + navigator.onLine;
+        if (signature === priorFrame) return;
+        priorFrame = signature;
+        await fetch("/frame", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Termleaf-Test": "mac-offline",
+          },
+          body: JSON.stringify({
+            at: Date.now(),
+            html,
+            stage: stage.textContent,
+            online: navigator.onLine,
+            scroll: frame.contentWindow.scrollY,
+          }),
+        });
+      } finally {
+        busy = false;
+      }
+    }
+    if (location.port === "4179") setInterval(capture, 180);
+    async function log(name, detail = {}) {
+      stage.textContent = name;
+      evidence.events.push({
+        name,
+        at: new Date().toISOString(),
+        online: navigator.onLine,
+        visibility: document.visibilityState,
+        focused: document.hasFocus(),
+        ...detail,
+      });
+      await capture();
+      await fetch("/proof-events", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Termleaf-Test": "mac-offline",
+        },
+        body: JSON.stringify(evidence),
+      });
+    }
+    async function find(sel) {
+      const start = Date.now();
+      while (Date.now() - start < 90000) {
+        const e = doc().querySelector(sel);
+        if (e) return e;
+        const err = doc().querySelector("dialog .err");
+        if (err) throw Error(err.textContent);
+        await sleep(150);
+      }
+      throw Error("Timed out at " + sel);
+    }
+    async function press(action) {
+      (await find('[data-a="' + action + '"]')).click();
+    }
+    function fill(id, value) {
+      const f = doc().getElementById(id);
+      f.value = value;
+      f.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    document.querySelector("#arm").onclick = async (e) => {
+      e.target.disabled = true;
+      try {
+        await press("material");
+        await find("#passage");
+        fill("bookTitle", "Field notebook");
+        fill("question", "How did the readings change between visits?");
+        fill("sourceTitle", "My field measurements");
+        fill("locator", "Field log · entry 2");
+        await log("Armed. Waiting for the Mac to disconnect.");
+        if (navigator.onLine)
+          await new Promise((r) =>
+            addEventListener("offline", r, { once: true }),
+          );
+        if (navigator.onLine)
+          throw Error("A live network route is still available.");
+        const sample = crypto.getRandomValues(new Uint16Array(2));
+        const m = 37 + (sample[0] % 20),
+          n = m + 4 + (sample[1] % 8);
+        const excerpt =
+          "On the first visit, the water level was " +
+          m +
+          " cm. On the second visit, the water level was " +
+          n +
+          " cm. Both readings used the same marked pole.";
+        fill("passage", excerpt);
+        doc().querySelector("#materialForm button[type=submit]").click();
+        await find("#draft");
+        fill("draft", "The level rose from " + m + " cm to " + n + " cm.");
+        await log("Fresh source saved after disconnect", { readings: [m, n] });
+        if (location.hash === "#record") await sleep(2100);
+        await press("ai");
+        await find('[data-a="generate:local"]');
+        const start = performance.now();
+        await press("generate:local");
+        await find("[data-a=accept]");
+        const ms = Math.round(performance.now() - start),
+          review = doc().querySelector("dialog").innerText;
+        if (navigator.onLine || !review.includes("On this device"))
+          throw Error("Strict offline route could not be confirmed.");
+        await log("Firebase returned a question on this device", {
+          latencyMs: ms,
+          review,
+        });
+        if (location.hash === "#record") await sleep(4500);
+        await press("accept");
+        await find("#answer");
+        fill(
+          "answer",
+          "The change was " +
+            (n - m) +
+            " cm, from " +
+            m +
+            " cm to " +
+            n +
+            " cm.",
+        );
+        if (location.hash === "#record") await sleep(2000);
+        await press("next");
+        await find("[data-a=retry]");
+        if (navigator.onLine)
+          throw Error("Network returned before practice ended.");
+        await log("Passed · saved offline practice", {
+          summary: doc().querySelector("main").innerText,
+        });
+      } catch (err) {
+        await log("Test stopped", { reason: String(err) });
+      }
+    };
+    if (location.hash === "#record")
+      frame.addEventListener(
+        "load",
+        () => document.querySelector("#arm").click(),
+        { once: true },
+      );
+  </script>
+</html>

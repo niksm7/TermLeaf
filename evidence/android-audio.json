@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-24T00:42:26.391Z",
+  "device": "Android API 36 emulator",
+  "checks": {
+    "deniedFallsBackToTyping": true,
+    "nativeAAC": true,
+    "takeWithAudioSaved": true
+  },
+  "passed": true,
+  "microphonePermissionRestored": true
+}

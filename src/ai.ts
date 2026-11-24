@@ -1,0 +1,107 @@
+import { initializeApp, getApps, type FirebaseOptions } from "firebase/app";
+import {
+  getAI,
+  getGenerativeModel,
+  GoogleAIBackend,
+  InferenceMode,
+  InferenceSource,
+} from "firebase/ai";
+import {
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider,
+} from "firebase/app-check";
+import { native, bridge } from "./native";
+declare const __CONFIG__: (FirebaseOptions & { siteKey?: string }) | null;
+export async function status() {
+  if (native) return bridge("modelStatus");
+  const lm = (globalThis as any).LanguageModel;
+  return lm
+    ? String(
+        await lm.availability({
+          expectedInputs: [{ type: "text", languages: ["en"] }],
+          expectedOutputs: [{ type: "text", languages: ["en"] }],
+        }),
+      )
+    : "unavailable";
+}
+export type Attachment = { mimeType: string; data: string };
+export async function generate(
+  route: "local" | "cloud",
+  text: string,
+  progress: (n: number) => void,
+  signal?: AbortSignal,
+  media?: Attachment,
+) {
+  if (media && (route !== "cloud" || media.data.length > 12 * 1024 * 1024))
+    throw Error("This attachment exceeds the cloud action limit.");
+  if (route === "cloud" && !navigator.onLine)
+    throw Error("Reconnect to send this material. You can continue offline.");
+  if (native)
+    return JSON.parse(
+      await bridge(
+        media ? "cloudMedia" : route,
+        media ? JSON.stringify({ text, ...media }) : text,
+      ),
+    ) as { text: string; route: string };
+  if (!__CONFIG__ || __CONFIG__.projectId !== "termleaf-515623")
+    throw Error(
+      "The registered Termleaf Firebase configuration is needed for this action.",
+    );
+  if (
+    route === "cloud" &&
+    (!__CONFIG__.siteKey ||
+      !window.isSecureContext ||
+      location.protocol === "chrome-extension:")
+  )
+    throw Error(
+      "Cloud preparation requires the registered secure Termleaf web app and App Check.",
+    );
+  // Firebase AI reads App Check when the service is constructed. Keep local and cloud clients independent.
+  const name = "Termleaf-" + route;
+  const app = getApps().find((candidate) => candidate.name === name) || initializeApp(__CONFIG__, name);
+  if (route === "cloud" && !(globalThis as any).__termleafAttested) {
+    initializeAppCheck(app, {
+      provider: new ReCaptchaEnterpriseProvider(__CONFIG__.siteKey!),
+      isTokenAutoRefreshEnabled: false,
+    });
+    (globalThis as any).__termleafAttested = true;
+  }
+  const ai = getAI(app, {
+    backend: new GoogleAIBackend(),
+    useLimitedUseAppCheckTokens: true,
+  });
+  const model = getGenerativeModel(
+    ai,
+    route === "local"
+      ? {
+          mode: InferenceMode.ONLY_ON_DEVICE,
+          onDeviceParams: {
+            createOptions: {
+              expectedInputs: [{ type: "text", languages: ["en"] }],
+              expectedOutputs: [{ type: "text", languages: ["en"] }],
+            },
+          },
+        }
+      : {
+          mode: InferenceMode.ONLY_IN_CLOUD,
+          inCloudParams: { model: "gemini-3.5-flash-lite" },
+        },
+  );
+  if (route === "local") await model.initializeDeviceModel(progress);
+  const { response } = await model.generateContent(
+    media ? [text, { inlineData: media }] : text,
+    { signal, timeout: 60000 },
+  );
+  if (
+    route === "local" &&
+    response.inferenceSource !== InferenceSource.ON_DEVICE
+  )
+    throw Error("The SDK did not confirm on-device inference.");
+  return {
+    text: response.text(),
+    route:
+      response.inferenceSource === InferenceSource.ON_DEVICE
+        ? "On this device"
+        : "Cloud with permission",
+  };
+}

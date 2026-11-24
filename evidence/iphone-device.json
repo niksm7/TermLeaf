@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-24",
+  "device": "Physical iPhone 17",
+  "bundle": "study.termleaf.notebook",
+  "developmentSigned": true,
+  "signatureVerified": true,
+  "install": "Succeeded",
+  "launch": "Denied",
+  "lastReason": "Device was locked",
+  "earlierReason": "Security or development trust",
+  "deviceInference": "Unverified"
+}

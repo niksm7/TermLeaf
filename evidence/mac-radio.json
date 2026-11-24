@@ -1,0 +1,9 @@
+{
+  "interface": "Wi-Fi",
+  "before": "On",
+  "started": "2026-11-24T00:10:41.131202+00:00",
+  "during": "Off",
+  "disconnectedProbeExit": 28,
+  "restored": "On",
+  "finished": "2026-11-24T00:10:45.276325+00:00"
+}

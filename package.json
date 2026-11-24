@@ -1,0 +1,25 @@
+{
+  "name": "termleaf",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "start": "node tools/serve.mjs",
+    "check": "tsc --noEmit",
+    "test": "node tools/acceptance.mjs"
+  },
+  "dependencies": {
+    "fflate": "^0.8.2",
+    "firebase": "^12.5.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.32",
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.56.0",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.0"
+  }
+}

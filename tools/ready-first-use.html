@@ -1,0 +1,80 @@
+<!doctype html><meta charset="utf-8" /><title>
+  Termleaf first-use measurement</title
+><iframe src="/index.html" style="width: 98vw; height: 90vh"></iframe
+><output></output>
+<script>
+  const frame = document.querySelector("iframe"),
+    ready = () => frame.contentDocument,
+    q = (s) => ready().querySelector(s),
+    sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function wait(s) {
+    for (let i = 0; i < 160; i++) {
+      const el = q(s);
+      if (el) return el;
+      await sleep(50);
+    }
+    throw Error("Missing " + s);
+  }
+  async function click(s) {
+    (await wait(s)).click();
+    await sleep(50);
+  }
+  async function input(selector, value) {
+    const el = await wait(selector);
+    el.value = value;
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    await sleep(50);
+  }
+  (async () => {
+    const report = {
+      at: new Date().toISOString(),
+      device: "Physical Mac, installed Chrome, clean loopback origin",
+      timing: "Automated UI actions",
+      passed: false,
+    };
+    try {
+      const primary = await wait("[data-a=start]");
+      if (primary.innerText !== "Try a sample lesson")
+        throw Error("A fresh origin is required.");
+      report.modelAvailability = await LanguageModel.availability({
+        expectedInputs: [{ type: "text", languages: ["en"] }],
+        expectedOutputs: [{ type: "text", languages: ["en"] }],
+      });
+      const start = performance.now();
+      await click("[data-a=start]");
+      await click("button.source-ref");
+      if (!q("dialog").innerText.includes("58 °C"))
+        throw Error("Missing temperature citation.");
+      await click("[data-a=close]");
+      await input(
+        "#draft",
+        "The covered and open cups were 58 and 46 °C at 20 minutes.",
+      );
+      await click('[data-a="nav:practice"].primary');
+      const length = await wait("#length");
+      length.value = "1";
+      await click("[data-a=build]");
+      await input("#answer", "8");
+      await click("[data-a=next]");
+      await wait("[data-a=retry]");
+      report.sourceDraftPracticeSeconds = +(
+        (performance.now() - start) /
+        1000
+      ).toFixed(3);
+      report.passed = q("main").innerText.includes(
+        "1 of 1 checked answers correct",
+      );
+      report.coldLaunchThroughReviewSeconds = +(
+        performance.now() / 1000
+      ).toFixed(3);
+    } catch (e) {
+      report.error = String(e);
+    }
+    document.querySelector("output").textContent = JSON.stringify(report);
+    await fetch("/result", {
+      method: "POST",
+      body: JSON.stringify(report),
+      headers: { "X-Termleaf-Test": "first-use" },
+    });
+  })();
+</script>

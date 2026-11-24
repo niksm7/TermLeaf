@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-24T00:44:34.696Z",
+  "device": "Android API 36 emulator",
+  "checks": {
+    "nativeTakePlaybackAdvanced": true
+  },
+  "passed": true,
+  "microphonePermissionRestored": true
+}

@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "at": "2026-11-24T00:36:38.583Z",
+  "checks": [
+    "schema-v1 course-file round trip",
+    "hash rejection before activation",
+    "future-version rejection",
+    "source version identity",
+    "media excluded from ZIP",
+    "audio preserved in media copy",
+    "numeric keys 8, 12 and revised 10",
+    "cross-tab crop and safe-origin anchors"
+  ]
+}

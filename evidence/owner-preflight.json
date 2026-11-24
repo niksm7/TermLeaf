@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-24",
+  "project": "termleaf-515623",
+  "phone": {
+    "device": "physical iPhone 17",
+    "bundleId": "study.termleaf.notebook",
+    "version": "1.0",
+    "build": "2",
+    "ordinaryBuildInstalledAndLaunched": true,
+    "physicalModelDiagnostic": {
+      "at": "2026-11-24T04:30:04Z",
+      "status": "available",
+      "finished": "true",
+      "available": "true",
+      "answer": "53 cm",
+      "route": "apple-foundation-models-system-language-model"
+    },
+    "diagnosticNetwork": "Connected. Used local-only Firebase AI Logic with Apple system model.",
+    "fullPhysicalOfflineHandoff": "Unverified. The separate XCTest runner could not install at the free-development app limit."
+  },
+  "simulator": {
+    "test": "testSourceDraftPracticeAndRestart",
+    "build": 2,
+    "passed": true,
+    "seconds": 37.591
+  },
+  "mac": {
+    "browser": "Google Chrome 158.0.8127.88",
+    "profileModel": "available",
+    "localSample": "20-minute difference: 12 °C",
+    "localThenCloud": "Fresh local question succeeded. Cloud reached quota after isolating the App Check client. No successful cloud generation."
+  },
+  "extension": {
+    "version": "1.0.1",
+    "regularProfile": "Not present at inspection. Chrome blocked automated access to the installation page. Manual Load unpacked remains.",
+    "twoTabCaptureEvidence": "chrome-capture.json"
+  },
+  "guide": {
+    "at": "2026-11-24T04:40:25.248Z",
+    "browser": "158.0.8127.88",
+    "checks": {
+      "downloads": 8,
+      "guideResults": true,
+      "pdf": true,
+      "imageAndActualAudioPlayback": true,
+      "downloadedTwoPinImport": true,
+      "sourceVideoPlayback": true
+    },
+    "passed": true
+  },
+  "freshChromeAcceptance": {
+    "device": "Desktop Chrome, fresh isolated profile",
+    "browser": "158.0.8127.88",
+    "route": "Prepared earlier",
+    "start": "2026-11-24T04:40:07.668Z",
+    "checks": {
+      "fiveMinuteAutomationSeconds": 0.7,
+      "twoTakes": true,
+      "versionedNumericsAndRestart": true,
+      "historyTwoTakes": true,
+      "webOfflineReload": "Browser network emulation",
+      "narrow320": true,
+      "importRestoresSourceAndDraft": true,
+      "warmOpenMs": {
+        "samples": 12,
+        "p50": 22,
+        "p95": 49
+      },
+      "modelAvailability": "unavailable"
+    },
+    "passed": true,
+    "errors": []
+  },
+  "mediaAndRecovery": {
+    "at": "2026-11-24T04:40:08.759Z",
+    "checks": {
+      "pdfPage2RenderedAndExtracted": true,
+      "syntheticAudioRecorded": true,
+      "singlePageOnly": true,
+      "textOnlyNoAudioOrImage": true,
+      "concurrentEditsKept": true,
+      "rejectedPacksPreserveWork": true,
+      "takeDeleted": true
+    },
+    "passed": true
+  }
+}

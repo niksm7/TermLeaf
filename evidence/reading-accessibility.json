@@ -1,0 +1,21 @@
+{
+  "at": "2026-11-24T00:44:48.256Z",
+  "browser": "158.0.8127.88",
+  "checks": {
+    "skipLinkKeyboard": true,
+    "preparedGuideCompareWritingConsent": true,
+    "largeTextReader": {
+      "width": 320,
+      "content": 320
+    },
+    "largeTextSetup": {
+      "width": 320,
+      "content": 320
+    },
+    "largeTextRehearsal": {
+      "width": 320,
+      "content": 320
+    }
+  },
+  "passed": true
+}

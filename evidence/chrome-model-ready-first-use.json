@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-24T00:52:27.477Z",
+  "device": "Physical Mac, installed Chrome, clean loopback origin",
+  "timing": "Automated UI actions",
+  "passed": true,
+  "modelAvailability": "available",
+  "sourceDraftPracticeSeconds": 0.427,
+  "coldLaunchThroughReviewSeconds": 0.57
+}

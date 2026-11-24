@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Termleaf · Source capture",
+  "description": "Pin a passage or figure to your question and carry the notebook offline.",
+  "version": "1.0.1",
+  "permissions": [
+    "activeTab",
+    "sidePanel",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "Capture in Termleaf"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "icons": {
+    "16": "brand/icon-16.png",
+    "48": "brand/icon-48.png",
+    "128": "brand/icon-128.png"
+  }
+}

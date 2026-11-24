@@ -1,0 +1,41 @@
+body {
+  padding: 18px;
+  background: #f6f7ef;
+}
+main {
+  max-width: 560px;
+  margin: auto;
+}
+h1 {
+  font-size: 2.2rem;
+}
+button {
+  font-size: 0.87rem;
+}
+#preview {
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  border-radius: 6px;
+}
+.coords {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.coords input {
+  padding: 5px;
+}
+#message {
+  color: #804126;
+  font-weight: 550;
+}
+[hidden] {
+  display: none !important;
+}
+form {
+  background: #fffef8;
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid #d7dece;
+}

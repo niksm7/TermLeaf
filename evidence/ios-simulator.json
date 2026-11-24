@@ -1,0 +1,17 @@
+{
+  "device": {
+    "architecture": "arm64",
+    "deviceName": "iPhone 17",
+    "modelName": "iPhone 17",
+    "osBuildNumber": "23F77",
+    "osVersion": "26.5",
+    "platform": "iOS Simulator"
+  },
+  "passed": true,
+  "passedTests": 1,
+  "failedTests": 0,
+  "test": "Sample citation, draft and restart, three-item practice and review",
+  "testSeconds": 35.281,
+  "build": "1.0 (1)",
+  "at": "2026-11-24"
+}

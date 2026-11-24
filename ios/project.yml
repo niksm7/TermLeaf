@@ -1,0 +1,62 @@
+name: Termleaf
+options:
+  bundleIdPrefix: study.termleaf
+  deploymentTarget:
+    iOS: "26.0"
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk.git
+    exactVersion: 12.19.3
+targets:
+  Termleaf:
+    type: application
+    platform: iOS
+    sources:
+      - path: Termleaf
+        excludes: [Web, Release.entitlements]
+      - path: Termleaf/Web
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: Firebase
+        product: FirebaseAILogic
+      - package: Firebase
+        product: FirebaseAppCheck
+      - sdk: libsqlite3.tbd
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: study.termleaf.notebook
+        PRODUCT_NAME: Termleaf
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Termleaf
+        INFOPLIST_KEY_NSSpeechRecognitionUsageDescription: Turn your recording into editable words on this device when you request it.
+        INFOPLIST_KEY_NSMicrophoneUsageDescription: Record a take only when you choose Record.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: 2
+        SWIFT_VERSION: "5.0"
+        OTHER_LDFLAGS: "$(inherited) -ObjC"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      configs:
+        Release:
+          CODE_SIGN_ENTITLEMENTS: Termleaf/Release.entitlements
+
+  TermleafUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [TermleafUITests]
+    dependencies:
+      - target: Termleaf
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: study.termleaf.notebook.uitests
+schemes:
+  Termleaf:
+    build:
+      targets:
+        Termleaf: all
+    test:
+      targets: [TermleafUITests]

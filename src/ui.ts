@@ -16,7 +16,17 @@ export const esc = (v: unknown) =>
         c
       ]!,
   );
+import { activeActivity, template } from "./activity-model";
 const path: Record<string, string> = {
+  forward: "M4 12h15m-6-6 6 6-6 6",
+  out: "M5 19 19 5M8 5h11v11",
+  measure: "M3 16 16 3l5 5L8 21z M13 6l3 3 M10 9l2 2 M7 12l3 3",
+  drama: "M4 5q8 4 16 0v6q0 7-8 10-8-3-8-10z M7 10h3m4 0h3m-9 4q4 4 8 0",
+  debate: "M3 4h15v10H8l-5 4z M9 17h7l5 3V9",
+  build: "m12 3 9 5-9 5-9-5z M3 8v9l9 5 9-5V8 M12 13v9",
+  maths: "M4 19V9m5 10V4m5 15V7m5 12V3",
+  museum: "m2 8 10-5 10 5z M5 10v8m5-8v8m4-8v8m5-8v8M3 21h18",
+  map: "m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2z M9 3v16m6-14v16",
   desk: "M3 10 12 3l9 7v10H3z M9 20v-7h6v7",
   book: "M3 4q5-1 9 2 4-3 9-2v15q-5-1-9 2-4-3-9-2z M12 6v15",
   practice: "M5 4h14v16H5z M8 9l2 2 4-5 M9 16h6",
@@ -59,114 +69,78 @@ export const navItems = [
   ["rehearse", "Rehearse", "mic"],
   ["offline", "Offline copy", "offline"],
 ];
-export function shell(page: string, body: string, b: Book, online: boolean) {
-  const nav = (mobile = false) =>
-    navItems
-      .map(([a, l, i]) =>
-        btn(
-          "nav:" + a,
-          mobile
-            ? {
-                home: "Desk",
-                reader: "Read",
-                rehearse: "Speak",
-                offline: "Offline",
-              }[a] || l
-            : l,
-          "navbtn " + (page === a ? "active" : ""),
-          i,
-        ),
-      )
-      .join("");
-  const brand = '<img src="brand/termleaf-mark.svg" alt="">Termleaf';
-  return (
-    '<div class="layout"><aside class="side"><div class="brand">' +
-    brand +
-    '</div><nav aria-label="Notebook navigation" class="navgroup">' +
-    nav() +
-    '</nav><div class="sidefoot"><span class="status network">' +
-    (online ? "Connected" : "Offline") +
-    '</span><br>Personal study space</div></aside><div class="workspace"><header class="bar"><span class="desktopcrumb">My workspace &nbsp; / &nbsp; ' +
-    esc(page === "home" ? "Study desk" : b.title) +
-    '</span><span class="brand mobile-brand">' +
-    brand +
-    '</span><small class="mobile-state network">' +
-    (online ? "Connected" : "Offline") +
-    "</small>" +
-    btn("nav:offline", "Offline copy", "plain compact", "offline") +
-    '</header><main id="main" tabindex="-1" class="content">' +
-    body +
-    '</main></div><nav class="mobile-nav" aria-label="Study navigation">' +
-    nav(true) +
-    "</nav></div>"
-  );
+export function shell(page: string, body: string, _b: Book, online: boolean) {
+  const currentPage = page === "activity" || page === "gallery" ? "home" : page;
+  const shortLabels: Record<string, string> = { home: "Desk", reader: "Read", rehearse: "Speak", offline: "Offline" };
+  const navigation = (mobile: boolean) => navItems.map(([key, label, mark]) => {
+    const selected = key === currentPage;
+    return '<button type="button" class="navbtn" data-a="nav:' + key + '"' +
+      (selected ? ' aria-current="page"' : "") + '>' + icon(mark) +
+      '<span>' + esc(mobile ? shortLabels[key] || label : label) + '</span></button>';
+  }).join("");
+  return '<div class="layout"><header class="masthead"><div class="masthead-inner">' +
+    '<button class="brand" type="button" data-a="nav:home" aria-label="Termleaf home"><img alt="" src="brand/termleaf-mark.svg">Termleaf</button>' +
+    '<nav class="navgroup" aria-label="Notebook navigation">' + navigation(false) + '</nav>' +
+    '<span class="network" data-online="' + online + '">' + (online ? "Connected" : "Offline") + '</span>' +
+    '</div></header><main id="main" tabindex="-1" class="content">' + body +
+    '</main><nav class="mobile-nav" aria-label="Study navigation">' + navigation(true) + '</nav></div>';
 }
+
+const bindings: Record<string, [string, string]> = {
+  cooling: ["pine", "measure"], seminar: ["clay", "leaf"], history: ["slate", "museum"],
+};
+function shelfBook(action: string, theme: string, name: string, detail: string) {
+  const [color, mark] = Object.hasOwn(bindings, theme) ? bindings[theme] : ["oat", "book"];
+  return '<button type="button" class="shelf-book" data-a="' + esc(action) + '">' +
+    '<span class="book-jacket jacket-' + color + '" aria-hidden="true">' + icon(mark) + '</span>' +
+    '<span class="book-label"><strong>' + esc(name) + '</strong><small>' + esc(detail) + '</small></span>' +
+    '<span class="shelf-arrow" aria-hidden="true">' + icon("forward") + '</span></button>';
+}
+
+function deskSource(source: Source) {
+  const picture = source.preview ? "data:image/png;base64," + source.preview :
+    source.kind === "image" && source.asset && ["image/jpeg","image/png","image/webp"].includes(source.mime || "")
+      ? "data:" + source.mime + ";base64," + source.asset
+      : source.origin === "material/cooling.html#figure-2" && source.kind === "figure" ? "brand/heat-loss-cups.webp" : "";
+  const caption = source.origin === "material/cooling.html#figure-2" ? source.locator : source.title;
+  return '<div class="source-mount"><button class="source-print" type="button" data-a="cite:' + esc(source.id) +
+    '" aria-label="Open source: ' + esc(caption) + '">' +
+    (picture ? '<img class="print-image" alt="" src="' + esc(picture) + '">' :
+      '<span class="print-excerpt">' + esc(source.text.slice(0, 250) || source.title) + '</span>') +
+    '<span class="print-caption"><span>' + esc(caption) + '</span>' + icon("out") + '</span></button></div>';
+}
+
 export function home(b: Book, books: Book[], started: boolean) {
-  const card = (a: string, i: string, t: string, desc: string) =>
-    '<button class="card" data-a="' +
-    esc(a) +
-    '"><span class="iconBox">' +
-    icon(i) +
-    "</span><strong>" +
-    esc(t) +
-    '</strong><span class="muted">' +
-    esc(desc) +
-    "</span></button>";
-  return (
-    '<div class="headrow"><div><div class="eyebrow">Personal workspace</div><h1>Your study desk</h1></div>' +
-    btn("material", "Use my material", "", "plus") +
-    '</div><section class="hero"><div class="heroBody"><div class="eyebrow">' +
-    esc(started ? "Last open notebook" : "Science notebook · sample lesson") +
-    "</div><h2>" +
-    esc(b.question) +
-    "</h2><p>" +
-    esc(
-      started
-        ? (b.plan || b.draft || "Return to your sources and saved work.").slice(
-            0,
-            150,
-          )
-        : "Read a figure, put an idea into your own words, and check it against the evidence.",
-    ) +
-    '</p><div class="actions">' +
-    btn(
-      "start",
-      started ? "Continue where I stopped" : "Try a sample lesson",
-      "primary",
-      "book",
-    ) +
-    '</div></div><img src="brand/heat-loss-cups.webp" alt="A covered cup beside an open cup" ' +
-    (b.theme === "cooling" ? "" : "hidden") +
-    '></section><div class="sectionhead"><h2>Your notebooks</h2></div><div class="cards">' +
-    books
-      .map((v) =>
-        card(
-          "open:" + v.id,
-          "book",
-          v.title,
-          liveSources(v).length +
-            " sources · " +
-            (v.draft ? "Explanation saved" : "Ready to study"),
-        ),
-      )
-      .join("") +
-    (books.some((v) => v.theme === "history")
-      ? ""
-      : card(
-          "history",
-          "file",
-          "Merewick market",
-          "Try a history oral defence",
-        )) +
-    card(
-      "import",
-      "offline",
-      "Open an offline copy",
-      "Bring a notebook from another device",
-    ) +
-    "</div>"
-  );
+  const last = activeActivity(b);
+  const activity = started && b.page === "activity" ? last : undefined;
+  const focus = (activity && b.sources.find(s => s.id === activity.sourceId)) || current(b);
+  const detail = activity ? activity.values.nextTime :
+    started ? (b.plan || b.draft || "").slice(0,150) :
+    "Read the figure, write your explanation, then put it to the test.";
+  const heading = activity ? (activity.resultId ? "Your finished work" : template(activity.kind).steps[activity.step].title) : b.question;
+  const sourceCount = (book: Book) => {
+    const n = liveSources(book).length;
+    return n + (n === 1 ? " source" : " sources") + (book.draft ? " · Explanation saved" : "");
+  };
+  return '<div class="desk"><div class="headrow"><h1>Your study desk</h1>' +
+    btn("material", "Use my material", "material-action", "plus") + '</div>' +
+    '<section class="folio' + (focus ? "" : " text-only") + '" aria-labelledby="desk-question"><div class="folio-body">' +
+    '<div class="folio-meta"><span class="margin-tab" aria-hidden="true"></span>' +
+    esc(!started ? "Sample notebook" : activity ? template(activity.kind).name : "Last open notebook") +
+    '<span class="folio-separator" aria-hidden="true">/</span>' + esc(b.title) + '</div>' +
+    '<h2 id="desk-question">' + esc(heading) + '</h2>' +
+    (detail ? '<p class="folio-note">' + esc(detail) + '</p>' : "") +
+    '<div class="folio-actions">' + btn("start", started ? "Continue where I stopped" : "Try a sample lesson", "folio-start", "forward") +
+    btn("studioGallery", "Explore activities", "folio-activities") + '</div></div>' +
+    (focus ? deskSource(focus) : "") + '</section>' +
+    '<section class="library" aria-labelledby="library-title"><div class="library-head"><h2 id="library-title">Your notebooks</h2>' +
+    btn("import", "Open an offline copy", "import-link", "offline") + '</div><div class="shelf">' +
+    books.map(book => shelfBook("open:" + book.id, book.theme, book.title, sourceCount(book))).join("") +
+    (books.some(book => book.theme === "seminar") ? "" : shelfBook("seminar", "seminar", "Campus field methods", "Rehearse a claim from two field notes")) +
+    (books.some(book => book.theme === "history") ? "" : shelfBook("history", "history", "Merewick market", "Try a history oral defence")) +
+    '</div></section></div>';
 }
+
 export function figure(s: Source) {
   const r = rows(s);
   if (!r.length) return "";
@@ -340,7 +314,8 @@ export function reader(b: Book) {
     '</div><div class="sub">' +
     btn("study", "Understand this source", "plain compact", "book") +
     btn("writingReview", "Review my explanation", "plain compact", "write") +
-    btn("ai", "Ask about this source", "plain compact", "leaf") +
+    btn("ai", "Ask about this source", "plain compact", "book") +
+    btn("studioSource", "Start a source activity", "plain compact", "write") +
     "</div>" +
     b.suggestions
       .map(
@@ -399,8 +374,8 @@ export function practice(b: Book, setup: boolean, otherBooks = false) {
         : "") +
       '<div class="cards"><label>Format<select id="mode"><option>Mixed test</option><option>Flashcards</option></select></label><label>Question limit<select id="length"><option>1</option><option selected>3</option><option>5</option><option>10</option></select></label></div><small id="coverage"></small><div>' +
       btn("build", "Start practice", "primary", "practice") +
-      " " +
       btn("freshSet", "Fresh questions on this device", "compact") +
+      " " +
       "</div></section>"
     );
   const it = t.items[t.index],
@@ -577,11 +552,6 @@ export function rehearsal(b: Book) {
     "</div>" +
     (b.pendingAudio
       ? audio(b.pendingAudio, b.pendingMime) +
-        btn(
-          "transcriptionConsent",
-          "Transcribe with cloud permission",
-          "compact",
-        ) +
         btn("discardAudio", "Delete recording", "compact")
       : "") +
     '<label>Review my words<textarea id="transcript" placeholder="Type or correct the words you want to review…">' +
@@ -621,8 +591,8 @@ export function rehearsal(b: Book) {
               ref(b.sources.find((v) => v.id === t.source)!) +
               (t.challenged ? "<small>Feedback challenged</small>" : "") +
               '<div class="chips">' +
+              btn("reviewTake:" + t.id, "Review my take", "compact") +
               btn("again:" + t.id, "Try again", "compact") +
-              btn("reviewTake:" + t.id, "Review with AI", "compact") +
               btn("challenge:" + t.id, "Challenge", "compact") +
               btn("deleteTake:" + t.id, "Delete take", "compact") +
               "</div></article>",
@@ -643,10 +613,10 @@ export function offline(b: Book) {
     b.sources
       .map((s) => "<span>" + esc(s.title) + " · v" + s.version + "</span>")
       .join("") +
-    '</div><label class="check"><input type="checkbox" id="includeMedia" checked>Include images and audio</label><small id="size">Measuring notebook…</small><div class="actions">' +
+    '</div><label class="check"><input type="checkbox" id="includeMedia" checked>Include images and audio</label><small>Also includes saved activity videos when selected.</small><small id="size">Measuring notebook…</small><div class="actions">' +
     btn("export", "Verify and save copy", "primary", "offline") +
     btn("import", "Open a copy") +
-    '</div><div class="sub smallstack"><strong>Available on this device</strong><span>Sources, saved writing, prepared exercises and typed rehearsal</span><small id="offlineShell">Checking offline app files…</small><small id="modelStatus">Checking model availability…</small></div><details class="sub"><summary>Shared device</summary><div class="actions">' +
+    '</div><div class="sub smallstack"><strong>Available on this device</strong><span>Sources, saved writing, prepared exercises and typed rehearsal</span><small id="offlineShell">Checking offline app files…</small><small>Device model · <span id="modelStatus">Checking availability…</span></small></div><details class="sub"><summary>Shared device</summary><div class="actions">' +
     btn("readingSize", "Change reading size", "compact") +
     btn("clear", "Clear saved notebooks", "compact") +
     "</div></details></section>"

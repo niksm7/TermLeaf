@@ -162,7 +162,7 @@ struct NotebookView: UIViewRepresentable {
               throw NotebookError("Registered Termleaf Firebase configuration is required.")
             }
             let ai = FirebaseAI.firebaseAI(
-              app: app, backend: .googleAI(), useLimitedUseAppCheckTokens: true)
+              app: app, backend: .agentPlatform(location: "global"), useLimitedUseAppCheckTokens: true)
             let text: String
             if action == "local" {
               let model = FirebaseAI.SystemLanguageModel.default

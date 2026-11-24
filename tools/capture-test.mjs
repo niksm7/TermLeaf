@@ -31,7 +31,7 @@ try {
   ctx.on("console", (m) => {
     if (m.text().includes("Termleaf capture")) console.log(m.text());
   });
-  const root = "http://127.0.0.1:4176/material/";
+  const root = (process.env.TERMLEAF_URL || "http://127.0.0.1:4176") + "/material/";
   await first.goto(root + "cooling.html#figure-2");
   await first.bringToFront();
   const tabId = (
@@ -47,6 +47,12 @@ try {
         ),
     );
   await ctx.waitForEvent("serviceworker", { timeout: 2500 }).catch(() => {});
+  const worker = ctx.serviceWorkers()[0];
+  if (worker) await worker.evaluate(async () => {
+    const window = await chrome.windows.getCurrent();
+    await chrome.windows.update(window.id, { focused: true });
+  });
+  await first.bringToFront();
   await cdp.send("Extensions.triggerAction", {
     id: extension.id,
     targetId: tabId,
@@ -190,13 +196,31 @@ try {
   const id2 = (
     await cdp.send("Target.getTargets", { filter: [{ type: "tab" }] })
   ).targetInfos.find((t) => t.url.includes("marking-note.html")).targetId;
+  // The side panel persists when the learner changes tabs. A panel button alone
+  // does not grant access to the second handout, even on the same website.
+  await field("title", "Unsaved pin title");
+  await field("quote", "Unsaved words");
+  for (const button of ["figure", "selection"]) {
+    await click(button);
+    await until("!document.getElementById('selection').disabled && document.getElementById('captureStatus').textContent.includes('Click the Termleaf leaf')");
+    assert.equal(await evaluate("document.getElementById('title').value"), "Unsaved pin title");
+    assert.equal(await evaluate("document.getElementById('quote').value"), "Unsaved words");
+  }
+  // A request for one tab must never resume on another.
+  await first.bringToFront();
+  await until("document.getElementById('captureStatus').textContent === ''");
+  await page2.bringToFront();
+  await click("selection");
+  await until("document.getElementById('captureStatus').textContent.includes('Click the Termleaf leaf')");
   await cdp.send("Extensions.triggerAction", {
     id: extension.id,
     targetId: id2,
   });
-  await wait(300);
-  await click("selection");
-  await until("document.getElementById('quote').value.length>10");
+  await until("document.getElementById('captureStatus').textContent.includes('Review the selected words')");
+  assert.notEqual(await evaluate("document.getElementById('quote').value"), "Unsaved words");
+  info.checks.deniedCapturesPreserveDraft = true;
+  info.checks.tabSwitchCancelsPendingCapture = true;
+  info.checks.toolbarResumesSelection = true;
   await field("title", "My marking note");
   await field("location", "Marking note · evidence limit");
   await evaluate("document.querySelector('button[type=submit]').click()");
@@ -233,6 +257,31 @@ try {
     await fs.stat("fixtures/chrome-capture.termleaf")
   ).size;
   info.checks.crossTab = true;
+  const third = await ctx.newPage();
+  await third.goto(root + "cooling.html#figure-2");
+  await third.bringToFront();
+  await click("figure");
+  await until("document.getElementById('captureStatus').textContent.includes('Click the Termleaf leaf')");
+  const thirdId = (await cdp.send("Target.getTargets", {filter: [{ type: "tab" }]}))
+    .targetInfos.find(t => t.url.endsWith("cooling.html#figure-2") && t.targetId !== tabId)?.targetId;
+  assert.ok(thirdId);
+  await cdp.send("Extensions.triggerAction", {id: extension.id, targetId: thirdId});
+  await until("!document.getElementById('crop').hidden && document.getElementById('captureStatus').textContent.includes('Adjust the crop')");
+  info.checks.toolbarResumesFigure = true;
+  await third.goto("chrome://version/");
+  const protectedTab = (await cdp.send("Target.getTargets", {filter: [{type:"tab"}]}))
+    .targetInfos.find(t => t.url.startsWith("chrome://version/"));
+  await cdp.send("Extensions.triggerAction", {id:extension.id, targetId:protectedTab.targetId});
+  await click("selection");
+  await until("document.getElementById('captureStatus').textContent.includes('Chrome protects this page')");
+  info.checks.protectedPageExplained = true;
+  const opening = ctx.waitForEvent("page");
+  await click("activities");
+  const activity = await opening;
+  await activity.getByRole("heading", { name: "Activities", exact: true }).waitFor();
+  await activity.locator('[data-a="studioStart:debate"]').click();
+  assert.match(await activity.locator(".studio-source").innerText(), /My marking note/i);
+  info.checks.selectedPinStartsActivity = true;
   console.log(JSON.stringify(info.checks));
 } finally {
   await fs.writeFile(

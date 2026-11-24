@@ -12,11 +12,17 @@
       "normalized": [
         0.06,
         0.1,
-        0.88,
+        0.89,
         0.47
       ]
     },
-    "exportedBytes": 106908,
-    "crossTab": true
+    "deniedCapturesPreserveDraft": true,
+    "tabSwitchCancelsPendingCapture": true,
+    "toolbarResumesSelection": true,
+    "exportedBytes": 108457,
+    "crossTab": true,
+    "toolbarResumesFigure": true,
+    "protectedPageExplained": true,
+    "selectedPinStartsActivity": true
   }
 }

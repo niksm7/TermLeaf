@@ -1,0 +1,20 @@
+{
+  "at": "2026-11-24T12:55:56.334Z",
+  "route": "cloud",
+  "requests": [
+    {
+      "host": "content-firebaseappcheck.googleapis.com",
+      "status": 200
+    },
+    {
+      "host": "firebasevertexai.googleapis.com",
+      "status": 200,
+      "path": "/v1beta/projects/termleaf-515623/locations/global/publishers/google/models/gemini-3.5-flash-lite:generateContent"
+    }
+  ],
+  "accepted": true,
+  "deviceModelReady": false,
+  "elapsedMs": 6186,
+  "quote": "Each surface was measured once.",
+  "reopenedWithCitation": true
+}

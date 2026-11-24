@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Termleaf notebook v1",
+  "title": "Termleaf notebook",
   "type": "object",
   "properties": {
     "id": {
@@ -335,6 +335,113 @@
           "source",
           "at"
         ]
+      }
+    },
+    "activeActivity": {
+      "type": "string"
+    },
+    "activities": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "sourceId",
+          "kind",
+          "step",
+          "at",
+          "values",
+          "media"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "resultId": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "investigate",
+              "debate",
+              "drama",
+              "drawing",
+              "build",
+              "maths",
+              "museum",
+              "language"
+            ]
+          },
+          "step": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "at": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "maxLength": 12000
+            }
+          },
+          "media": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "mime"
+              ],
+              "properties": {
+                "mime": {
+                  "type": "string"
+                },
+                "data": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              }
+            }
+          },
+          "feedback": {
+            "type": "object",
+            "required": [
+              "quote",
+              "next",
+              "question",
+              "route"
+            ],
+            "properties": {
+              "quote": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 900
+              },
+              "next": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 900
+              },
+              "question": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 900
+              },
+              "route": {
+                "enum": [
+                  "On this device",
+                  "Cloud with permission"
+                ]
+              }
+            }
+          }
+        }
       }
     }
   },

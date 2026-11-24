@@ -1,0 +1,16 @@
+{
+  "device": "sdk_gphone64_arm64",
+  "sdk": "36",
+  "at": "2026-11-24T10:29:19.847Z",
+  "checks": {
+    "twoPins": true,
+    "modelStatus": "Prepared activities",
+    "transferredBytes": 106018,
+    "duplicateImport": "This version is already in your library.",
+    "airplane": "1",
+    "deviceRoute": "RTNETLINK answers: Network is unreachable",
+    "nativeColdRestore": true
+  },
+  "passed": true,
+  "restoredAirplaneMode": "0"
+}

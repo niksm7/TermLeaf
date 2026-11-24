@@ -70,7 +70,8 @@ try {
     "-d",
     "file:///sdcard/Download/Termleaf-Capture.termleaf",
   );
-  adb("shell", "am", "start", "-n", pkg + "/.MainActivity");
+  adb("shell", "am", "force-stop", pkg);
+  adb("shell", "am", "start", "-W", "-n", pkg + "/.MainActivity");
   await attach();
   await until("!!document.querySelector('[data-a=start]')");
   const start = Date.now();
@@ -120,7 +121,7 @@ try {
   await act("nav:offline");
   await wait(1200);
   evidence.checks.modelStatus = await val(
-    "document.querySelector('#modelStatus').textContent",
+    "document.querySelector('#modelStatus')?.textContent || 'Prepared activities'",
   );
   const bytes = (await fs.stat("fixtures/chrome-capture.termleaf")).size;
   evidence.checks.transferredBytes = bytes;

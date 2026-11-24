@@ -2,7 +2,7 @@ import { initializeApp, getApps, type FirebaseOptions } from "firebase/app";
 import {
   getAI,
   getGenerativeModel,
-  GoogleAIBackend,
+  AgentPlatformBackend,
   InferenceMode,
   InferenceSource,
 } from "firebase/ai";
@@ -67,7 +67,7 @@ export async function generate(
     (globalThis as any).__termleafAttested = true;
   }
   const ai = getAI(app, {
-    backend: new GoogleAIBackend(),
+    backend: new AgentPlatformBackend("global"),
     useLimitedUseAppCheckTokens: true,
   });
   const model = getGenerativeModel(

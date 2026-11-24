@@ -2,9 +2,9 @@
   "device": "Desktop Chrome, fresh isolated profile",
   "browser": "158.0.8127.88",
   "route": "Prepared earlier",
-  "start": "2026-11-24T00:52:58.928Z",
+  "start": "2026-11-24T15:51:57.134Z",
   "checks": {
-    "fiveMinuteAutomationSeconds": 0.62,
+    "fiveMinuteAutomationSeconds": 0.63,
     "twoTakes": true,
     "versionedNumericsAndRestart": true,
     "historyTwoTakes": true,
@@ -13,8 +13,8 @@
     "importRestoresSourceAndDraft": true,
     "warmOpenMs": {
       "samples": 12,
-      "p50": 17,
-      "p95": 39
+      "p50": 18,
+      "p95": 38
     },
     "modelAvailability": "unavailable"
   },

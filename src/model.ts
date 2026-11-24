@@ -64,6 +64,8 @@ export type Take = {
   };
 };
 export type Book = {
+  activities?: import("./activity-model").Activity[];
+  activeActivity?: string;
   id: string;
   title: string;
   theme: string;
@@ -155,6 +157,29 @@ export function blank(
   };
 }
 export function sample(theme = "cooling"): Book {
+  if (theme === "seminar") {
+    return blank(
+      "Campus field methods",
+      "Does the courtyard survey show that shade caused the temperature difference?",
+      [
+        source(
+          "Courtyard observations",
+          "At noon, the shaded bench measured 26 °C and the sunlit bench measured 32 °C. Each surface was measured once.",
+          "Field measurements",
+          "Field notebook · observation 1",
+          "text",
+        ),
+        source(
+          "Study design",
+          "The shaded bench was wood and the sunlit bench was metal. The survey did not control for surface material or repeat its measurements.",
+          "Causal inference",
+          "Methods note · sampling",
+          "text",
+        ),
+      ],
+      "seminar",
+    );
+  }
   if (theme === "history")
     return blank(
       "Merewick market",

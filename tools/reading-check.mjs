@@ -17,7 +17,7 @@ const report = {
   checks: {},
 };
 try {
-  await page.goto("http://127.0.0.1:4176/");
+  await page.goto(process.env.TERMLEAF_URL || "http://127.0.0.1:4176/");
   await btn("Try a sample lesson").waitFor();
   await page.keyboard.press("Tab");
   assert.equal(await page.locator(":focus").innerText(), "Skip to notebook");

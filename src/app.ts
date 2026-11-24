@@ -39,6 +39,10 @@ import { readingGuide, studySuggestion, prepareAudio } from "./study";
 import { speechStatus, captions } from "./speech";
 import { inventory, sourceThread } from "./inventory";
 import { freshItem, reviewWords } from "./questions";
+import { activityFeedback, activityInput } from "./student-ai";
+import { feedbackCard } from "./activity-ui";
+import { studio } from "./activity-controller";
+import { activeActivity } from "./activity-model";
 const app = document.querySelector<HTMLElement>("#app")!,
   dlg = document.querySelector<HTMLDialogElement>("#modal")!;
 const el = <T extends HTMLElement = HTMLInputElement>(id: string) =>
@@ -69,7 +73,7 @@ const error = (err: unknown) => {
   const raw = err instanceof Error ? err.message : String(err);
   if ((err as Error)?.name === "AbortError") return;
   const m = /prepayment credits|resource.exhausted|\[429/i.test(raw)
-    ? "Cloud practice is unavailable because the project has reached its quota. Use prepared practice or generate on this device."
+    ? "Cloud generation has reached the project quota. You can use the model on this device if available, or continue with your saved work."
     : /AI\/api-not-enabled|Local LanguageModel API not available/i.test(raw)
       ? "This browser has no ready device model. Use prepared practice now."
       : raw;
@@ -108,10 +112,46 @@ function save(edit = true) {
   });
   return writing;
 }
+// Probe each time a review opens. A cloud action always needs a tap after the preview.
+function routeButtons(local: string, cloud: string) {
+  return '<div class="smallstack" data-ai-routes><small role="status">Checking this device…</small>' +
+    '<div data-local-action hidden>' + local + '</div><div data-cloud-action hidden>' + cloud + '</div></div>';
+}
+async function showAvailableRoute(group: HTMLElement) {
+  const local = group.querySelector<HTMLElement>("[data-local-action]")!;
+  const cloud = group.querySelector<HTMLElement>("[data-cloud-action]")!;
+  const note = group.querySelector("small")!;
+  const image = dlg.querySelector<HTMLInputElement>("#cloudImage");
+  if (image) image.disabled = true;
+  const readiness = (await status().catch(() => "unavailable")).toLowerCase();
+  if (!group.isConnected) return;
+  const ready = readiness === "available";
+  const canPrepare = readiness === "downloadable" || readiness === "downloading";
+  const update = () => {
+    const canSend = navigator.onLine && location.protocol !== "chrome-extension:";
+    if (image) image.disabled = !canSend;
+    const needsCloud = !ready || Boolean(image?.checked && canSend);
+    local.hidden = needsCloud && !(canPrepare && !image?.checked && navigator.onLine);
+    cloud.hidden = !needsCloud || !canSend;
+    note.textContent = !needsCloud ? "Ready on this device." :
+      image?.checked && canSend ? "The selected image and passage will be sent with your permission." :
+      canSend ? "The device model isn’t ready. You can send the text shown here for this request." :
+      location.protocol === "chrome-extension:" && navigator.onLine ?
+        "For cloud feedback, open this notebook in the Termleaf web app." :
+        "You can keep working with your saved notebook offline.";
+    if (!ready && canPrepare) {
+      local.querySelector("button")!.textContent = "Prepare the device model";
+    }
+  };
+  update();
+  if (image) image.onchange = update;
+}
 function modal(content: string) {
   dlg.innerHTML =
     '<div class="stack">' + content + btn("close", "Close", "plain") + "</div>";
   if (!dlg.open) dlg.showModal();
+  const routes = dlg.querySelector<HTMLElement>("[data-ai-routes]");
+  if (routes) void showAvailableRoute(routes);
 }
 function close() {
   controller?.abort();
@@ -165,18 +205,52 @@ function coverage() {
       ? " · Missing description: " + inv.unreadable.join(", ")
       : "");
 }
+const activities = studio({
+  book: () => b,
+  books: () => books,
+  select: (book) => {
+    b = book;
+  },
+  page: () => page,
+  save: () => save(),
+  nav,
+  render,
+  notify: toast,
+  error,
+  practise: async (id) => {
+    const t = makeTest(b, [id], 1, "Mixed test");
+    b.tests.push(t);
+    b.activeTest = t.id;
+    setup = false;
+    await save();
+    await nav("practice");
+  },
+});
 function render() {
   let body =
-    page === "home"
-      ? home(b, books, started)
-      : page === "practice"
-        ? practice(b, setup, books.length > 1)
-        : page === "rehearse"
-          ? rehearsal(b)
-          : page === "offline"
-            ? offline(b)
-            : reader(b);
+    page === "gallery" || page === "activity"
+      ? activities.view()
+      : page === "home"
+        ? home(b, books, started)
+        : page === "practice"
+          ? practice(b, setup, books.length > 1)
+          : page === "rehearse"
+            ? rehearsal(b)
+            : page === "offline"
+              ? offline(b)
+              : reader(b);
   app.innerHTML = shell(page, body, b, navigator.onLine);
+  if (page === "activity") activities.mount();
+  if (el("modelStatus")) {
+    const label = el("modelStatus");
+    status()
+      .then((value) => {
+        label.textContent = value;
+      })
+      .catch(() => {
+        label.textContent = "unavailable";
+      });
+  }
   if (page === "rehearse") {
     speechStatus()
       .then((v) => {
@@ -190,15 +264,6 @@ function render() {
   if (page === "practice") coverage();
   if (page === "offline") {
     refreshSize().catch(error);
-    status()
-      .then((v) => {
-        if (el("modelStatus"))
-          el("modelStatus").textContent = "Device model · " + v;
-      })
-      .catch(() => {
-        if (el("modelStatus"))
-          el("modelStatus").textContent = "Device model · unavailable";
-      });
     shellReady().then((v) => {
       if (el("offlineShell")) el("offlineShell").textContent = v;
     });
@@ -249,10 +314,11 @@ async function stopRecording(cancel = false) {
   await recordStop;
 }
 async function nav(next: string) {
+  await activities.stop();
   await stopRecording();
   close();
   page = next;
-  if (page !== "home") {
+  if (!["home", "gallery", "offline"].includes(page)) {
     started = true;
     b.page = page;
   }
@@ -437,7 +503,7 @@ async function importData(data: Uint8Array) {
   } else books.push(incoming);
   b = incoming;
   await save(false);
-  await nav("reader");
+  await nav(activeActivity(b) ? "activity" : "reader");
   toast("Verified notebook opened.");
 }
 async function fileImport() {
@@ -558,15 +624,10 @@ async function ai() {
           Math.round(atob(image.data).length / 1024) +
           " KB)</label>"
         : "") +
-      '<div class="smallstack">' +
-      btn("generate:local", "Generate on this device", "primary") +
-      btn(
-        "generate:cloud",
-        image
-          ? "Send selected material to cloud"
-          : "Send shown passage to cloud",
-      ) +
-      '</div><small id="aiState"></small>',
+      routeButtons(
+        btn("generate:local", "Generate on this device", "primary"),
+        btn("generate:cloud", image ? "Send selected material to cloud" : "Send shown passage to cloud", "primary"),
+      ) + '<small id="aiState"></small>',
   );
 }
 async function next() {
@@ -579,6 +640,9 @@ async function next() {
 }
 async function action(a: string) {
   const [act, id] = a.split(":");
+  if (act.startsWith("studio") || act === "ink")
+    return activities.action(act, id);
+  if (page === "activity") await activities.stop();
   switch (act) {
     case "nav":
       return nav(id);
@@ -589,8 +653,9 @@ async function action(a: string) {
     case "open":
       b = books.find((v) => v.id === id)!;
       return nav(b.page || "reader");
+    case "seminar":
     case "history":
-      b = sample("history");
+      b = sample(act);
       books.push(b);
       return nav("reader");
     case "material":
@@ -963,6 +1028,85 @@ async function action(a: string) {
       toast("Notebook verified · " + data.length + " bytes");
       return;
     }
+    case "activityCoach": {
+      const book = b,
+        activity = activeActivity(book);
+      if (!activity || !activity.step) return;
+      const source = book.sources.find(
+        (item) => item.id === activity.sourceId,
+      )!;
+      const input = activityInput(activity, source);
+      modal(
+        '<h2>Review my work</h2><p>Get one revision to try and one question to check.</p><strong>My work</strong><p class="quote">' +
+          esc(input.work) +
+          "</p><strong>" +
+          esc(source.title) +
+          '</strong><p class="quote">' +
+          esc(input.source) +
+          "</p><small>Only the text shown here is used.</small>" +
+          routeButtons(
+            btn("coachLocal", "Review on this device", "primary"),
+            btn("coachCloud", "Send shown text to Gemini", "primary"),
+          ),
+      );
+      for (const target of dlg.querySelectorAll<HTMLButtonElement>(
+        '[data-a="coachLocal"], [data-a="coachCloud"]',
+      )) {
+        target.onclick = async (event) => {
+          event.stopPropagation();
+          controller?.abort();
+          controller = new AbortController();
+          const signal = controller.signal,
+            change = book.change;
+          const buttons =
+            dlg.querySelectorAll<HTMLButtonElement>('[data-a^="coach"]');
+          buttons.forEach((button) => (button.disabled = true));
+          target.classList.add("busy");
+          const message = document.createElement("small");
+          message.setAttribute("role", "status");
+          message.textContent = "Reading your work and checking the source…";
+          target.after(message);
+          try {
+            const f = await activityFeedback(
+              activity,
+              source,
+              target.dataset.a === "coachLocal" ? "local" : "cloud",
+              signal,
+            );
+            if (
+              signal.aborted ||
+              book !== b ||
+              change !== book.change ||
+              !dlg.open
+            )
+              return;
+            modal(
+              "<h2>Review my work</h2>" +
+                feedbackCard(f, source, false) +
+                btn("keepCoach", "Save with my activity", "primary"),
+            );
+            dlg.querySelector<HTMLButtonElement>(
+              '[data-a="keepCoach"]',
+            )!.onclick = async (e) => {
+              e.stopPropagation();
+              if (signal.aborted || book !== b || change !== book.change)
+                return;
+              activity.feedback = f;
+              await save();
+              close();
+              render();
+            };
+          } catch (e) {
+            if (!signal.aborted) error(e);
+          } finally {
+            buttons.forEach((button) => (button.disabled = false));
+            target.classList.remove("busy");
+            message.remove();
+          }
+        };
+      }
+      return;
+    }
     case "ai":
       return ai();
     case "compare": {
@@ -1026,12 +1170,10 @@ async function action(a: string) {
           "<small>" +
           bytes(s.text.slice(0, 3000) + words).length +
           " bytes of selected text</small>" +
-          btn(
-            "adviceLocal",
-            writing ? "Review on this device" : "Explain on this device",
-            "primary",
-          ) +
-          btn("adviceCloud", "Send shown text to cloud"),
+          routeButtons(
+            btn("adviceLocal", writing ? "Review on this device" : "Explain on this device", "primary"),
+            btn("adviceCloud", "Send shown text to cloud", "primary"),
+          ),
       );
       for (const route of ["local", "cloud"] as const) {
         const target = dlg.querySelector<HTMLButtonElement>(
@@ -1174,7 +1316,7 @@ async function action(a: string) {
       const t = b.takes.find((t) => t.id === id)!;
       const s = b.sources.find((v) => v.id === t.source)!;
       modal(
-        "<h2>Review this take</h2><p>" +
+        "<h2>Review this take</h2><p>Check one claim against the source and choose a change for your next take.</p><p>" +
           esc(t.prompt) +
           '</p><small>Confirmed words</small><p class="quote">' +
           esc(t.text.slice(0, 1500)) +
@@ -1186,8 +1328,10 @@ async function action(a: string) {
           bytes(t.prompt + t.text.slice(0, 1500) + s.text.slice(0, 3000))
             .length +
           " bytes of transcript and passage</small>" +
-          btn("takeLocal:" + id, "Review on this device", "primary") +
-          btn("takeCloud:" + id, "Send shown words and source to cloud"),
+          routeButtons(
+            btn("takeLocal:" + id, "Review on this device", "primary"),
+            btn("takeCloud:" + id, "Send shown words and source to cloud", "primary"),
+          ),
       );
       return;
     }
@@ -1197,12 +1341,26 @@ async function action(a: string) {
       const v = b.change;
       controller?.abort();
       controller = new AbortController();
+      for (const button of dlg.querySelectorAll<HTMLButtonElement>(
+        '[data-a^="takeLocal:"], [data-a^="takeCloud:"]',
+      ))
+        button.disabled = true;
+      const live = document.createElement("p");
+      live.setAttribute("role", "status");
+      live.textContent = "Checking your claim against the source…";
+      dlg.append(live);
       const review = await reviewWords(
         b,
         t,
         act === "takeLocal" ? "local" : "cloud",
         controller.signal,
-      );
+      ).finally(() => {
+        live.remove();
+        for (const button of dlg.querySelectorAll<HTMLButtonElement>(
+          '[data-a^="takeLocal:"], [data-a^="takeCloud:"]',
+        ))
+          button.disabled = false;
+      });
       if (b.change !== v) return;
       t.aiReview = review;
       await save();
@@ -1464,13 +1622,22 @@ for (const ev of ["online", "offline"])
     document
       .querySelectorAll(".network")
       .forEach(
-        (n) => (n.textContent = navigator.onLine ? "Connected" : "Offline"),
+        (n) => {
+          n.textContent = navigator.onLine ? "Connected" : "Offline";
+          n.setAttribute("data-online", String(navigator.onLine));
+        },
       );
   });
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden) void stopRecording();
+  if (document.hidden) {
+    void activities.stop().catch(error);
+    void stopRecording();
+  }
 });
-window.addEventListener("pagehide", () => void stopRecording());
+window.addEventListener("pagehide", () => {
+  void activities.stop().catch(error);
+  void stopRecording();
+});
 async function init() {
   const size = Number(localStorage.getItem("termleaf-reading-size"));
   if ([100, 115, 135, 160].includes(size))
@@ -1487,7 +1654,19 @@ async function init() {
     books = [b];
     await save(false);
   }
-  render();
+  if (
+    location.protocol === "chrome-extension:" &&
+    location.hash.startsWith("#source-activities=")
+  ) {
+    b =
+      books.find(
+        (book) =>
+          book.id ===
+          decodeURIComponent(location.hash.slice("#source-activities=".length)),
+      ) || b;
+    await activities.action("studioSource", "");
+    history.replaceState(null, "", location.pathname);
+  } else render();
   if (
     "serviceWorker" in navigator &&
     !native &&

@@ -27,7 +27,7 @@ page.on("console", (m) => {
 });
 const QA = { at: new Date().toISOString(), checks: {} };
 try {
-  await page.goto("http://127.0.0.1:4176");
+  await page.goto(process.env.TERMLEAF_URL || "http://127.0.0.1:4176");
   await btn("Use my material").click();
   const pdf = await PDFDocument.create(),
     font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -83,7 +83,7 @@ try {
   QA.checks.textOnlyNoAudioOrImage = true;
   await btn("Notebook").click();
   const second = await ctx.newPage();
-  await second.goto("http://127.0.0.1:4176");
+  await second.goto(process.env.TERMLEAF_URL || "http://127.0.0.1:4176");
   await second
     .getByRole("button", { name: "Continue where I stopped" })
     .click();

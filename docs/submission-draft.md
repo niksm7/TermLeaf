@@ -20,7 +20,7 @@ On a model-ready Mac, the web app calls Firebase AI Logic in on-device-only mode
 
 We turned the Mac's Wi-Fi off and confirmed that an external connection failed. The test then created fresh field measurements of 54 cm and 63 cm. Firebase returned a question about the second visit with the correct 63 cm quotation. The student-facing review appeared in 2.818 seconds in that run. The saved practice attempt linked back to field log entry 2, version 1. Across three completed physical runs on the prepared Mac, the median was 3.871 seconds. The session replay shows a separate run with readings of 48 cm and 53 cm. Its generated question asked for the change and its answer guide gave 5 cm.
 
-Cloud preparation is a separate choice. The web app previews the selected excerpt and sends it through Firebase AI Logic with App Check after the student consents. The test received HTTP 200 from App Check and HTTP 429 from the model endpoint because the project's prepayment credits were depleted. That attempt produced no cloud-generated question.
+When a ready device model is unavailable, Termleaf offers feedback on the displayed material through Vertex AI. In a fresh Chrome profile, the debate activity obtained an App Check token and received a source-grounded revision. The student saved it and reopened the same activity with its citation intact. [Live cloud result](../evidence/integrated-cloud.json)
 
 ## What we tested
 

@@ -9,18 +9,19 @@
   </head>
   <body>
     <main class="stack">
-      <div class="brand">
+      <header class="brand">
         <img alt="" src="brand/termleaf-mark.svg" />Termleaf
-      </div>
+      </header>
       <h1>Pin a source</h1>
       <p>
-        Select words in the current tab or crop a figure. Keep each pin with
-        your question.
+        On each new handout tab, click the Termleaf leaf beside Chrome’s address bar.
+        Then highlight a passage or choose a figure to crop.
       </p>
       <div class="chips">
         <button id="selection">Capture selection</button
         ><button id="figure">Capture figure</button>
       </div>
+      <p id="captureStatus" role="status"></p>
       <form id="pinForm" class="stack">
         <label>Notebook<select id="target"></select></label
         ><label id="newLabel"
@@ -87,7 +88,7 @@
       <section id="pinned" class="paper"></section>
       <div class="actions">
         <button id="export">Export notebook</button
-        ><button id="open">Open notebook</button>
+        ><button id="open">Open notebook</button><button id="activities">Use pin in an activity</button>
       </div>
     </main>
     <script src="panel.js"></script>

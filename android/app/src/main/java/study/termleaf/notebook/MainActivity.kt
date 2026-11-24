@@ -211,7 +211,7 @@ class MainActivity : ComponentActivity() {
             "Registered Termleaf Firebase configuration is required."
         }
         val sdk =
-            Firebase.ai(backend = GenerativeBackend.googleAI(), useLimitedUseAppCheckTokens = true)
+            Firebase.ai(backend = GenerativeBackend.agentPlatform("global"), useLimitedUseAppCheckTokens = true)
         val model =
             sdk.generativeModel(
                 modelName = "gemini-3.5-flash-lite",

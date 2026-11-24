@@ -109,63 +109,178 @@ for (const id of ["x", "y", "w", "h"])
       tell(String(e));
     }
   };
-async function capture(image: boolean) {
-  pic = undefined;
-  $("crop").hidden = true;
-  url = "";
-  context = "";
-  timeMs = undefined;
-  const [tab] = await chrome.tabs.query({
-    active: true,
-    lastFocusedWindow: true,
-  });
-  if (!tab?.id)
-    throw Error("Open the course page and click the Termleaf toolbar icon.");
-  const [r] = await chrome.scripting.executeScript({
-    target: { tabId: tab.id },
-    func: () => {
-      const sel = getSelection();
-      const v = document.querySelector("video");
-      return {
-        title: document.title,
-        url: location.origin + location.pathname,
-        text: sel?.toString().trim().slice(0, 30000) || "",
-        context:
-          sel?.anchorNode?.parentElement?.textContent?.slice(0, 600) || "",
-        time: v?.paused ? Math.round(v.currentTime * 1000) : undefined,
-      };
-    },
-  });
-  if (!r.result) throw Error("Paste this source manually.");
-  const val = r.result;
-  url = val.url;
-  context = val.context;
-  timeMs = val.time;
-  $("title").value = val.title;
-  $("quote").value = val.text;
+const activeTab = async () =>
+  (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+const status = (text: string) => {
+  $("captureStatus").textContent = text;
+};
+let pending: { tabId: number; windowId: number; image: boolean } | undefined;
+
+function forgetRequest() {
+  pending = undefined;
+  status("");
+}
+chrome.tabs.onActivated.addListener(({ tabId, windowId }) => {
+  if (pending?.windowId === windowId && pending.tabId !== tabId)
+    forgetRequest();
+});
+chrome.tabs.onUpdated.addListener((tabId, change) => {
+  if (pending?.tabId === tabId && change.status === "loading") forgetRequest();
+});
+
+function protectedPage(url = "") {
+  return (
+    /^(chrome(?:-untrusted|-extension|-search)?:|about:|view-source:|devtools:)/i.test(
+      url,
+    ) ||
+    /^https?:\/\/(chromewebstore\.google\.com(?:\/|$)|chrome\.google\.com\/webstore(?:\/|$))/i.test(
+      url,
+    )
+  );
+}
+async function capture(image: boolean, expectedTabId?: number) {
+  const tab = await activeTab();
+  if (expectedTabId !== undefined && tab?.id !== expectedTabId) return;
+  forgetRequest();
+  if (tab?.id === undefined) throw Error("Open the handout in a Chrome tab.");
+  const tabId = tab.id;
+  if (protectedPage(tab.url)) {
+    status(
+      "Chrome protects this page. Open a handout in a regular tab, or paste the passage below.",
+    );
+    return;
+  }
+
+  const readPage = () =>
+    chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => {
+        const sel = getSelection();
+        const v = document.querySelector("video");
+        return {
+          title: document.title,
+          url: location.origin + location.pathname,
+          text: sel?.toString().trim().slice(0, 30000) || "",
+          context:
+            sel?.anchorNode?.parentElement?.textContent?.slice(0, 600) || "",
+          time: v?.paused ? Math.round(v.currentTime * 1000) : undefined,
+        };
+      },
+    });
+  type PageResult = Awaited<ReturnType<typeof readPage>>[number]["result"];
+  let result: PageResult, preview: HTMLImageElement | undefined;
+  try {
+    const [injection] = await readPage();
+    result = injection?.result;
+    if (!result)
+      throw Error("This document has no readable text. Paste a passage below.");
+    if (image) {
+      if ((await activeTab())?.id !== tabId)
+        throw Error("The tab changed. Capture the figure again.");
+      const data = await chrome.tabs.captureVisibleTab(tab.windowId, {
+        format: "png",
+      });
+      preview = new Image();
+      preview.src = data;
+      await preview.decode();
+    }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    if (
+      /chrome(?:-extension|-untrusted|-search)?:\/\/|extensions gallery|web store cannot be scripted/i.test(
+        reason,
+      )
+    ) {
+      status(
+        "Chrome protects this page. Open a handout in a regular tab, or paste the passage below.",
+      );
+      return;
+    }
+    if (!/cannot access|permission|access.*denied/i.test(reason)) throw error;
+    const filesAllowed = await chrome.extension.isAllowedFileSchemeAccess();
+    if ((await activeTab())?.id !== tabId) return;
+    if (!filesAllowed && tab.url?.startsWith("file:")) {
+      status(
+        "For a file on your Mac, open Extensions → Manage extensions → Termleaf → Details and turn on Allow access to file URLs. Return to the file and click the Termleaf leaf.",
+      );
+      return;
+    }
+    if (expectedTabId !== undefined) {
+      status(
+        "Chrome is still blocking this page. Open the original handout in a regular tab, or paste a passage. For a local file, check Allow access to file URLs in Termleaf’s extension details.",
+      );
+      return;
+    }
+    pending = { tabId, windowId: tab.windowId, image };
+    status(
+      "Click the Termleaf leaf beside Chrome’s address bar on this tab to finish capturing." +
+        (!filesAllowed && !tab.url
+          ? " For a local file, also check Allow access to file URLs in Termleaf’s extension details."
+          : ""),
+    );
+    return;
+  }
+  const current = await activeTab();
+  if (current?.id !== tabId || (tab.url && current.url !== tab.url)) {
+    throw Error("The page changed. Capture the source again.");
+  }
+  if (!image && !result.text) {
+    status(
+      "Highlight the words on the handout, then click Capture selection. You can also paste a passage below.",
+    );
+    return;
+  }
+  // Replace the form and its provenance together, after the new capture succeeds.
+  url = result.url;
+  context = result.context;
+  timeMs = result.time;
+  pic = preview;
+  $("title").value = result.title;
+  $("quote").value = result.text;
   $("location").value =
-    val.time != null
-      ? "Paused video · " + Math.floor(val.time / 1000) + " s"
+    result.time != null
+      ? "Paused video · " + Math.floor(result.time / 1000) + " s"
       : image
         ? "Figure region"
         : "Selected passage";
-  if (image) {
-    const data = await chrome.tabs.captureVisibleTab(tab.windowId, {
-      format: "png",
-    });
-    pic = new Image();
-    pic.src = data;
-    await pic.decode();
-    $("crop").hidden = false;
-    draw();
-    tell("Adjust the crop and add a description.");
-  } else
-    tell(
-      val.text
-        ? "Review the selected words, then save your pin."
-        : "Select text in the page, or paste a passage below.",
-    );
+  $("crop").hidden = !pic;
+  if (pic) draw();
+  status(
+    image
+      ? "Adjust the crop and add a description."
+      : "Review the selected words, then save your pin.",
+  );
+  tell("");
 }
+
+let capturing = false;
+async function runCapture(image: boolean, expectedTabId?: number) {
+  if (capturing) return;
+  capturing = true;
+  for (const id of ["selection", "figure"])
+    $<HTMLButtonElement>(id).disabled = true;
+  try {
+    await capture(image, expectedTabId);
+  } catch (error) {
+    status(error instanceof Error ? error.message : String(error));
+  } finally {
+    capturing = false;
+    for (const id of ["selection", "figure"])
+      $<HTMLButtonElement>(id).disabled = false;
+  }
+}
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (
+    sender.id === chrome.runtime.id &&
+    msg?.type === "toolbar-invoked" &&
+    pending &&
+    pending.tabId === msg.tabId &&
+    pending.windowId === msg.windowId
+  )
+    void runCapture(pending.image, pending.tabId);
+});
+$("selection").onclick = () => runCapture(false);
+$("figure").onclick = () => runCapture(true);
 function act(id: string, fn: () => Promise<void>) {
   $(id).onclick = async () => {
     const button = $<HTMLButtonElement>(id);
@@ -173,18 +288,21 @@ function act(id: string, fn: () => Promise<void>) {
     try {
       await fn();
     } catch (e) {
-      tell(
-        "Could not finish. " +
-          (e instanceof Error ? e.message : String(e)) +
-          " Paste a passage if this page restricts capture.",
-      );
+      tell(e instanceof Error ? e.message : String(e));
     } finally {
       button.disabled = false;
     }
   };
 }
-act("selection", () => capture(false));
-act("figure", () => capture(true));
+act("activities", async () => {
+  const selected = $("target").value;
+  if (!selected) throw Error("Save or select a notebook pin first.");
+  await chrome.tabs.create({
+    url: chrome.runtime.getURL(
+      "index.html#source-activities=" + encodeURIComponent(selected),
+    ),
+  });
+});
 act("open", async () => {
   await chrome.tabs.create({ url: chrome.runtime.getURL("index.html") });
 });
@@ -244,6 +362,7 @@ $<HTMLFormElement>("pinForm").onsubmit = async (e) => {
     changed(book);
     stash.active = book.id;
     await put("state", stash);
+    forgetRequest();
     pic = undefined;
     canvas.width = 1;
     canvas.height = 1;

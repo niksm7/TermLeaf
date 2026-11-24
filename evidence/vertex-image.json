@@ -1,0 +1,22 @@
+{
+  "browser": "158.0.8127.88",
+  "requested": "cloud",
+  "availability": "unavailable",
+  "at": "2026-11-24T13:02:22.687Z",
+  "imageIncluded": true,
+  "accepted": true,
+  "elapsedMs": 7053,
+  "error": [],
+  "practiceCompleted": true,
+  "requests": [
+    {
+      "host": "content-firebaseappcheck.googleapis.com",
+      "status": 200
+    },
+    {
+      "host": "firebasevertexai.googleapis.com",
+      "path": "/v1beta/projects/termleaf-515623/locations/global/publishers/google/models/gemini-3.5-flash-lite:generateContent",
+      "status": 200
+    }
+  ]
+}

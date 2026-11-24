@@ -86,7 +86,7 @@ for n,page in enumerate(pages,1):
     assert y>49, f'Page {n} is too long'
     c.setStrokeColor(col(line));c.line(left,43,w-left,43)
     c.setFillColor(col(muted));c.setFont('Body',9)
-    c.drawString(left,27,['First visit','Science answer guide','Offline handoff','History and model check','Team test evidence'][n-1])
+    c.drawString(left,27,['First visit','Science answer guide','Offline handoff','Try a student activity','Come back to your work'][n-1])
     c.drawRightString(w-left,27,f'{n} / {len(pages)}')
     c.showPage()
 c.save()

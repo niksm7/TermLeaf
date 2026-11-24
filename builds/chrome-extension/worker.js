@@ -1,1 +1,1 @@
-"use strict";(()=>{chrome.action.onClicked.addListener(e=>{e.windowId!==void 0&&chrome.sidePanel.open({windowId:e.windowId}).catch(n=>console.warn("Termleaf capture panel:",n.message))});})();
+"use strict";(()=>{chrome.action.onClicked.addListener(e=>{e.windowId!==void 0&&(chrome.sidePanel.open({windowId:e.windowId}).catch(d=>console.warn("Termleaf capture panel:",d.message)),chrome.runtime.sendMessage({type:"toolbar-invoked",tabId:e.id,windowId:e.windowId}).catch(()=>{}))});})();

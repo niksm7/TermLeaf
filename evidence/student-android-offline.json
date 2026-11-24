@@ -1,0 +1,18 @@
+{
+  "at": "2026-11-24T10:23:19.440Z",
+  "device": "sdk_gphone64_arm64",
+  "initial": {
+    "air": "0",
+    "wifi": "1",
+    "data": "1"
+  },
+  "passed": true,
+  "airplane": "1",
+  "route": "RTNETLINK answers: Network is unreachable",
+  "coldRestoreAndPractice": true,
+  "restored": {
+    "air": "0",
+    "wifi": "1",
+    "data": "1"
+  }
+}

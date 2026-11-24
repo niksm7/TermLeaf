@@ -1,0 +1,9 @@
+{
+  "checked": "2026-11-24T10:30:04.428Z",
+  "url": "http://localhost:4176/owner-test/",
+  "sections": 16,
+  "sampleDownloads": 7,
+  "afterServiceWorker": true,
+  "persistedChecklist": true,
+  "pdf": true
+}

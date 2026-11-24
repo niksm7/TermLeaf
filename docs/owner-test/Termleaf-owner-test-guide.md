@@ -1,15 +1,15 @@
 # Termleaf owner test guide
 
-Run the main handoff on your Mac and physical iPhone, then test practice, recorded rehearsal, fresh AI, file imports and recovery. Each section names the controls, input and expected result.
+Test Termleaf on your Mac and iPhone. Follow the numbered sections in order for the Chrome capture and offline handoff. The activity sections give you exact inputs and expected results for all eight activities.
 
 [Open the interactive guide](http://localhost:4176/owner-test/) · [Open the Mac app](http://localhost:4176/)
 
 ## Setup checked on 24 November 2026
 
-- **Mac app** — Running at localhost:4176. Chrome reported its model available and generated a cited 12 °C answer.
-- **iPhone 17** — Termleaf 1.0 build 2 installed and launched. A temporary diagnostic using the same native Firebase SDK returned 53 cm from the Apple system model, with the phone connected. The ordinary app was restored.
-- **Chrome extension** — Build 1.0.1 is on disk. The regular profile did not list Termleaf at inspection. Complete the Load unpacked step if it is still missing.
-- **Cloud** — The tested local-then-cloud sequence now reaches the project quota limit. Successful cloud content remains blocked.
+- **Mac app** — Open the 1.2 app at localhost:4176.
+- **iPhone 17** — Termleaf 1.2 (6) was installed and launched on your physical iPhone 17.
+- **Chrome extension** — Termleaf is pinned in your regular Chrome profile. Click the leaf on each new handout tab. The 1.2.3 update is in the unpacked folder.
+- **Study feedback** — Reading, rehearsal and activities include cited model feedback. On-device activity review passed on this Mac. Vertex AI returned a cited cloud review in Chrome.
 
 ## Download test files on the Mac
 
@@ -29,12 +29,12 @@ Run the main handoff on your Mac and physical iPhone, then test practice, record
 
 ## Start here · Mac and iPhone · Set up your test desk
 
-Start with the Mac and iPhone setup below. Tests 1–5 take a new capture from Chrome to an offline iPhone. Continue through the remaining tests for full coverage. Allow about 45 minutes, plus any time needed for file transfers.
+Start on the Mac. Tests 1–5 take a new Chrome capture to the iPhone. The later tests cover the study notebook and all eight activities. You can stop and return to this checklist.
 
 1. [Open Termleaf](http://localhost:4176/) on the Mac in regular Google Chrome. If the page does not open, open **Finder → Documents → TermLeaf** and double-click **Open Termleaf in Chrome.command**. Leave its Terminal window open. Look for **Your study desk**.
 2. Keep the [owner guide](http://localhost:4176/owner-test/) in one Chrome tab and the app in another. The **Download test files** section has the exact input for each file picker. Click **Download all test files**, open **Finder → Downloads**, then double-click **Termleaf-owner-files.zip** to extract it. You can also download each file at the step that uses it.
-3. On your iPhone, swipe down from the middle of the Home Screen, type **Termleaf** in Search, and tap its leaf icon. The installed app is **1.0 (2)**. The bottom buttons are **Desk**, **Read**, **Practice**, **Speak** and **Offline**. **Done** above the keyboard reveals buttons it may cover.
-4. On the Mac, the equivalent left-side buttons are **Study desk**, **Notebook**, **Practice**, **Rehearse** and **Offline copy**. The Chrome capture panel has its own library. You will export a file to move work from the panel into the Mac app or iPhone.
+3. Open **Termleaf** on your iPhone. The green notebook cover has an **Explore activities** button. At the bottom find **Desk**, **Read**, **Practice**, **Speak** and **Offline**. If you need to reinstall, connect and unlock the phone, then open **Finder → Documents → TermLeaf → Install Termleaf on iPhone.command** on the Mac. Wait for **Installed Termleaf 1.2 (6)**.
+4. On the Mac, the tabs across the top of the window are **Study desk**, **Notebook**, **Practice**, **Rehearse** and **Offline copy**. The Chrome capture panel has its own library. You will export a file to move work from the panel into the Mac app or iPhone.
 5. Use a new test notebook name each run, for example **Owner cooling A**. Use this name wherever the guide says *your capture notebook*. Keep your regular notes in their own notebooks.
 
 **Pass when** Both devices show Termleaf. You can locate the app, the guide and the downloaded files without signing in.
@@ -47,16 +47,16 @@ Result (Pass / Fail / Blocked) __________  Notes _____________________
 
 Use the bundled Cooling curves sample. There is nothing to download for this check.
 
-1. At **Your study desk**, click **Try a sample lesson**. If you see **Continue where I stopped**, click the **Cooling curves** notebook card instead. If it opens practice, click **Notebook** at left. Select the **Cooling curves** source tab.
+1. At **Your study desk**, click the illustration of two cups on the green notebook cover. Check the figure citation and click **Close**, then click **Try a sample lesson**. If you see **Continue where I stopped**, click the **Cooling curves** notebook card instead. If it opens practice, click **Notebook** at the top. Select the **Cooling curves** source tab.
 2. Under the graph click **Figure 2 · temperature readings · v1**. Read the 20-minute row aloud: covered **58 °C**, open **46 °C**. Click **Close**.
 3. Under **Explain it**, click the box labeled **How would you answer the question?** Type: “At 20 minutes the covered cup was 12 °C warmer.” Wait for **Saved on this device**. Refresh with **Command + R**, click **Continue where I stopped**, and find that same sentence.
 4. Click **Compare sources** beneath the figure and choose **What the readings can tell us** as the other source. Check that the figure and marking note are both visible. Click **Close**. Click **Understand this source**. Read its **Prepared reading guide**, then **Close**.
-5. Click **Review my explanation**. Verify the dialog quotes your own sentence separately from the source. To test an AI revision, click **Review on this device**. If a suggestion appears, choose **Save beside my explanation**. Confirm your original words remain in the editor.
+5. Click **Review my explanation**. Check that you can read your saved sentence and the cited writing guide. Close the panel and check the original sentence in **Explain it**.
 6. Below the reader expand **My next session**. Type “Ask what else the lid changed” and choose a review date. Return to **Study desk** and resume the notebook. Reopen **My next session** to check the plan and date.
 
 **Pass when** The citation contains the two readings, and the saved draft and plan survive reopening.
 
-**If stuck** If a model suggestion fails validation, record its message. The prepared guide and your saved draft can still be tested.
+**If stuck** If the citation is hidden, scroll down inside the reader. On a return visit choose Cooling curves from the desk.
 
 Result (Pass / Fail / Blocked) __________  Notes _____________________
 
@@ -67,12 +67,12 @@ Use the regular Chrome profile where you want to pin course pages. The unpacked 
 1. Click Chrome’s puzzle-piece **Extensions** button at the right of the address bar. Look for **Termleaf · Source capture**. If listed, click its pin icon until it stays on the toolbar, then continue to the cooling handout in the last step on this page.
 2. If missing, open **Extensions → Manage Extensions**. Turn on **Developer mode** at top right if needed. Click **Load unpacked** at the top left. A macOS folder chooser should appear.
 3. Click inside the folder chooser. Press **Command + Shift + G**. Paste **/Users/nikhilmankani/Documents/TermLeaf/builds/chrome-extension**, then press **Return**. Click **Select** or **Open** to choose that folder.
-4. Look for the **Termleaf · Source capture** card, its enabled switch and version **1.0.1**. If you had an older unpacked copy from the same folder, use its circular **Reload** button. Pin Termleaf from the puzzle-piece menu.
+4. Look for the **Termleaf · Source capture** card, its enabled switch and version **1.2.3**. If you had an older unpacked copy from the same folder, use its circular **Reload** button. Pin Termleaf from the puzzle-piece menu.
 5. Open the [cooling handout](http://localhost:4176/material/cooling.html#figure-2) in Chrome. Click the Termleaf toolbar icon on this page. The right-hand panel should say **Pin a source** and show **Capture selection** and **Capture figure**.
 
 **Pass when** The panel opens beside the actual course page in your everyday profile.
 
-**If stuck** If the folder chooser disappears and you see a Find field in Chrome, press Escape, click Load unpacked again and click inside the chooser before using Command + Shift + G.
+**If stuck** If the panel asks for access, stay on the handout and click the Termleaf leaf beside the address bar. In 1.2.3 this finishes the pending capture. In 1.2.2, click the capture button again. For a downloaded HTML file, also check **Extensions → Manage extensions → Termleaf → Details → Allow access to file URLs**.
 
 Result (Pass / Fail / Blocked) __________  Notes _____________________
 
@@ -86,6 +86,7 @@ You will create one notebook from two different browser tabs.
 4. Open the [marking note at Point 3](http://localhost:4176/material/marking-note.html#evidence-limit) in a second tab. Drag to select the sentence beginning “Temperature readings alone cannot isolate evaporation”. Click the Termleaf toolbar icon **on this second tab** to give it access to this page. If the panel closes, click the icon again.
 5. Click **Capture selection**. Check that the highlighted words appear in **Quote or figure description**. In **Notebook**, select your existing **Owner cooling A**. Set **Source title** to **My marking note** and the marker to **Point 3**. Click **Save pin**.
 6. Check the panel lists **My cooling figure** and **My marking note**. Click **Export notebook**. Find **Termleaf-notebook.termleaf** in Chrome’s Downloads (Command + Shift + J) or Finder → Downloads. If Chrome added a number, take the newest copy.
+7. After saving the pin, choose **Use pin in an activity** in the side panel. Expect the activity picker to show your pinned source. Return to the capture panel to continue the export test.
 
 **Pass when** One exported file contains the question and both pins from different tabs.
 
@@ -151,7 +152,7 @@ Use the bundled cooling lesson first. The two takes should remain tied to the sa
 2. Use the audio player to listen. Under **Review my words**, type the same sentence. If **Transcribe on this device** appears, you may use it, allow Speech Recognition if prompted, then correct the words. If speech recognition is unavailable, type them. Recording and transcription are separate checks.
 3. Tap **Done → Confirm words and get feedback**. Under **Your takes**, find **Take 1**, your words, the audio player, a **Prepared rubric · self-check**, and the source button. Open that citation and confirm it is the cooling figure; tap **Close**.
 4. Tap **Try again** on the take. Replace the transcript with “At 20 minutes the covered cup was 58 °C and the open cup was 46 °C. Temperature alone cannot isolate evaporation.” To keep audio for take two, tap **Record**, speak it, then **Stop recording**. Confirm the edited words and get feedback.
-5. Check that **Take 2** and **Take 1** are both present, their transcripts differ and the second self-check recognizes both readings. Play both recordings if you recorded both. Try **Review with AI → Review on this device** on one take and inspect its suggested change and citation. **Challenge** marks feedback for review.
+5. Check that **Take 2** and **Take 1** are both present, their words differ and the second self-check recognizes the readings. Play each recording and reopen the citation.
 6. For a humanities check, tap **Desk → Merewick market → Read → Say it aloud**. Type “The bridge caused growth.” Try again with “The ledger rose from 18 to 27 stalls; the dates alone do not prove the bridge caused that change.” Check that both takes remain in this notebook.
 
 **Pass when** You can identify one improved claim, listen to the saved audio and return to the evidence.
@@ -160,20 +161,19 @@ Use the bundled cooling lesson first. The two takes should remain tied to the sa
 
 Result (Pass / Fail / Blocked) __________  Notes _____________________
 
-## 8 · iPhone offline AI · Change the evidence and ask a fresh question
+## 8 · Mac or iPhone · Investigate with your own source
 
-This checks model inference separately from a prepared exercise. Run this on the physical phone with its radios off.
+Start with a new notebook so you test your own source rather than a prepared example.
 
-1. Tap **Desk → Cooling curves → Offline**. Under **Available on this device** look for **Device model · available**. Local speech has a separate status under **Speak**. If the model is unavailable, write down the exact message and record this check as blocked.
-2. Tap **Read → Cooling curves → New version**. In **Passage or image description**, find the row **20 | 58 | 46**. Change only the last value to **48**. Tap **Done → Save version**. The new citation should end with **v2** on the first run.
-3. Tap **Ask about this source → Generate on this device**. Read the proposed question and exact quote. Look for **On this device**, the revised row **20 | 58 | 48**, and an answer guide of **10 °C**. Tap **Accept and practice**. Enter **10**, then **Done → Finish practice**. Open its citation and check the revised version.
-4. Tap **Read → Version history**. Find the original figure and the revised figure. Use **Read this version** to inspect each. Earlier practice on v1 should still reference **46 °C**. Select the current version again when finished.
-5. To try a local set, tap **Practice → New set**. Choose the sources and a question limit. Tap **Fresh questions on this device → Generate on this device**. Check each accepted item’s cited source. Record any part of the requested set the app could not validate.
-6. Restore Wi-Fi and Airplane Mode to their original settings when finished. The app should keep your draft and existing attempts.
+1. From **Desk → Use my material**, set notebook title to **My bridge**, question to **What did folding change?**, source title to **My measurements**, and passage to **The flat bridge held 4 coins. Folded, it held 11.** Choose **Save source**.
+2. In the reader choose **Start a source activity → Investigation**. Open the source citation and check the passage. Close it. For your prediction, type **The fold will carry more**. Choose **Save and continue**.
+3. Enter **Coins**, **4**, **11**. For a photo attachment on the Mac you can use [water-level.png](http://localhost:4176/owner-test/files/water-level.png?download=1) as a file-picker test. Choose **Save and continue**.
+4. Write **Seven more coins at the same gap**, then **Finish activity**. Find **+7** and open your source. Under **Leave myself a note for next time** write **Try a smaller gap**.
+5. Choose **Desk** and look for that note. Tap **Continue where I stopped → Practise from this**. Answer **Seven more coins** and finish. Open the review source.
 
-**Pass when** A new question uses the revised evidence while offline. Save its exact wording, route and citation. A Prepared earlier label only proves prepared practice.
+**Pass when** Your own readings, conclusion and source survive reopening and can be used in a practice session.
 
-**If stuck** If validation rejects a generated candidate, record the message and try once more. On a repeat run, choose a genuinely new reading and compute the new difference yourself.
+**If stuck** On the Mac use Study desk. On the phone use Desk. Reopen the saved activity under Explore activities → Your activities.
 
 Result (Pass / Fail / Blocked) __________  Notes _____________________
 
@@ -211,19 +211,19 @@ Use the capture notebook with the PHONE OFFLINE sentence. Reconnect before trans
 
 Result (Pass / Fail / Blocked) __________  Notes _____________________
 
-## 11 · Connected routes and results · Check consent and record what happened
+## 11 · Mac or iPhone · Play a cue and perform twice
 
-Use the original sample for cloud checks. Each send button names the material that will leave the device.
+Use an original two-person scene. Keep all three recordings local until you choose to export.
 
-1. On the Mac, choose **Study desk → Cooling curves → Notebook → Ask about this source**. Read the displayed passage and byte count. First choose **Generate on this device**. Check **On this device** and close the preview.
-2. Open **Ask about this source** again, check the displayed text and click **Send shown passage to cloud**. A successful cloud question should show **Cloud with permission**, a verifiable quote and **Accept and practice**. On this project the latest retest reached the provider quota limit. Record that as **blocked** for cloud generation, then check your draft is intact.
-3. For image consent, open **Owner field lab → Water-level chart → Ask about this source**. Inspect the optional saved-image checkbox and its size. Leave the dialog with **Close** to test cancellation, or select it and use **Send selected material to cloud** to exercise the image request when credits are available.
-4. For a recording, open **Rehearse / Speak**, record and stop a disposable take. Choose **Transcribe with cloud permission**. Check the audio preview and transfer size before sending. If a transcript returns, correct it and choose **Use these words**. Also try **Review with AI** on a saved take; inspect the words and source before choosing its cloud action.
-5. Record a result for each section in the browser guide. Use **Pass**, **Fail** or **Blocked**. For a problem, write the platform, notebook, exact button, expected result, actual message and whether the network was off. Save a screenshot of that screen. Use the guide’s **Download my results** button to keep a copy.
+1. Open **Desk → Explore activities → Drama rehearsal**. Type **Is anybody sitting here?** Under **Record the cue** choose **Record voice**, allow the microphone, say the cue and tap **Stop recording**. Play it, then **Save and continue**.
+2. Play the scene-partner cue. Type **Welcome the visitor**. Under **First performance**, choose **Record voice**. Say **I saved you a seat**. Stop and listen, then **Save and continue**.
+3. Play your first take. Type **I paused before seat**. Record the same line with that pause. On Mac Chrome **Record video** lets you try the camera. To exercise the file picker instead, use [field-clip.mp4](http://localhost:4176/owner-test/files/field-clip.mp4?download=1) under **Film or attach a take**.
+4. Tap **Finish activity**. Play the cue and both takes. Choose **Offline → Verify and save copy** with media included. Transfer the copy to the other device and open it from **Desk → Open an offline copy**.
+5. With the imported activity open, check that all three clips play. For a text-only check, export with the media option off and import in a separate test library.
 
-**Pass when** Local generation, cloud generation, prepared practice and speech recognition have separate outcomes. A quota error leaves the local work usable.
+**Pass when** Both performances and the cue are individually playable in the full copy. The text-only export retains the written choices.
 
-**If stuck** If you see a 401 after an older cached build, reload the app, close and reopen the tab, then retry with the public sample. No billing change is required to finish the offline tests.
+**If stuck** Microphone access is optional. You can type stage directions to test the activity; mark recording as blocked if you could not hear your voice.
 
 Result (Pass / Fail / Blocked) __________  Notes _____________________
 
@@ -239,5 +239,69 @@ Try another kind of classroom source. Use a new notebook so your two-pin handoff
 **Pass when** The selected words and the time you paused at travel with the notebook.
 
 **If stuck** Keep the video paused when you click Capture selection. The pin preserves the citation and selected text. Open the linked source to play the original video.
+
+Result (Pass / Fail / Blocked) __________  Notes _____________________
+
+## 13 · Mac or iPhone · Argue a position and revise a sketch
+
+These activities use different tools. Start each from Desk → Explore activities.
+
+1. Choose **Debate**. Enter **Extend university library hours** and **Save and continue**. Choose **Draw an objection**. Read it or replace it with **Who will staff the evening shift?** Select **Save and continue**.
+2. Enter **Compare evening demand with staffing costs** and **Finish activity**. Read your opening, objection and revised argument. Tap **All activities → Drawing**.
+3. Draw a narrow street with your finger or mouse. Type **I want the street to feel quiet**. Choose **Save and continue**. If drawing is difficult, a written description or uploaded picture works.
+4. Look at the first sketch. Draw wider spacing between the buildings. Type **I increased the space**. Choose **Save and continue**. Explain your preference and tap **Finish activity**.
+5. Under **Leave myself a note for next time**, enter **Try another viewpoint**. Open **Desk**, resume and choose **Try it again**. Check the new attempt starts empty. In **All activities → Your activities**, open the earlier finished drawing.
+
+**Pass when** The debate preserves the objection and reply. The drawing keeps both sketches and the earlier finished attempt.
+
+**If stuck** On the Mac use Study desk. On the phone use Desk. Reopen the saved activity under Explore activities → Your activities.
+
+Result (Pass / Fail / Blocked) __________  Notes _____________________
+
+## 14 · Mac or iPhone · Redesign an object and tally trials
+
+From Desk → Explore activities, expand Explore four more activities for each test.
+
+1. Choose **Build and redesign**. Type **Hold a name card upright** as the constraint. Choose **Save and continue**. Record **It tipped after one tap**, then continue. Type **Wider folds survived a tap** and finish.
+2. For optional before-and-after picture tests, use **Add a picture** at each prototype step. Use your own pictures or [water-level.png](http://localhost:4176/owner-test/files/water-level.png?download=1) to exercise the picker. Inspect both stage notes at the end.
+3. Choose **All activities → Explore four more activities → Maths experiment**. Name the outcomes **Heads** and **Tails**, predict **About half heads**, then continue.
+4. Tap **Heads**, **Tails**, **Tails**, **Undo last trial**, then **Heads**. Expect three trials. Continue, enter **Two out of three were heads** and finish.
+
+**Pass when** The redesign records a retest. The maths result shows two heads out of three, rounded to 67%.
+
+**If stuck** On the Mac use Study desk. On the phone use Desk. Reopen the saved activity under Explore activities → Your activities.
+
+Result (Pass / Fail / Blocked) __________  Notes _____________________
+
+## 15 · Mac or iPhone · Curate an exhibit and follow directions
+
+Find these last two activities under Explore four more activities.
+
+1. Choose **Curate an exhibit**. Enter **A bus ticket dated 1998**. Continue. Write the display label **A local bus ride in 1998**. Optionally record your own audio guide. Continue.
+2. Enter **The date is printed. I do not know who owned it.** Finish. Read the exhibit label and attribution. If attached, play its audio.
+3. Choose **All activities → Explore four more activities → Language practice**. Enter **School to Station**. Continue. For directions type **Go north one block, then east two**, then continue.
+4. On the map tap **School → Library → Café → Station**. Enter **Station** for arrival and **Go north to the library, then east past the café to the station** for the revision. Finish.
+5. Return to **All activities → Your activities**. Open each finished item. Check the exhibit credit and the traced route with both sets of directions.
+
+**Pass when** The exhibit separates observation and interpretation. The language activity preserves the route and clarifying landmark.
+
+**If stuck** On the Mac use Study desk. On the phone use Desk. Reopen the saved activity under Explore activities → Your activities.
+
+Result (Pass / Fail / Blocked) __________  Notes _____________________
+
+## 16 · Mac Chrome or iPhone · Review your own work with a model
+
+Use the Campus field methods notebook. The same review controls are available on your own sources and from each activity.
+
+1. On your Mac open **Study desk → Campus field methods**. On iPhone tap **Desk → Campus field methods → Read**. Select **Courtyard observations**. The shaded bench measured 26 °C and the sunlit bench 32 °C. Open the citation and close it.
+2. Choose **Start a source activity → Debate**. Enter **The shaded bench was cooler, but one reading cannot show why**. Select **Save and continue → Get feedback on my work**. Compare the two text excerpts with what you entered.
+3. With a ready model, choose **Review on this device**. Check the quotation and revision, then choose **Save with my activity**. Go to **Desk → Continue where I stopped** to find the saved review.
+4. For the cloud test, open a Chrome Guest window from the profile menu. Open [Termleaf](http://localhost:4176/) and repeat steps 1 and 2. When the device model is unavailable, choose **Send shown text to Gemini**. Save the review, return to **Desk → Continue where I stopped**, and check the quotation is still there.
+5. To test a spoken argument, choose **Notebook** on Mac or **Read** on iPhone, then **Courtyard observations → Say it aloud**. Type or record a take and confirm your words. Under **Your takes**, tap **Review my take → Review on this device**, inspect the citation, then **Try again**. Keep both versions.
+6. Under **Offline** on iPhone or **Offline copy** on Mac, check the device model status. Prepared practice works immediately. For a generated practice item, return to the reader and choose **Ask about this source → Generate on this device → Accept and practice**.
+
+**Pass when** A model review quotes the selected source and saves with your activity. Check local and cloud results separately.
+
+**If stuck** A ready model uses the device. A model-free Mac needs an internet connection for Vertex AI. Physical iPhone cloud feedback also requires an App Attest-enabled signing profile.
 
 Result (Pass / Fail / Blocked) __________  Notes _____________________

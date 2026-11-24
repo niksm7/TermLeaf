@@ -72,52 +72,43 @@ File size __________  Device __________  Source or draft restored __________
 
 ---
 
-# Try a different subject
+# Try a student activity
 
-**Oral practice · Typed and recorded takes.** From the desk, open **Merewick market**. Its question asks whether the new bridge caused the market to grow.
+From **Your study desk**, choose **Explore activities**. The first four choices are Investigation, Debate, Drawing and Drama rehearsal. For each one, you can open the starter source or choose a source from your own notebook.
 
-## Defend a history claim
+## Try a two-reading investigation
 
-For a first take, say or type “The bridge caused the market to grow.” Confirm the words, read the feedback and follow its citation. Open the ledger and timeline. The ledger records 18 stalls in 1842 and 27 in 1846. The bridge opened in 1844.
+1. Choose **Investigation**. Read the paper bridge example. In **My prediction**, write what you expect a fold to change. Choose **Save and continue**.
+2. If you have paper, books and coins, try both bridges and enter your own counts. To try just the app, enter **Coins**, **4** and **11** as example readings. Choose **Save and continue**.
+3. Describe what changed and one thing you kept the same. Choose **Finish activity**. Check the difference and tap the source to find the original setup.
+4. Choose **Practise from this**. Write an answer and finish. Open its citation. Your investigation now works as study material in the same notebook.
 
-Choose **Try again**. Cite the dates and stall counts, then name something the ledger cannot establish. For example, the entries do not tell us why traders came. Check that both takes remain after leaving the screen. If using **Record**, stop when finished, play the recording and review your words before asking for feedback. You can also type the entire take.
+## Try a creative activity
 
-## Optional check on a model-ready device
-
-An offline copy can carry exercises prepared earlier. To check for a newly generated answer, use a physical device that reports its local model ready. Disconnect it as on the previous page. In the science notebook open **Cooling curves**. Choose **New version** and change the open cup's 20-minute reading from 46 to 48. Keep 58 as the covered reading and choose **Save version**.
-
-Choose **Ask about this source**, then **Generate on this device**. Look for a fresh question using the revised evidence. If it asks about the 20-minute difference, the answer is **10 °C**. Look for the **On this device** route. Choose **Accept and practice** and check that the citation opens version 2. Record the exact question, citation and route. If the device reports unavailable or offers only prepared work, record that outcome and continue studying.
-
-## What did you observe?
-
-Fresh first visit or return visit ______________________________
-
-Practice or two takes completed _____________________________
-
-Network cut verified by ___________________________________
-
-Model ready / unavailable / unknown _________________________
-
-Route shown and result ____________________________________
+Choose **All activities** in an activity, or **Desk → Explore activities**. **Drawing** lets you sketch twice with your finger or mouse. In **Drama rehearsal**, you can record a cue, play it and try two different performances. Written stage directions work too. Under **Explore four more activities** you can build, run a maths experiment, curate an exhibit or practise directions.
 
 ---
 
-# Optional evidence
+# Come back to your work
 
-**Team tests · 24 November 2026.** These files document automated walkthroughs. A first-time student's own experience and elapsed time belong on page one.
+The desk remembers where you stopped on this device. An unfinished activity opens at the same step when you choose **Continue where I stopped**.
 
-## Follow the same notebook
+## Leave a next step
 
-In **Open an offline copy**, select the [Chrome-captured notebook](../fixtures/chrome-capture.termleaf). The 106,908-byte file contains the student's question, a figure and a marking note clipped from a second tab. The [Android offline handoff recording](../evidence/Android-offline-handoff.mp4) follows the file onto an emulator. The [emulator test record](../evidence/android-journey.json) documents both pins, duplicate import, airplane mode and recovery after a restart.
+1. At **Your finished work**, open **Leave myself a note for next time**. Write a small action, such as **Try a shorter bridge**. Wait for **Saved on this device**.
+2. Choose **Desk**. Find your note and choose **Continue where I stopped**. Choose **Try it again** to start a fresh attempt with the same source.
+3. To revisit the earlier result, choose **All activities**. Under **Your activities** open the finished attempt. Your result is also available through **Open in notebook**.
 
-![Chrome side panel with the question “How did the lid change cooling?”](../evidence/05-capture-panel.png)
+## Take an activity with you
 
-![The same notebook's marking note open on the Android emulator](../evidence/06-emulator-offline.png)
+Use **Offline copy → Verify and save copy**. Choose whether to include media. Transfer the file to another device running Termleaf 1.1. From its desk choose **Open an offline copy**. Open a source, a finished result and a saved recording if you included one.
 
-[Full Chrome screenshot](../evidence/05-capture-panel.png) · [Full Android screenshot](../evidence/06-emulator-offline.png) · [Two saved rehearsal takes](../evidence/03-rehearsal.png)
+## Tell us what took effort
 
-## What the devices did
+What did you expect to see when you reopened the app?
 
-On a physical Mac, the team switched off Wi-Fi and saved a new field note with readings of 54 cm and 63 cm. Chrome returned a fresh on-device question about the second reading. **2,818 ms** was the latency of the first recorded physical run. The [question and citation log](../evidence/mac-network-cut.json) and [Wi-Fi cut and restoration log](../evidence/mac-radio.json) record the response and the connection state.
+The step I found easiest _________________________________
 
-The [Mac session replay](../evidence/Mac-offline-session-replay.mp4) shows another physical run with new readings. The [iOS simulator walkthrough](../evidence/ios-simulator.json) and [Chrome sample walkthrough](../evidence/chrome-acceptance.json) used prepared exercises. Uncoached students and physical phone inference still need testing.
+The step I had to look for ________________________________
+
+Something I would want to try next ________________________

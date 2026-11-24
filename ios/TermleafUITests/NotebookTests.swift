@@ -9,8 +9,9 @@ final class NotebookTests: XCTestCase {
     if sample.waitForExistence(timeout: 8) {
       sample.tap()
     } else {
-      XCTAssertTrue(resume.waitForExistence(timeout: 5))
-      resume.tap()
+      let cooling = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cooling curves")).firstMatch
+      XCTAssertTrue(cooling.waitForExistence(timeout: 5))
+      cooling.tap()
       app.buttons["Read"].tap()
     }
     let citation = app.buttons.matching(
@@ -56,5 +57,37 @@ final class NotebookTests: XCTestCase {
     screenshot.name = "Simulator saved practice"
     screenshot.lifetime = .keepAlways
     add(screenshot)
+  }
+
+  func testStudioDebateResumes() throws {
+    let app = XCUIApplication()
+    app.launch()
+    app.buttons["Explore activities"].firstMatch.tap()
+    let debate = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Debate")).firstMatch
+    XCTAssertTrue(debate.waitForExistence(timeout: 5))
+    debate.tap()
+    let draft = app.textViews.firstMatch
+    XCTAssertTrue(draft.waitForExistence(timeout: 5))
+    draft.tap()
+    draft.typeText("Start later when buses allow it.")
+    if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
+    app.buttons["Save and continue"].tap()
+    let challenge = app.buttons["Draw an objection"]
+    XCTAssertTrue(challenge.waitForExistence(timeout: 5))
+    challenge.tap()
+    XCTAssertTrue(app.staticTexts["Saved on this device"].firstMatch.waitForExistence(timeout: 5))
+    app.terminate()
+    app.launch()
+    app.buttons["Continue where I stopped"].tap()
+    XCTAssertTrue(challenge.waitForExistence(timeout: 5))
+    XCTAssertFalse((app.textViews.firstMatch.value as? String ?? "").isEmpty)
+    app.buttons["Save and continue"].tap()
+    let reply = app.textViews.firstMatch
+    XCTAssertTrue(reply.waitForExistence(timeout: 5))
+    reply.tap()
+    reply.typeText("We should check the route timetable before changing the start.")
+    if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
+    app.buttons["Finish activity"].tap()
+    XCTAssertTrue(app.buttons["Open in notebook"].waitForExistence(timeout: 5))
   }
 }

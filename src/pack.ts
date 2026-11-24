@@ -1,5 +1,6 @@
 import { zipSync, unzipSync, strFromU8 } from "fflate";
 import { base64, unbase, hash, bytes } from "./storage";
+import { validActivities } from "./activity-model";
 import { sourceThread } from "./inventory";
 import type { Book } from "./model";
 const limit = 32 * 1024 * 1024;
@@ -25,6 +26,9 @@ export async function pack(b: Book, media: boolean) {
       ),
     );
   }
+  for (const a of copy.activities || [])
+    for (const media of Object.values(a.media))
+      media.data = await asset(media.data);
   for (const t of copy.takes) t.audio = await asset(t.audio);
   copy.pendingAudio = await asset(copy.pendingAudio);
   const records = bytes(JSON.stringify(copy));
@@ -38,7 +42,8 @@ export async function pack(b: Book, media: boolean) {
     {
       "manifest.json": bytes(
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: copy.activities?.length ? 2 : 1,
+          ...(copy.activities?.length ? { features: ["activities"] } : {}),
           id: b.id,
           title: b.title,
           revision: b.rev,
@@ -88,6 +93,7 @@ function validBook(b: Book) {
     return false;
   const ids = new Set(b.sources.map((s) => s.id));
   return (
+    validActivities(b, ids) &&
     ids.size === b.sources.length &&
     ids.has(b.focus) &&
     (!b.draftSource || ids.has(b.draftSource)) &&
@@ -160,7 +166,12 @@ export async function unpack(data: Uint8Array) {
   if (!files["manifest.json"] || !files["records.json"])
     throw Error("The notebook manifest or records are missing.");
   const m = JSON.parse(strFromU8(files["manifest.json"]));
-  if (m.schemaVersion !== 1)
+  const activityFormat =
+    m.schemaVersion === 2 &&
+    Array.isArray(m.features) &&
+    m.features.length === 1 &&
+    m.features[0] === "activities";
+  if (m.schemaVersion !== 1 && !activityFormat)
     throw Error("This notebook needs a different version of Termleaf.");
   if (
     !m.entries ||
@@ -182,7 +193,12 @@ export async function unpack(data: Uint8Array) {
       throw Error("Checksum failed. Your open notebook is safe.");
   }
   const b: Book = JSON.parse(strFromU8(files["records.json"]));
-  if (!validBook(b) || b.id !== m.id || b.rev !== m.revision)
+  if (
+    !validBook(b) ||
+    Boolean(b.activities?.length) !== activityFormat ||
+    b.id !== m.id ||
+    b.rev !== m.revision
+  )
     throw Error("These notebook records are incomplete.");
   const restore = (s?: string) => {
     if (!s) return undefined;
@@ -203,6 +219,9 @@ export async function unpack(data: Uint8Array) {
     s.asset = restore(s.asset);
     s.preview = restore(s.preview);
   }
+  for (const a of b.activities || [])
+    for (const media of Object.values(a.media))
+      media.data = restore(media.data);
   for (const t of b.takes) t.audio = restore(t.audio);
   b.pendingAudio = restore(b.pendingAudio);
   return b;

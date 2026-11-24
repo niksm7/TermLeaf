@@ -1,0 +1,122 @@
+{
+  "version": "1.2",
+  "build": 4,
+  "sameWebPayload": true,
+  "study": {
+    "fiveMinuteAutomationSeconds": 0.62,
+    "twoTakes": true,
+    "versionedNumericsAndRestart": true,
+    "historyTwoTakes": true,
+    "webOfflineReload": "Browser network emulation",
+    "narrow320": true,
+    "importRestoresSourceAndDraft": true,
+    "warmOpenMs": {
+      "samples": 12,
+      "p50": 18,
+      "p95": 49
+    },
+    "modelAvailability": "unavailable"
+  },
+  "activities": {
+    "at": "2026-11-24T11:02:17.212Z",
+    "browser": "158.0.8127.88",
+    "completed": [
+      "investigate",
+      "debate",
+      "drawing",
+      "drama",
+      "build",
+      "maths",
+      "museum",
+      "language"
+    ],
+    "errors": [],
+    "offlineResume": true,
+    "firstActivitySeconds": 0.47,
+    "nextVisitAndSeparateAttempts": true,
+    "ownResultPractice": true,
+    "recordingsAndExport": true,
+    "narrow320": true,
+    "importRestoresActivity": true,
+    "importedChromePin": true,
+    "passed": true
+  },
+  "extension": {
+    "installed": true,
+    "cropSaved": {
+      "normalized": [
+        0.06,
+        0.1,
+        0.87,
+        0.47
+      ]
+    },
+    "exportedBytes": 102936,
+    "crossTab": true,
+    "selectedPinStartsActivity": true
+  },
+  "portableFeedback": [
+    "activity review round trip and rejection of a false citation",
+    "schema-v1 course-file round trip",
+    "hash rejection before activation",
+    "future-version rejection",
+    "source version identity",
+    "media excluded from ZIP",
+    "audio preserved in media copy",
+    "numeric keys 8, 12 and revised 10",
+    "cross-tab crop and safe-origin anchors"
+  ],
+  "accessibility": {
+    "skipLinkKeyboard": true,
+    "preparedGuideCompareWritingConsent": true,
+    "largeTextReader": {
+      "width": 320,
+      "content": 320
+    },
+    "largeTextSetup": {
+      "width": 320,
+      "content": 320
+    },
+    "largeTextRehearsal": {
+      "width": 320,
+      "content": 320
+    }
+  },
+  "mediaRecovery": {
+    "pdfPage2RenderedAndExtracted": true,
+    "syntheticAudioRecorded": true,
+    "singlePageOnly": true,
+    "textOnlyNoAudioOrImage": true,
+    "concurrentEditsKept": true,
+    "rejectedPacksPreserveWork": true,
+    "takeDeleted": true
+  },
+  "iosSimulator": {
+    "testSourceDraftPracticeAndRestart": 35.589,
+    "testStudioDebateResumes": 22.497
+  },
+  "physicalIPhone": "Unavailable; installation of build 4 unverified.",
+  "androidOffline": {
+    "at": "2026-11-24T10:58:06.006Z",
+    "device": "sdk_gphone64_arm64",
+    "initial": {
+      "air": "0",
+      "wifi": "1",
+      "data": "1"
+    },
+    "passed": true,
+    "airplane": "1",
+    "route": "RTNETLINK answers: Network is unreachable",
+    "coldRestoreAndPractice": true,
+    "restored": {
+      "air": "0",
+      "wifi": "1",
+      "data": "1"
+    }
+  },
+  "firebase": {
+    "project": "termleaf-515623",
+    "accountVerified": true,
+    "globalDefaultsChanged": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "at": "2026-11-24T10:55:44.943Z",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+  "route": "local",
+  "checks": {
+    "citedOnDevice": true,
+    "reopens": true,
+    "deviceStatus": "available"
+  },
+  "availability": "available",
+  "elapsedMs": 12164,
+  "review": "At noon, the shaded bench measured 26 \u00b0C and the sunlit bench measured 32 \u00b0C.",
+  "passed": true
+}

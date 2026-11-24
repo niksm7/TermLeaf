@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-24T15:51:45.877Z",
+  "browser": "158.0.8127.88",
+  "completed": [
+    "investigate",
+    "debate",
+    "drawing",
+    "drama",
+    "build",
+    "maths",
+    "museum",
+    "language"
+  ],
+  "errors": [],
+  "offlineResume": true,
+  "firstActivitySeconds": 0.64,
+  "nextVisitAndSeparateAttempts": true,
+  "ownResultPractice": true,
+  "recordingsAndExport": true,
+  "narrow320": true,
+  "importRestoresActivity": true,
+  "importedChromePin": true,
+  "passed": true
+}

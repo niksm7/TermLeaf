@@ -4,7 +4,7 @@ import fs from "node:fs/promises";
 import assert from "node:assert/strict";
 const api = await build({
   stdin: {
-    contents: "export * from './src/model';export * from './src/pack';",
+    contents: "export * from './src/model';export * from './src/pack';export {newActivity,validActivities} from './src/activity-model';",
     resolveDir: process.cwd(),
   },
   platform: "node",
@@ -12,7 +12,7 @@ const api = await build({
   bundle: true,
   write: false,
 });
-const { sample, pack, unpack, makeTest, rows } = await import(
+const { sample, pack, unpack, makeTest, rows, newActivity, validActivities } = await import(
   "data:text/javascript;base64," +
     Buffer.from(api.outputFiles[0].contents).toString("base64")
 );
@@ -87,6 +87,22 @@ const old = await unpack(await fs.readFile("fixtures/chrome-capture.termleaf"));
 assert.equal(old.sources.length, 2);
 assert.ok(old.sources.some((s) => s.asset && s.box?.length === 4));
 assert.ok(old.sources.every((s) => !s.origin.includes("?")));
+const seminar = sample("seminar");
+const activity = newActivity("debate", seminar.focus);
+activity.step = 1;
+activity.values.claim = "The benches differed by six degrees.";
+activity.feedback = {
+  quote: "Each surface was measured once.",
+  next: "Separate the observed difference from the proposed cause.",
+  question: "What would repeated readings show?",
+  route: "On this device",
+};
+seminar.activities = [activity];
+seminar.activeActivity = activity.id;
+const reopened = await unpack(await pack(seminar, false));
+assert.deepEqual(reopened.activities[0].feedback, activity.feedback);
+activity.feedback.quote = "Neither bench was ever measured.";
+assert.equal(validActivities(seminar, new Set(seminar.sources.map(s=>s.id))), false);
 await fs.writeFile(
   "evidence/contract-checks.json",
   JSON.stringify(
@@ -94,6 +110,7 @@ await fs.writeFile(
       passed: true,
       at: new Date().toISOString(),
       checks: [
+        "activity review round trip and rejection of a false citation",
         "schema-v1 course-file round trip",
         "hash rejection before activation",
         "future-version rejection",

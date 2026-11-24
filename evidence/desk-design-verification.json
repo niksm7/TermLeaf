@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-24",
+  "iPhone17": {
+    "version": "1.2",
+    "build": "6",
+    "installedInPlace": true,
+    "launchConfirmed": true
+  },
+  "iOSSimulator": {
+    "passed": 2,
+    "failed": 0,
+    "flows": [
+      "Source, draft, practice and restart",
+      "Debate and resume"
+    ]
+  },
+  "desktopChrome": {
+    "viewports": [
+      320,
+      393,
+      820,
+      1024,
+      1440
+    ],
+    "coverOpensSampleCitation": true,
+    "coverOpensPersonalCitation": true,
+    "returnShowsSavedDraft": true
+  },
+  "extension": {
+    "version": "1.2.2",
+    "captureReport": "chrome-capture.json"
+  },
+  "studentUsabilitySession": "Not conducted for this redesign."
+}

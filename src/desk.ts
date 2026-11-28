@@ -45,6 +45,10 @@ import {
   authView,
   profileView,
   homeView,
+  libraryView,
+  sessionsView,
+  navigationView,
+  destinations,
   setupView,
   notebookView,
   composer,
@@ -77,14 +81,16 @@ async function finishLaunch() {
   if (!splash || !shell) return;
   // The motion preference can change while the splash is playing.
   while (true) {
-    const running = splash.getAnimations().filter((a) => a.playState !== "finished");
+    const running = splash
+      .getAnimations()
+      .filter((a) => a.playState !== "finished");
     if (!running.length) break;
     await Promise.allSettled(running.map((a) => a.finished));
   }
   splash.remove();
   shell.inert = false;
+  syncNavigation();
 }
-void finishLaunch();
 const el = <T extends HTMLElement = HTMLInputElement>(id: string) =>
   document.getElementById(id) as T | null;
 let owner = "",
@@ -94,6 +100,7 @@ let owner = "",
 let hasEarlier = false;
 let screen = "auth",
   signup = true,
+  emailOpen = false,
   busy = false,
   session: Lesson | undefined,
   setup: Setup;
@@ -109,9 +116,63 @@ let latestAudio = "",
 let pendingSave = Promise.resolve();
 let identityDirty = false,
   navigationPending = false;
+const isTab = (s: string) => destinations.some((d) => d.id === s);
+function parentTab() {
+  const tab = history.state?.deskTab;
+  return isTab(tab) ? (tab as string) : "home";
+}
+const compactReader = matchMedia("(max-width: 700px)");
+let readerChatOpen = false;
+function layoutReaderChat() {
+  const sheet = document.querySelector<HTMLDialogElement>("#readerChat");
+  if (!sheet) return;
+  if (sheet.open) sheet.close();
+  if (!compactReader.matches) sheet.show();
+  else if (readerChatOpen) sheet.showModal();
+}
+compactReader.addEventListener("change", layoutReaderChat);
+function setReaderChat(open: boolean) {
+  readerChatOpen = open;
+  layoutReaderChat();
+  if (!open) root.querySelector<HTMLElement>('[data-a="reader-chat"]')?.focus();
+}
+let lastNativeLocation: string | undefined;
+function syncNavigation() {
+  if (!native || document.querySelector(".launch-screen")) return;
+  const location = !profile ? "welcome" : isTab(screen) ? screen : "detail";
+  if (lastNativeLocation === location) return;
+  lastNativeLocation = location;
+  void bridge("navigation", location)
+    .then(() => {
+      document.documentElement.classList.add("native-navigation");
+    })
+    .catch(() => {
+      lastNativeLocation = undefined;
+    });
+}
+window.addEventListener("termleaf-navigation", (event) => {
+  const path = (event as CustomEvent<string>).detail;
+  if (!profile || busy) return;
+  if (path === "back" && readerChatOpen && compactReader.matches) {
+    setReaderChat(false);
+    return;
+  }
+  if (isTab(path)) void run(() => go(path));
+  else if (path === "back")
+    void run(() =>
+      go(
+        screen === "rough" && parentTab() !== "library"
+          ? "setup/" + setup.mode
+          : parentTab(),
+      ),
+    );
+});
 const value = (id: string) => el<HTMLInputElement>(id)?.value.trim() || "";
 const msg = (s: string) => {
-  const n = el("notice");
+  const n =
+    readerChatOpen && compactReader.matches
+      ? el("chatNotice") || el("notice")
+      : el("notice");
   if (n) n.textContent = s;
 };
 function holdControls() {
@@ -124,11 +185,9 @@ function holdControls() {
     });
 }
 function network() {
-  document
-    .querySelectorAll(".network")
-    .forEach(
-      (n) => (n.textContent = navigator.onLine ? "Connected" : "Offline"),
-    );
+  document.querySelectorAll(".network").forEach((n) => {
+    n.textContent = navigator.onLine ? "" : "Offline";
+  });
 }
 for (const e of ["online", "offline"]) window.addEventListener(e, network);
 function remember() {
@@ -221,7 +280,12 @@ function researchView(s: Lesson) {
 }
 function sessionView(s: Lesson) {
   const head =
-    btn("home", "Study desk", "back", "back") +
+    btn(
+      "back-desk",
+      destinations.find((d) => d.id === parentTab())?.label || "Desk",
+      "back",
+      "back",
+    ) +
     '<div class="session-title"><p class="eyebrow">' +
     modes[s.mode].name +
     "</p><h1>" +
@@ -262,10 +326,7 @@ function sessionView(s: Lesson) {
         : s.mode === "debate"
           ? researchView(s)
           : "";
-  return (
-    head +
-    content +
-    references +
+  const conversation =
     '<div class="conversation">' +
     turnsView(s) +
     composer(s, region) +
@@ -276,28 +337,50 @@ function sessionView(s: Lesson) {
       : "") +
     '<small class="model-note" id="modelNote">' +
     esc(netMessage()) +
-    "</small></div>"
+    "</small></div>";
+  if (s.mode !== "read") return head + content + references + conversation;
+  return (
+    head +
+    content +
+    references +
+    '<button type="button" class="ask-page primary" data-a="reader-chat" aria-haspopup="dialog">' +
+    icon("debate") +
+    "Ask about this page</button>" +
+    '<dialog id="readerChat" aria-label="Discuss this page"><div class="chat-sheet-heading"><h2>Page ' +
+    (s.page + 1) +
+    "</h2>" +
+    btn("close-reader-chat", "Done", "text-action") +
+    "</div>" +
+    conversation +
+    '<p id="chatNotice" role="status"></p></dialog>'
   );
 }
 async function render() {
   const ticket = ++epoch;
   const content =
     screen === "auth"
-      ? authView(signup)
+      ? authView(signup, emailOpen)
       : screen === "profile"
         ? profileView(profile, hasEarlier && !!profile)
         : screen === "home"
-          ? homeView(profile!, sessions)
-          : screen === "setup"
-            ? setupView(setup, books)
-            : screen === "rough"
-              ? notebookView(roughPages, roughTitle)
-              : sessionView(session!);
+          ? homeView(profile!, sessions, books)
+          : screen === "library"
+            ? libraryView(books, sessions)
+            : screen === "sessions"
+              ? sessionsView(sessions)
+              : screen === "setup"
+                ? setupView(setup, books)
+                : screen === "rough"
+                  ? notebookView(roughPages, roughTitle)
+                  : sessionView(session!);
+  root.dataset.screen = screen;
   root.innerHTML =
     header(profile) +
     '<main id="main">' +
     content +
-    '<p id="notice" role="status" aria-live="polite"></p></main>';
+    '<p id="notice" role="status" aria-live="polite"></p></main>' +
+    (profile && isTab(screen) ? navigationView(screen) : "");
+  syncNavigation();
   network();
   holdControls();
   if (screen === "profile" && location.protocol === "chrome-extension:") {
@@ -327,6 +410,20 @@ async function render() {
   if (screen !== "session") return;
   const s = session!;
   if (s.mode === "read") {
+    layoutReaderChat();
+    const dialog = document.querySelector<HTMLDialogElement>("#readerChat")!;
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      setReaderChat(false);
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog && compactReader.matches) {
+        const bounds = dialog.getBoundingClientRect();
+        if (event.clientY < bounds.top || event.clientY > bounds.bottom)
+          setReaderChat(false);
+      }
+    });
+    enablePageSwipes();
     const b = currentBook(),
       index = s.page;
     const canvas = el<HTMLCanvasElement>("pageCanvas");
@@ -407,6 +504,7 @@ async function route(): Promise<void> {
   window.speechSynthesis?.cancel();
   books = await booksFor(owner);
   sessions = (await lessonsFor(owner)).sort((a, b) => b.updated - a.updated);
+  readerChatOpen = false;
   const hash = decodeURIComponent(location.hash.slice(1));
   const [where, id, bookId, leaf] = hash.split("/");
   region = "";
@@ -434,7 +532,8 @@ async function route(): Promise<void> {
       setup.clipBook = b.id;
       setup.topic = id === "read" ? "" : b.pages[+leaf]?.title || b.title;
     }
-  } else if (where === "profile") screen = "profile";
+  } else if (isTab(where)) screen = where;
+  else if (where === "profile") screen = "profile";
   else if (where === "rough" && setup) screen = "rough";
   else screen = "home";
   await render();
@@ -442,7 +541,12 @@ async function route(): Promise<void> {
 }
 async function go(path: string) {
   const h = "#" + path;
-  if (location.hash !== h) history.pushState(null, "", h);
+  if (location.hash !== h) {
+    const tab = isTab(screen) ? screen : parentTab();
+    const state = { deskTab: isTab(path) ? path : tab };
+    if (isTab(path) && isTab(screen)) history.replaceState(state, "", h);
+    else history.pushState(state, "", h);
+  }
   await route();
 }
 window.addEventListener("popstate", () => {
@@ -501,7 +605,11 @@ async function importBook() {
     await addBook(b, [[key, file]]);
   }
   await render();
-  msg("Book added and selected.");
+  msg(
+    screen === "library"
+      ? "Book added to your library."
+      : "Book added and selected.",
+  );
 }
 function researchTo(s: Lesson, r: Awaited<ReturnType<typeof research>>) {
   s.articles = r.articles;
@@ -598,10 +706,58 @@ async function begin() {
   await save();
   await go("session/" + s.id);
 }
+function enablePageSwipes() {
+  const paper = el("paper");
+  if (!paper) return;
+  let start: { x: number; y: number } | undefined;
+  paper.addEventListener(
+    "touchstart",
+    (event) => {
+      const t = event.touches[0];
+      start =
+        event.touches.length === 1 &&
+        !paper.querySelector(".cropping") &&
+        !paper.matches(".zoomed") &&
+        !readerChatOpen &&
+        t.clientX > 28 &&
+        t.clientX < innerWidth - 28
+          ? { x: t.clientX, y: t.clientY }
+          : undefined;
+    },
+    { passive: true },
+  );
+  paper.addEventListener("touchcancel", () => {
+    start = undefined;
+  });
+  paper.addEventListener(
+    "touchend",
+    (event) => {
+      if (!start) return;
+      const { x, y } = start;
+      start = undefined;
+      if (
+        !session ||
+        busy ||
+        paper.matches(".zoomed") ||
+        paper.querySelector(".cropping") ||
+        (window.visualViewport?.scale || 1) > 1.01 ||
+        getSelection()?.toString()
+      )
+        return;
+      const dx = event.changedTouches[0].clientX - x;
+      const dy = Math.abs(event.changedTouches[0].clientY - y);
+      if (Math.abs(dx) < 65 || Math.abs(dx) < 2.5 * dy) return;
+      const page = session.page + (dx < 0 ? 1 : -1);
+      if (page >= 0 && page < currentBook().count) void run(() => pageTo(page));
+    },
+    { passive: true },
+  );
+}
 async function pageTo(i: number) {
   const s = session!;
   if (!Number.isInteger(i) || i < 0 || i >= currentBook().count)
     throw Error("Choose a page from 1 to " + currentBook().count + ".");
+  readerChatOpen = false;
   s.page = i;
   region = "";
   highlight = "";
@@ -754,6 +910,7 @@ async function action(a: string) {
     return;
   }
   if (a === "auth-toggle") {
+    emailOpen = true;
     signup = !signup;
     await render();
     return;
@@ -766,6 +923,7 @@ async function action(a: string) {
   if (a === "logout") {
     await pendingSave;
     await leave();
+    emailOpen = false;
     history.replaceState(null, "", "#");
     await restore();
     return;
@@ -805,6 +963,25 @@ async function action(a: string) {
     msg("Earlier notebooks are now on your shelf.");
     return;
   }
+  if (a.startsWith("tab-") && isTab(a.slice(4))) return go(a.slice(4));
+  if (a === "back-desk") return go(parentTab());
+  if (a === "library-import" || a === "library-notebook") {
+    setup = stateFor("read");
+    if (a === "library-import") return importBook();
+    roughPages = [];
+    roughTitle = "";
+    return go("rough");
+  }
+  if (a.startsWith("read-book-")) {
+    const book = books.find((b) => b.id === a.slice(10));
+    if (!book) return;
+    const reading = sessions.find(
+      (s) => s.mode === "read" && s.books[0] === book.id,
+    );
+    if (reading) return go("session/" + reading.id);
+    setup = stateFor("read", [book.id]);
+    return begin();
+  }
   if (a === "home" || a === "profile") {
     await go(a);
     return;
@@ -826,7 +1003,8 @@ async function action(a: string) {
     roughTitle = "";
     return go("rough");
   }
-  if (a === "back-setup") return go("setup/" + setup.mode);
+  if (a === "back-setup")
+    return go(parentTab() === "library" ? "library" : "setup/" + setup.mode);
   if (a.startsWith("remove-context-")) {
     remember();
     setup.images.splice(Number(a.slice(15)), 1);
@@ -853,10 +1031,12 @@ async function action(a: string) {
       pages: roughPages,
       count: roughPages.length,
     });
-    return go("setup/" + setup.mode);
+    return go(parentTab() === "library" ? "library" : "setup/" + setup.mode);
   }
   const s = session;
   if (!s) return;
+  if (a === "reader-chat" || a === "close-reader-chat")
+    return setReaderChat(a === "reader-chat");
   if (a === "original") {
     const b = await read<Book>(
       "desk/" + owner + "/original/" + currentBook().id,
@@ -918,6 +1098,7 @@ async function action(a: string) {
       const draft = value("reply");
       el("replyForm")!.outerHTML = composer(s, region);
       el("reply")!.value = draft;
+      if (compactReader.matches) setReaderChat(true);
       el("reply")!.focus();
       msg("Selected region attached.");
     });
@@ -941,6 +1122,7 @@ async function action(a: string) {
         "Highlight words on a notebook page first. For a PDF, use Select a region.",
       );
     highlight = sel.toString().slice(0, 5000);
+    if (compactReader.matches) setReaderChat(true);
     region = "";
     el("reply")!.value =
       "Explain “" + highlight.slice(0, 100) + "” more simply.";
@@ -1121,3 +1303,5 @@ if (
   "serviceWorker" in navigator
 )
   navigator.serviceWorker.register("sw.js").catch(() => {});
+
+void finishLaunch();

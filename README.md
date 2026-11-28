@@ -18,6 +18,10 @@ Choose **Continue with Google**, use email and password, or open the shared devi
 
 The book picker accepts extra text and images. For practice across longer books, expand **Choose specific pages** and enter page numbers or ranges. The reader trims blank page borders and enhances contrast. **Original page** restores the full layout. Termleaf uses PDFKit on iPhone and PDF.js on the web and Android.
 
+## Getting around on mobile
+
+Desk opens your most recent reading session at its saved page. Library holds your books and lets you import a PDF or build a notebook. Sessions lists saved conversations, tests and reading sessions. The installed iOS and Android apps use system tab controls for these destinations. In the reader, swipe across a page to turn it or use the page controls. **Ask about this page** opens the discussion in a sheet on a phone.
+
 ## Study from Chrome
 
 Extract **builds/Termleaf-Chrome-Extension.zip**, open **chrome://extensions**, enable **Developer mode**, and choose **Load unpacked**. The pre-extracted folder is **builds/chrome-extension**. **Study desk** inside the extension opens all five activities.

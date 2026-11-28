@@ -76,6 +76,7 @@ try {
   await google.click();
   await p.getByText("Connect to sign in with Google, or choose Use a device profile.").waitFor();
   await ctx.setOffline(false);
+  await p.locator(".email-panel:not([open]) > summary").click();
   await click("auth-toggle");
   assert.equal(await google.count(), 1);
   await click("auth-toggle");
@@ -88,7 +89,20 @@ try {
   await submit("profileForm");
   await p.locator("#setupForm").waitFor();
   await click("home");
-  await p.getByRole("heading", { name: "What shall we do?" }).waitFor();
+  await p.getByRole("heading", { name: "Study desk", exact: true }).waitFor();
+  await p.getByRole("navigation", { name: "Study navigation" }).getByRole("button", { name: "Library" }).click();
+  await p.getByRole("heading", { name: "Library", exact: true }).waitFor();
+  await click("read-book-starter");
+  await click("next");
+  await click("back-desk");
+  await p.getByRole("heading", { name: "Library", exact: true }).waitFor();
+  await click("tab-sessions");
+  await p.locator(".saved-row").first().click();
+  assert.equal(await p.locator("#pageNumber").inputValue(), "2");
+  await click("home");
+  await p.locator(".reading-feature").click();
+  assert.equal(await p.locator("#pageNumber").inputValue(), "2");
+  await click("home");
   if (process.env.TERMLEAF_SHOTS)
     await p.screenshot({ path: process.env.TERMLEAF_SHOTS + "/desk.png" });
   console.log("Mandatory profile and five activities");
@@ -263,6 +277,16 @@ try {
   console.log("Cached research, offline debate reply and reopen");
   await p.setViewportSize({ width: 375, height: 812 });
   await click("home");
+  await p.locator(".reading-feature").click();
+  await p.locator(".ask-page").click();
+  assert.equal(await p.locator("#readerChat").evaluate(d => d.matches(":modal")), true);
+  await p.locator("#reply").fill("What happens on this page?");
+  await click("close-reader-chat");
+  assert.equal(await p.locator("#readerChat").isVisible(), false);
+  await click("reader-chat");
+  assert.equal(await p.locator("#reply").inputValue(), "What happens on this page?");
+  await p.keyboard.press("Escape");
+  await click("home");
   assert.ok(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
@@ -273,9 +297,9 @@ try {
     });
   await click("profile");
   await click("logout");
-  await p.locator("#account").waitFor();
+  await p.getByRole("button", { name: "Continue with Google" }).waitFor();
   await p.goto(url + "/#session/unknown");
-  await p.locator("#account").waitFor();
+  await p.getByRole("button", { name: "Continue with Google" }).waitFor();
   assert.deepEqual(errors, []);
   console.log("Mobile layout, logout and deep-link gate");
 } catch (e) {

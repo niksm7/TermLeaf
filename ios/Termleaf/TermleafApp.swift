@@ -18,7 +18,7 @@ private final class Attestation: NSObject, AppCheckProviderFactory {
     AppAttestProvider(app: app)
   }
 }
-private let notebookPaper = UIColor(red: 247 / 255, green: 246 / 255, blue: 242 / 255, alpha: 1)
+private let notebookPaper = UIColor.white
 
 @main struct TermleafApp: App {
   init() {
@@ -31,11 +31,69 @@ private let notebookPaper = UIColor(red: 247 / 255, green: 246 / 255, blue: 242 
   }
   var body: some Scene {
     WindowGroup {
-      NotebookView().background(Color(uiColor: notebookPaper))
+      MobileDesk()
         .onOpenURL { url in _ = GIDSignIn.sharedInstance.handle(url) }
     }
   }
 }
+@MainActor private final class DeskNavigation: ObservableObject {
+  @Published var location = "welcome"
+  weak var web: WKWebView?
+  static let tabs = [("home", "Desk", "house"), ("library", "Library", "books.vertical"), ("sessions", "Sessions", "clock")]
+  func select(_ destination: String) {
+    web?.callAsyncJavaScript(
+      "window.dispatchEvent(new CustomEvent('termleaf-navigation', {detail: destination}))",
+      arguments: ["destination": destination], in: nil, in: .page, completionHandler: nil)
+  }
+}
+
+private struct DeskTabs: UIViewRepresentable {
+  @ObservedObject var navigation: DeskNavigation
+  func makeCoordinator() -> Coordinator { Coordinator(navigation) }
+  func makeUIView(context: Context) -> UITabBar {
+    let bar = UITabBar()
+    bar.delegate = context.coordinator
+    bar.tintColor = UIColor(red: 0.21, green: 0.20, blue: 0.74, alpha: 1)
+    bar.items = DeskNavigation.tabs.enumerated().map { index, tab in
+      let item = UITabBarItem(title: tab.1, image: UIImage(systemName: tab.2), tag: index)
+      item.selectedImage = UIImage(systemName: tab.2 + ".fill")
+      item.accessibilityIdentifier = "studio-tab-" + tab.0
+      return item
+    }
+    return bar
+  }
+  func updateUIView(_ bar: UITabBar, context: Context) {
+    if let index = DeskNavigation.tabs.firstIndex(where: { $0.0 == navigation.location }) {
+      bar.selectedItem = bar.items?[index]
+    }
+  }
+  final class Coordinator: NSObject, UITabBarDelegate {
+    let navigation: DeskNavigation
+    init(_ navigation: DeskNavigation) { self.navigation = navigation }
+    func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+      navigation.select(DeskNavigation.tabs[item.tag].0)
+      // The desk owns navigation and can defer a tap while it is saving.
+      if let index = DeskNavigation.tabs.firstIndex(where: { $0.0 == navigation.location }) {
+        tabBar.selectedItem = tabBar.items?[index]
+      }
+    }
+  }
+}
+
+private struct MobileDesk: View {
+  @StateObject private var navigation = DeskNavigation()
+  var body: some View {
+    VStack(spacing: 0) {
+      NotebookView(navigation: navigation)
+      if DeskNavigation.tabs.contains(where: { $0.0 == navigation.location }) {
+        DeskTabs(navigation: navigation).frame(height: 52)
+      }
+    }
+    .background(Color.white)
+    .preferredColorScheme(.light)
+  }
+}
+
 private final class Library {
   func access(_ value: String? = nil) throws -> String {
     let folder = try FileManager.default.url(
@@ -87,8 +145,9 @@ private final class StudyWebView: WKWebView {
   override var inputAccessoryView: UIView? { writingToolbar }
   @objc private func finishWriting() { endEditing(true) }
 }
-struct NotebookView: UIViewRepresentable {
-  func makeCoordinator() -> Coordinator { Coordinator() }
+private struct NotebookView: UIViewRepresentable {
+  let navigation: DeskNavigation
+  func makeCoordinator() -> Coordinator { Coordinator(navigation) }
   func makeUIView(context: Context) -> WKWebView {
     let config = WKWebViewConfiguration()
     config.allowsInlineMediaPlayback = true
@@ -100,7 +159,9 @@ struct NotebookView: UIViewRepresentable {
     web.underPageBackgroundColor = notebookPaper
     web.navigationDelegate = context.coordinator
     web.uiDelegate = context.coordinator
+    web.allowsBackForwardNavigationGestures = true
     context.coordinator.web = web
+    navigation.web = web
     if let root = Bundle.main.resourceURL?.appendingPathComponent("Web") {
       web.loadFileURL(root.appendingPathComponent("index.html"), allowingReadAccessTo: root)
     }
@@ -120,7 +181,9 @@ struct NotebookView: UIViewRepresentable {
     private var activePDF: PDFDocument?
     private let audio = NotebookAudio()
     private var backgroundObserver: NSObjectProtocol?
-    override init() {
+    let navigation: DeskNavigation
+    init(_ navigation: DeskNavigation) {
+      self.navigation = navigation
       super.init()
       backgroundObserver = NotificationCenter.default.addObserver(
         forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main
@@ -166,6 +229,12 @@ struct NotebookView: UIViewRepresentable {
                 } catch { continuation.resume(throwing: error) }
               }
             }
+          case "navigation":
+            guard ["home", "library", "sessions", "detail", "welcome"].contains(value) else {
+              throw NotebookError("Unknown study destination.")
+            }
+            navigation.location = value
+            result = ""
           case "googleSignIn":
             guard let presenter = web?.window?.rootViewController else {
               throw NotebookError("Open the study desk and try Google sign-in again.")

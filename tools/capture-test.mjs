@@ -35,7 +35,7 @@ try {
   await desk.locator("#age").selectOption("14–17");
   await desk.getByText("Step by step", { exact: true }).click();
   await desk.getByRole("button", { name: "Open my study desk" }).click();
-  await desk.getByRole("heading", { name: "What shall we do?" }).waitFor();
+  await desk.getByRole("heading", { name: "Study desk", exact: true }).waitFor();
   ctx.on("console", (m) => {
     if (m.text().includes("Termleaf capture")) console.log(m.text());
   });

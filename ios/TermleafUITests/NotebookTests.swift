@@ -27,7 +27,12 @@ final class NotebookTests: XCTestCase {
     let home = app.buttons["Termleaf study desk"]
     XCTAssertTrue(home.waitForExistence(timeout: 10))
     home.tap()
-    let reader = app.buttons.matching(NSPredicate(format:"label CONTAINS 'Engage with'")).firstMatch
+    let library = app.tabBars.buttons["studio-tab-library"]
+    XCTAssertTrue(library.waitForExistence(timeout: 5))
+    library.tap()
+    XCTAssertTrue(app.buttons["Import a book"].waitForExistence(timeout: 4))
+    app.tabBars.buttons["studio-tab-home"].tap()
+    let reader = app.buttons["Choose a book"]
     XCTAssertTrue(reader.waitForExistence(timeout: 5))
     reader.tap()
     let book = app.descendants(matching: .any).matching(NSPredicate(format:"label CONTAINS 'The heat experiment'")).firstMatch
@@ -44,6 +49,7 @@ final class NotebookTests: XCTestCase {
     app.launch()
     XCTAssertTrue(home.waitForExistence(timeout: 8))
     home.tap()
+    app.tabBars.buttons["studio-tab-sessions"].tap()
     let recent = app.buttons.matching(NSPredicate(format:"label BEGINSWITH 'The heat experiment'")).firstMatch
     XCTAssertTrue(recent.waitForExistence(timeout: 5))
     recent.tap()

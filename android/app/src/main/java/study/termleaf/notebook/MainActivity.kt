@@ -14,7 +14,15 @@ import android.os.Bundle
 import android.util.Base64
 import android.webkit.*
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.background
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
@@ -86,6 +94,17 @@ private class Store(ctx: Context) : SQLiteOpenHelper(ctx, "notebooks.sqlite", nu
 }
 
 class MainActivity : ComponentActivity() {
+    private var deskLocation by mutableStateOf("welcome")
+    private val deskTabs = listOf(
+        Triple("home", "Desk", R.drawable.studio_desk),
+        Triple("library", "Library", R.drawable.studio_library),
+        Triple("sessions", "Sessions", R.drawable.studio_sessions),
+    )
+    private fun navigate(destination: String) {
+        if (::web.isInitialized) web.evaluateJavascript(
+            "window.dispatchEvent(new CustomEvent('termleaf-navigation',{detail:" + JSONObject.quote(destination) + "}))", null
+        )
+    }
     private val store by lazy { Store(this) }
     private lateinit var web: WebView
     private var voice: android.speech.tts.TextToSpeech? = null
@@ -272,6 +291,11 @@ class MainActivity : ComponentActivity() {
                             withContext(Dispatchers.IO) { store.save(v) }
                             "saved"
                         }
+                        "navigation" -> {
+                            require(v in setOf("home", "library", "sessions", "detail", "welcome"))
+                            deskLocation = v
+                            ""
+                        }
                         "googleSignIn" -> {
                             val option = GetSignInWithGoogleOption.Builder(getString(R.string.google_web_client_id)).build()
                             val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
@@ -368,9 +392,12 @@ class MainActivity : ComponentActivity() {
                 .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
                 .build()
         setContent {
-            Box(Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
+            BackHandler(enabled = deskLocation == "detail" || deskLocation == "library" || deskLocation == "sessions") {
+                navigate(if (deskLocation == "detail") "back" else "home")
+            }
+            Column(Modifier.fillMaxSize().background(Color.White).systemBarsPadding().imePadding()) {
                 AndroidView(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxWidth().weight(1f),
                     factory = { ctx ->
                         WebView(ctx).also { view ->
                             web = view
@@ -466,6 +493,25 @@ class MainActivity : ComponentActivity() {
                         }
                     },
                 )
+                if (deskTabs.any { it.first == deskLocation }) {
+                    NavigationBar(containerColor = Color.White, windowInsets = WindowInsets(0)) {
+                        for ((id, title, symbol) in deskTabs) {
+                            NavigationBarItem(
+                                selected = deskLocation == id,
+                                onClick = { navigate(id) },
+                                icon = { Icon(painterResource(symbol), contentDescription = null) },
+                                label = { Text(title) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = Color(0xFFEBEAFE),
+                                    selectedIconColor = Color(0xFF3533BD),
+                                    selectedTextColor = Color(0xFF3533BD),
+                                    unselectedTextColor = Color(0xFF5E606E),
+                                    unselectedIconColor = Color(0xFF5E606E),
+                                ),
+                            )
+                        }
+                    }
+                }
             }
         }
     }

@@ -18,9 +18,6 @@ export const choice = (value: string, current: string) =>
   "</option>";
 export const brand =
   '<span class="brand"><img src="brand/termleaf-mark.svg" alt="">Termleaf</span>';
-const art =
-  '<div class="book-art" aria-hidden="true"><div class="book-shadow"></div><div class="cloth-book"><div class="cloth-spine"></div><div class="cover-name">The heat<br>experiment</div><img src="brand/heat-loss-cups.webp" alt=""><div class="cover-leaf"><img src="brand/termleaf-mark.svg" alt="">Termleaf field notes</div></div><div class="ribbon"></div></div>';
-export const bookArt = art;
 export const header = (p?: Profile) =>
   '<header class="top"><div class="bar">' +
   (p
@@ -31,19 +28,22 @@ export const header = (p?: Profile) =>
   '<div class="tools"><span class="network"></span>' +
   (p
     ? '<button class="avatar" data-a="profile" aria-label="Your profile">' +
-      esc(p.name.slice(0, 1)) +
+      esc(Array.from(p.name)[0]) +
       "</button>"
     : "") +
   "</div></div></header>";
-export function authView(signup: boolean) {
+
+export function authView(signup: boolean, emailOpen: boolean) {
   return (
-    '<div class="welcome"><section class="welcome-art"><div><p class="eyebrow">Your study desk</p><h1>Books worth<br>talking to.</h1><p>Read, question, rehearse, and make something of your own.</p></div>' +
-    art +
-    '</section><form id="account" class="form stack"><h2>' +
-    (signup ? "Create your account" : "Sign in") +
-    '</h2>' +
-    '<button type="button" data-a="google" class="google-signin"><img src="google-g.png" width="20" height="20" alt="">Continue with Google</button>' +
-    '<label>Email<input type="email" id="email" autocomplete="email" required></label><label>Password<input id="password" type="password" minlength="6" autocomplete="' +
+    '<div class="studio-welcome"><div class="welcome-print" aria-hidden="true"><img src="studio-book.webp" alt=""></div>' +
+    '<section class="welcome-options"><h1>Open your study desk</h1><button type="button" data-a="google" class="google-signin"><img src="google-g.png" width="20" height="20" alt="">Continue with Google</button>' +
+    '<details class="email-panel" ' +
+    (emailOpen ? "open" : "") +
+    "><summary>" +
+    icon("mail") +
+    'Continue with email</summary><form id="account" class="stack"><h2>' +
+    (signup ? "Create an account" : "Sign in") +
+    '</h2><label>Email<input type="email" id="email" autocomplete="email" required></label><label>Password<input id="password" type="password" minlength="6" autocomplete="' +
     (signup ? "new-password" : "current-password") +
     '" required></label><button class="primary">' +
     (signup ? "Create account" : "Sign in") +
@@ -56,9 +56,9 @@ export function authView(signup: boolean) {
       "link",
     ) +
     (signup ? "" : btn("reset", "Forgot password?", "link")) +
-    '<div class="rule"></div>' +
-    btn("device", "Use a device profile", "soft", "offline") +
-    "<small>Works offline. Anyone using this device profile can open its books. Email accounts have separate shelves on each device.</small></form></div>"
+    "</form></details>" +
+    btn("device", "Use a device profile", "device-entry", "offline") +
+    "<small>Works offline. Anyone using this device profile can open its books.</small></section></div>"
   );
 }
 export function profileView(p?: Profile, earlier = false) {
@@ -101,58 +101,178 @@ export function profileView(p?: Profile, earlier = false) {
     "</section>"
   );
 }
-export function homeView(p: Profile, lessons: Lesson[]) {
+export const destinations = [
+  { id: "home", label: "Desk", icon: "desk" },
+  { id: "library", label: "Library", icon: "library" },
+  { id: "sessions", label: "Sessions", icon: "clock" },
+];
+export function navigationView(current: string) {
   return (
-    '<div class="desk-heading"><p class="eyebrow">' +
+    '<nav class="desk-navigation" aria-label="Study navigation">' +
+    destinations
+      .map(
+        (d) =>
+          '<button type="button" data-a="tab-' +
+          d.id +
+          '" ' +
+          (current === d.id ? 'aria-current="page"' : "") +
+          ">" +
+          icon(d.icon) +
+          "<span>" +
+          d.label +
+          "</span></button>",
+      )
+      .join("") +
+    "</nav>"
+  );
+}
+const activityNames: Record<Mode, string> = {
+  read: "Reading",
+  debate: "Debate",
+  oral: "Oral rehearsal",
+  exam: "Exam practice",
+  chill: "Chill zone",
+};
+const activityHints: Record<Mode, string> = {
+  read: "",
+  debate: "Build an argument",
+  oral: "Practice out loud",
+  exam: "Quizzes & flashcards",
+  chill: "Draw & tell a story",
+};
+function sessionRows(lessons: Lesson[]) {
+  return lessons
+    .map(
+      (s) =>
+        '<button class="saved-row" data-a="session-' +
+        esc(s.id) +
+        '"><span class="saved-icon m-' +
+        s.mode +
+        '">' +
+        icon(modes[s.mode].icon) +
+        "</span><span><strong>" +
+        esc(s.title) +
+        "</strong><small>" +
+        activityNames[s.mode] +
+        (s.mode === "read"
+          ? " · Page " + (s.page + 1)
+          : s.finished
+            ? " · Finished"
+            : "") +
+        "</small></span>" +
+        icon("chevron") +
+        "</button>",
+    )
+    .join("");
+}
+export function homeView(p: Profile, lessons: Lesson[], books: Volume[]) {
+  const reading = lessons.find(
+    (s) => s.mode === "read" && books.some((b) => b.id === s.books[0]),
+  );
+  const recent = lessons.filter(s => s.id !== reading?.id);
+  const book =
+    books.find((b) => b.id === reading?.books[0]) ||
+    books.find((b) => b.sample) ||
+    books[0];
+  return (
+    '<div class="desk-heading"><p>Hi, ' +
     esc(p.name) +
-    '’s study desk</p><h1>What shall we do?</h1></div><div class="activities"><button data-a="setup-read" class="feature"><div><span class="mode-icon">' +
-    icon("book") +
-    '</span><h2>Engage with<br>your book</h2><p>Read at your pace and ask about any page.</p><span class="feature-link">Choose a book ' +
-    icon("forward") +
-    "</span></div>" +
-    art +
-    '</button><div class="mode-list">' +
-    (Object.keys(modes) as Mode[])
-      .filter((id) => id !== "read")
+    '</p><h1>Study desk</h1></div><div class="studio-columns"><section class="reading-section"><div class="section-line"><h2>Reading</h2>' +
+    btn("setup-read", "Choose a book", "text-action", "library") +
+    "</div>" +
+    (book
+      ? '<button class="reading-feature" data-a="' +
+        (reading ? "session-" + esc(reading.id) : "read-book-" + esc(book.id)) +
+        '"><img class="feature-art" src="studio-book.webp" alt=""><span class="feature-content"><small>' +
+        (reading
+          ? "Continue reading"
+          : book.sample
+            ? "Sample book"
+            : "On your shelf") +
+        "</small><strong>" +
+        esc(book.title) +
+        '</strong><span class="page-meta">' +
+        (reading
+          ? "Page " + (reading.page + 1) + " of " + book.count
+          : book.count + (book.count === 1 ? " page" : " pages")) +
+        '</span><span class="feature-cta">' +
+        (reading ? "Resume" : "Start reading") +
+        icon("forward") +
+        "</span></span></button>"
+      : "") +
+    '</section><section class="studio-activities"><div class="section-line"><h2>Study activities</h2></div><div class="activity-grid">' +
+    (["debate", "oral", "exam", "chill"] as Mode[])
       .map(
         (id) =>
-          '<button class="mode m-' +
+          '<button class="activity-tile m-' +
           id +
           '" data-a="setup-' +
           id +
-          '"><span class="mode-icon">' +
-          icon(modes[id].icon) +
-          "</span><span><strong>" +
-          modes[id].name +
+          '"><span class="activity-mark" aria-hidden="true"><i></i><b></b></span><strong>' +
+          activityNames[id] +
           "</strong><small>" +
-          modes[id].hint +
-          "</small></span>" +
-          icon("forward") +
-          "</button>",
+          activityHints[id] +
+          "</small></button>",
       )
       .join("") +
-    "</div></div>" +
-    (lessons.length
-      ? '<section class="recent"><h2>Pick up where you left off</h2>' +
-        lessons
-          .map(
-            (s) =>
-              '<button class="recent-row" data-a="session-' +
-              esc(s.id) +
-              '">' +
-              icon(modes[s.mode].icon) +
-              "<span><strong>" +
-              esc(s.title) +
-              "</strong><small>" +
-              modes[s.mode].name +
-              (s.finished ? " · Finished" : "") +
-              "</small></span>" +
-              icon("forward") +
-              "</button>",
-          )
-          .join("") +
+    "</div></section></div>" +
+    (recent.length
+      ? '<section class="recent"><div class="section-line"><h2>Recent sessions</h2>' +
+        btn("tab-sessions", "View all", "text-action") +
+        "</div>" +
+        sessionRows(recent.slice(0, 2)) +
         "</section>"
       : "")
+  );
+}
+export function libraryView(books: Volume[], lessons: Lesson[]) {
+  return (
+    '<div class="desk-heading"><h1>Library</h1><p>' +
+    books.length +
+    (books.length === 1 ? " book" : " books") +
+    " on this device</p></div>" +
+    '<div class="library-actions">' +
+    btn("library-import", "Import a book", "primary", "plus") +
+    btn("library-notebook", "Make a notebook", "soft", "write") +
+    '</div><div class="library-list">' +
+    books
+      .map((b, i) => {
+        const reading = lessons.find(
+          (s) => s.mode === "read" && s.books[0] === b.id,
+        );
+        return (
+          '<button class="volume-row" data-a="read-book-' +
+          esc(b.id) +
+          '"><span class="volume-cover cover-' +
+          (i % 3) +
+          '" aria-hidden="true"><i></i></span><span><strong>' +
+          esc(b.title) +
+          "</strong><small>" +
+          (b.sample ? "Sample book · " : "") +
+          (reading
+            ? "Page " + (reading.page + 1) + " of " + b.count
+            : b.count + (b.count === 1 ? " page" : " pages")) +
+          "</small></span>" +
+          icon("chevron") +
+          "</button>"
+        );
+      })
+      .join("") +
+    "</div>"
+  );
+}
+export function sessionsView(lessons: Lesson[]) {
+  return (
+    '<div class="desk-heading"><h1>Sessions</h1><p>' +
+    (lessons.length ? "Most recent first" : "Your saved study sessions") +
+    "</p></div>" +
+    (lessons.length
+      ? '<div class="session-list">' + sessionRows(lessons) + "</div>"
+      : '<section class="empty-view">' +
+        icon("clock") +
+        "<h2>No sessions yet</h2><p>Open a book or start an activity. You can pick it up here later.</p>" +
+        btn("tab-home", "Open study desk", "primary") +
+        "</section>")
   );
 }
 export type Setup = {
@@ -171,7 +291,7 @@ export function setupView(d: Setup, books: Volume[]) {
   const read = d.mode === "read",
     chill = d.mode === "chill";
   return (
-    btn("home", "Study desk", "back", "back") +
+    btn("back-desk", "Desk", "back", "back") +
     '<section class="setup paper"><p class="eyebrow">' +
     (read
       ? "Reader"

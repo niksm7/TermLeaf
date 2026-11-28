@@ -18,6 +18,9 @@ export const esc = (v: unknown) =>
   );
 import { activeActivity, template } from "./activity-model";
 const path: Record<string, string> = {
+  library: "M4 4h3v16H4z M10 4h3v16h-3z M15 5l3-1 4 15-3 1z",
+  mail: "M3 5h18v14H3z M3 6l9 7 9-7",
+  chevron: "m9 5 7 7-7 7",
   forward: "M4 12h15m-6-6 6 6-6 6",
   out: "M5 19 19 5M8 5h11v11",
   measure: "M3 16 16 3l5 5L8 21z M13 6l3 3 M10 9l2 2 M7 12l3 3",

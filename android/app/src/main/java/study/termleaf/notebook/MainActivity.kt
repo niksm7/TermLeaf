@@ -81,6 +81,8 @@ private class Store(ctx: Context) : SQLiteOpenHelper(ctx, "notebooks.sqlite", nu
 class MainActivity : ComponentActivity() {
     private val store by lazy { Store(this) }
     private lateinit var web: WebView
+    private var voice: android.speech.tts.TextToSpeech? = null
+    private var voiceReady = false
     private var pendingId: String? = null
     private var output: ByteArray? = null
     private var upload: ValueCallback<Array<Uri>>? = null
@@ -155,6 +157,12 @@ class MainActivity : ComponentActivity() {
     private val sourceFile =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             upload?.onReceiveValue(uri?.let { arrayOf(it) })
+            upload = null
+        }
+
+    private val multipleSourceFiles =
+        registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            upload?.onReceiveValue(uris.takeIf { it.isNotEmpty() }?.toTypedArray())
             upload = null
         }
 
@@ -279,6 +287,12 @@ class MainActivity : ComponentActivity() {
                                 audioFile = null
                             }
                         }
+                        "speak" -> {
+                            val tts = voice
+                            require(voiceReady && tts != null) { "Spoken playback is unavailable. Read the question above." }
+                            require(tts.speak(v.take(android.speech.tts.TextToSpeech.getMaxSpeechInputLength()), android.speech.tts.TextToSpeech.QUEUE_FLUSH, null, id) != android.speech.tts.TextToSpeech.ERROR) { "The question could not be spoken." }
+                            "speaking"
+                        }
                         "speechStatus" -> "manual transcript · offline audio recording available"
                         "modelStatus" ->
                             when (FirebaseAIOnDevice.checkStatus()) {
@@ -318,6 +332,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        voice = android.speech.tts.TextToSpeech(this) { status -> voiceReady = status == android.speech.tts.TextToSpeech.SUCCESS }
         val config = FirebaseOptions.fromResource(this)
         if (config?.projectId == "termleaf-515623") {
             if (FirebaseApp.getApps(this).isEmpty()) FirebaseApp.initializeApp(this, config)
@@ -349,7 +364,12 @@ class MainActivity : ComponentActivity() {
                                     override fun shouldOverrideUrlLoading(
                                         view: WebView,
                                         r: WebResourceRequest,
-                                    ) = true
+                                    ): Boolean {
+                                        if (r.hasGesture() && r.url.scheme in setOf("https", "http") && r.url.host != "appassets.androidplatform.net") {
+                                            runCatching { startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, r.url)) }
+                                        }
+                                        return true
+                                    }
                                 }
                             require(
                                 WebViewFeature.isFeatureSupported(
@@ -409,9 +429,10 @@ class MainActivity : ComponentActivity() {
                                     ): Boolean {
                                         upload?.onReceiveValue(null)
                                         upload = cb
-                                        sourceFile.launch(
-                                            arrayOf("image/*", "audio/*", "application/pdf")
-                                        )
+                                        val types = params.acceptTypes.filter { it.contains("/") }.toTypedArray()
+                                        val accepted = if (types.isEmpty() || params.acceptTypes.any { it.startsWith(".") }) arrayOf("*/*") else types
+                                        if (params.mode == FileChooserParams.MODE_OPEN_MULTIPLE) multipleSourceFiles.launch(accepted)
+                                        else sourceFile.launch(accepted)
                                         return true
                                     }
                                 }
@@ -427,6 +448,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         stopAudio()
+        voice?.stop()
         super.onPause()
     }
 
@@ -434,6 +456,7 @@ class MainActivity : ComponentActivity() {
         stopAudio()
         audioFile?.delete()
         if (::web.isInitialized) web.destroy()
+        voice?.shutdown()
         store.close()
         super.onDestroy()
     }

@@ -49,7 +49,7 @@ def install():
         verified = any(a.get("bundleIdentifier") == bundle_id and a.get("version") == info["CFBundleShortVersionString"] and a.get("bundleVersion") == info["CFBundleVersion"] for a in query())
         if not verified:
             raise ValueError("The phone did not report the expected installed version.")
-        print("Installed Termleaf " + info["CFBundleShortVersionString"] + " (" + info["CFBundleVersion"] + "). Open Termleaf on the iPhone and tap Explore activities.")
+        print("Installed Termleaf " + info["CFBundleShortVersionString"] + " (" + info["CFBundleVersion"] + "). Open Termleaf and choose your account or device profile.")
         return 0
 try:
     sys.exit(install())

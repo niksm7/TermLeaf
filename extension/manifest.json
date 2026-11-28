@@ -1,12 +1,14 @@
 {
   "manifest_version": 3,
-  "name": "Termleaf \u00b7 Source capture",
-  "description": "Pin a passage or figure to your question and carry the notebook offline.",
-  "version": "1.2.3",
+  "name": "Termleaf \u00b7 Clip and study",
+  "description": "Save a passage or diagram from the current tab and use it in your Termleaf study desk.",
+  "version": "2.0.0",
   "permissions": [
     "activeTab",
     "sidePanel",
-    "scripting"
+    "scripting",
+    "storage",
+    "contextMenus"
   ],
   "action": {
     "default_title": "Capture in Termleaf"

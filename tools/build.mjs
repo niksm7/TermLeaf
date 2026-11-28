@@ -14,7 +14,7 @@ const config = process.env.TERMLEAF_FIREBASE_WEB
 if (config && config.projectId !== "termleaf-515623")
   throw Error("Firebase configuration targets a different project.");
 await build({
-  entryPoints: ["src/app.ts"],
+  entryPoints: ["src/desk.ts"],
   bundle: true,
   minify: true,
   target: "es2022",
@@ -34,6 +34,13 @@ await fs.copyFile(
   "node_modules/pdfjs-dist/build/pdf.worker.min.mjs",
   dst + "/pdf-worker.js",
 );
+for (const name of ["cmaps", "standard_fonts", "wasm"]) {
+  await fs.cp(
+    "node_modules/pdfjs-dist/" + name,
+    dst + "/pdf-resources/" + name,
+    { recursive: true },
+  );
+}
 const paths = (await fs.readdir(dst, { recursive: true, withFileTypes: true }))
   .filter((x) => x.isFile() && x.name !== "sw.js")
   .map((e) => (e.parentPath + "/" + e.name).replace(/^.*?dist\//, ""))
@@ -51,6 +58,8 @@ for (const p of ["manifest.json", "panel.html", "panel.css"])
 await build({
   entryPoints: ["extension/panel.ts", "extension/worker.ts"],
   outdir: "builds/chrome-extension",
+  supported: { "template-literal": false },
+  define: { __CONFIG__: JSON.stringify(config) },
   bundle: true,
   minify: true,
   target: "es2022",

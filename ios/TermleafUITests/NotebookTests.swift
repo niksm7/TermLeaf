@@ -1,93 +1,52 @@
 import XCTest
 
 final class NotebookTests: XCTestCase {
-  func testSourceDraftPracticeAndRestart() throws {
+  func testProfileDeskAndStudyResume() throws {
     let app = XCUIApplication()
     app.launch()
-    let sample = app.buttons["Try a sample lesson"]
-    let resume = app.buttons["Continue where I stopped"]
-    if sample.waitForExistence(timeout: 8) {
-      sample.tap()
-    } else {
-      let cooling = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Cooling curves")).firstMatch
-      XCTAssertTrue(cooling.waitForExistence(timeout: 5))
-      cooling.tap()
-      app.buttons["Read"].tap()
+    let device = app.buttons["Use a device profile"]
+    if device.waitForExistence(timeout: 4) { device.tap() }
+    let name = app.textFields.firstMatch
+    if app.buttons["Open my study desk"].exists {
+      name.tap()
+      name.typeText("River")
+      if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
+      let age = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Age group' OR label == 'Choose your age group'")).allElementsBoundByIndex
+      guard let selector = age.last(where: { $0.isHittable }) else {
+        XCTFail("Age selector is missing")
+        return
+      }
+      selector.tap()
+      let option = app.descendants(matching: .any).matching(NSPredicate(format: "label == '14–17'")).firstMatch
+      if option.waitForExistence(timeout: 2) { option.tap() }
+      else if app.pickerWheels.firstMatch.exists { app.pickerWheels.firstMatch.adjust(toPickerWheelValue: "14–17") }
+      if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
+      app.descendants(matching: .any).matching(NSPredicate(format:"label == 'With examples'")).firstMatch.tap()
+      app.buttons["Open my study desk"].tap()
     }
-    let citation = app.buttons.matching(
-      NSPredicate(format: "label CONTAINS %@", "Figure 2 · temperature readings")
-    ).firstMatch
-    XCTAssertTrue(citation.waitForExistence(timeout: 5))
-    citation.tap()
-    XCTAssertTrue(app.buttons["Close"].waitForExistence(timeout: 3))
-    app.buttons["Close"].tap()
-    let draft = app.textViews.firstMatch
-    XCTAssertTrue(draft.waitForExistence(timeout: 5))
-    draft.tap()
-    draft.typeText("The covered cup was warmer at 20 minutes.")
+    let home = app.buttons["Termleaf study desk"]
+    XCTAssertTrue(home.waitForExistence(timeout: 10))
+    home.tap()
+    let reader = app.buttons.matching(NSPredicate(format:"label CONTAINS 'Engage with'")).firstMatch
+    XCTAssertTrue(reader.waitForExistence(timeout: 5))
+    reader.tap()
+    let book = app.descendants(matching: .any).matching(NSPredicate(format:"label CONTAINS 'The heat experiment'")).firstMatch
+    XCTAssertTrue(book.waitForExistence(timeout: 5))
+    book.tap()
+    let open = app.buttons["Open book"]
+    if !open.isHittable { app.swipeUp() }
+    open.tap()
+    let next = app.buttons["Next page"]
+    XCTAssertTrue(next.waitForExistence(timeout: 8))
+    next.tap()
+    XCTAssertTrue(app.staticTexts["What the readings can tell us"].waitForExistence(timeout: 5))
     app.terminate()
     app.launch()
-    XCTAssertTrue(resume.waitForExistence(timeout: 8))
-    resume.tap()
-    XCTAssertTrue(draft.waitForExistence(timeout: 5))
-    XCTAssertTrue((draft.value as? String)?.contains("20 minutes") == true)
-    app.buttons["Practice this"].tap()
-    let create = app.buttons["Start practice"]
-    if !create.waitForExistence(timeout: 2) {
-      let setup = app.buttons["Choose another set"]
-      if setup.exists { setup.tap() } else { app.buttons["New set"].tap() }
-    }
-    XCTAssertTrue(create.waitForExistence(timeout: 5))
-    create.tap()
-    let answer = app.textFields.firstMatch
-    XCTAssertTrue(answer.waitForExistence(timeout: 5))
-    answer.tap()
-    answer.typeText("8")
-    if app.toolbars.buttons["Done"].waitForExistence(timeout: 2) {
-      app.toolbars.buttons["Done"].tap()
-    }
-    app.buttons["Save and continue"].tap()
-    app.buttons["Skip"].tap()
-    app.buttons["Finish practice"].tap()
-    XCTAssertTrue(
-      app.descendants(matching: .any).matching(
-        NSPredicate(format: "label == %@", "Practice review")
-      ).firstMatch.waitForExistence(timeout: 6))
-    let screenshot = XCTAttachment(screenshot: app.screenshot())
-    screenshot.name = "Simulator saved practice"
-    screenshot.lifetime = .keepAlways
-    add(screenshot)
-  }
-
-  func testStudioDebateResumes() throws {
-    let app = XCUIApplication()
-    app.launch()
-    app.buttons["Explore activities"].firstMatch.tap()
-    let debate = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Debate")).firstMatch
-    XCTAssertTrue(debate.waitForExistence(timeout: 5))
-    debate.tap()
-    let draft = app.textViews.firstMatch
-    XCTAssertTrue(draft.waitForExistence(timeout: 5))
-    draft.tap()
-    draft.typeText("Start later when buses allow it.")
-    if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
-    app.buttons["Save and continue"].tap()
-    let challenge = app.buttons["Draw an objection"]
-    XCTAssertTrue(challenge.waitForExistence(timeout: 5))
-    challenge.tap()
-    XCTAssertTrue(app.staticTexts["Saved on this device"].firstMatch.waitForExistence(timeout: 5))
-    app.terminate()
-    app.launch()
-    app.buttons["Continue where I stopped"].tap()
-    XCTAssertTrue(challenge.waitForExistence(timeout: 5))
-    XCTAssertFalse((app.textViews.firstMatch.value as? String ?? "").isEmpty)
-    app.buttons["Save and continue"].tap()
-    let reply = app.textViews.firstMatch
-    XCTAssertTrue(reply.waitForExistence(timeout: 5))
-    reply.tap()
-    reply.typeText("We should check the route timetable before changing the start.")
-    if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
-    app.buttons["Finish activity"].tap()
-    XCTAssertTrue(app.buttons["Open in notebook"].waitForExistence(timeout: 5))
+    XCTAssertTrue(home.waitForExistence(timeout: 8))
+    home.tap()
+    let recent = app.buttons.matching(NSPredicate(format:"label BEGINSWITH 'The heat experiment'")).firstMatch
+    XCTAssertTrue(recent.waitForExistence(timeout: 5))
+    recent.tap()
+    XCTAssertTrue(app.staticTexts["What the readings can tell us"].waitForExistence(timeout: 5))
   }
 }

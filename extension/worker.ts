@@ -13,3 +13,28 @@ chrome.action.onClicked.addListener((tab) => {
     })
     .catch(() => {});
 });
+
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.create({
+    id: "termleaf-selection",
+    title: "Study this passage in Termleaf",
+    contexts: ["selection"],
+  });
+});
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId !== "termleaf-selection" || !tab || !info.selectionText)
+    return;
+  void chrome.sidePanel.open({ windowId: tab.windowId }).catch(() => {});
+  const ref = new URL(info.frameUrl || info.pageUrl || "about:blank");
+  const url = /^https?:$/.test(ref.protocol) ? ref.origin + ref.pathname : "";
+  void chrome.storage.session
+    .set({
+      ["clip-" + tab.windowId]: {
+        text: info.selectionText.slice(0, 30000),
+        title: tab.title || "Web note",
+        url,
+      },
+    })
+    .then(() => chrome.runtime.sendMessage({ type: "context-selection" }))
+    .catch(() => {});
+});

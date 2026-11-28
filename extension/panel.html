@@ -1,95 +1,136 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Termleaf · Capture</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>Termleaf · Web clippings</title>
+    <link rel="stylesheet" href="desk.css" />
     <link rel="stylesheet" href="panel.css" />
   </head>
   <body>
-    <main class="stack">
-      <header class="brand">
-        <img alt="" src="brand/termleaf-mark.svg" />Termleaf
+    <main class="panel">
+      <header class="bar">
+        <span class="brand"
+          ><img src="brand/termleaf-mark.svg" alt="" />Termleaf</span
+        ><button class="link" id="open">Study desk ↗</button>
       </header>
-      <h1>Pin a source</h1>
-      <p>
-        On each new handout tab, click the Termleaf leaf beside Chrome’s address bar.
-        Then highlight a passage or choose a figure to crop.
-      </p>
-      <div class="chips">
-        <button id="selection">Capture selection</button
-        ><button id="figure">Capture figure</button>
-      </div>
-      <p id="captureStatus" role="status"></p>
-      <form id="pinForm" class="stack">
-        <label>Notebook<select id="target"></select></label
-        ><label id="newLabel"
-          >New notebook title<input
-            id="name"
-            value="My course notebook"
-            required /></label
-        ><label
-          >My question<input
-            id="prompt"
-            required
-            placeholder="What do you want to understand?" /></label
-        ><label
-          >Source title<input
-            id="title"
-            required
-            placeholder="Handout or lecture title"
-        /></label>
-        <section id="crop" class="smallstack" hidden>
-          <strong>Crop the figure</strong
-          ><small>Drag on the preview or enter percentages below.</small
-          ><canvas id="preview" aria-label="Screenshot crop preview"></canvas>
-          <div class="coords">
+      <section id="gate" hidden>
+        <h1>Your web notebook</h1>
+        <p>
+          Open your study desk to sign in or set up a device profile. Your
+          clippings will go on that shelf.
+        </p>
+        <button id="setupProfile" class="primary">Set up my desk</button>
+      </section>
+      <section id="captureDesk" hidden>
+        <h1>Clip this page</h1>
+        <p>Keep a passage or diagram beside your books.</p>
+        <div class="actions">
+          <button id="selection" class="soft">Capture selection</button
+          ><button id="figure" class="soft">Crop a figure</button>
+        </div>
+        <p id="captureStatus" role="status"></p>
+        <form id="pinForm" class="stack">
+          <section id="crop" hidden>
+            <strong>Drag to select a region</strong
+            ><canvas id="preview" aria-label="Screenshot crop preview"></canvas>
+            <details>
+              <summary>Adjust crop by percentage</summary>
+              <div class="coords">
+                <label
+                  >Left<input
+                    type="number"
+                    id="x"
+                    value="10"
+                    min="0"
+                    max="99" /></label
+                ><label
+                  >Top<input
+                    type="number"
+                    id="y"
+                    value="10"
+                    min="0"
+                    max="99" /></label
+                ><label
+                  >Width<input
+                    type="number"
+                    id="w"
+                    value="80"
+                    min="1"
+                    max="100" /></label
+                ><label
+                  >Height<input
+                    type="number"
+                    id="h"
+                    value="80"
+                    min="1"
+                    max="100"
+                /></label>
+              </div>
+            </details>
+          </section>
+          <label
+            >Passage or caption<textarea
+              id="quote"
+              placeholder="Paste text, or describe your figure"
+            ></textarea></label
+          ><label>Save to<select id="target"></select></label
+          ><label id="newLabel"
+            >Notebook name<input
+              id="name"
+              value="Web clippings"
+              maxlength="120"
+          /></label>
+          <details>
+            <summary>Add context · text or images</summary>
+            <label>Extra note<textarea id="clipNote"></textarea></label
+            ><label
+              >Extra images<input
+                id="clipImages"
+                type="file"
+                accept="image/*"
+                multiple /></label
+            ><small>Saved as extra pages with your clipping.</small>
+          </details>
+          <details>
+            <summary>Source details</summary>
+            <label>Page title<input id="title" /></label
+            ><input type="hidden" id="location" />
+          </details>
+          <label
+            >After saving<select id="after">
+              <option value="">Stay on this page</option>
+              <option value="beside">Ask beside this webpage</option>
+              <option value="read">Read this clipping in the app</option>
+              <option value="debate">Debate this topic</option>
+              <option value="oral">Rehearse a verbal answer</option>
+              <option value="exam">Practice for an exam</option>
+              <option value="chill">Make a story</option>
+            </select></label
+          ><button class="primary" type="submit">Save clipping</button>
+        </form>
+        <div id="savedActions" hidden>
+          <button class="soft" id="askHere">Ask beside this page</button
+          ><button class="link" id="readLast">Read saved clipping</button>
+        </div>
+        <section id="marginChat" hidden>
+          <h2>Beside the page</h2>
+          <p id="clipLabel"></p>
+          <div id="marginTurns"></div>
+          <form id="marginForm" class="stack">
             <label
-              >Left %<input
-                id="x"
-                type="number"
-                min="0"
-                max="99"
-                value="10" /></label
-            ><label
-              >Top %<input
-                id="y"
-                type="number"
-                min="0"
-                max="99"
-                value="10" /></label
-            ><label
-              >Width %<input
-                id="w"
-                type="number"
-                min="1"
-                max="100"
-                value="80" /></label
-            ><label
-              >Height %<input id="h" type="number" min="1" max="100" value="80"
-            /></label>
-          </div>
+              >Ask about your clipping<textarea
+                id="marginQuestion"
+                placeholder="Explain this in simpler words"
+                required
+              ></textarea></label
+            ><button type="submit" class="primary">Ask Termleaf</button>
+          </form>
+          <button id="continueChat" class="link">Continue in study desk</button>
         </section>
-        <label
-          >Quote or figure description<textarea
-            id="quote"
-            required
-            placeholder="Paste text here if the page blocks capture."
-          ></textarea></label
-        ><label
-          >Page, figure or time marker<input
-            id="location"
-            value="Selected passage"
-            required /></label
-        ><button class="primary" type="submit">Save pin</button>
-      </form>
+        <button class="link" id="export">Take notebook to the app</button>
+      </section>
       <p id="message" role="status"></p>
-      <section id="pinned" class="paper"></section>
-      <div class="actions">
-        <button id="export">Export notebook</button
-        ><button id="open">Open notebook</button><button id="activities">Use pin in an activity</button>
-      </div>
     </main>
     <script src="panel.js"></script>
   </body>

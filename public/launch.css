@@ -1,0 +1,89 @@
+/* The four paths are cuts of the original 64-unit mark. At rest, use the
+   original outline so antialiasing never leaves a hairline along a cut. */
+.launch-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--page);
+  animation: launch-reveal 450ms cubic-bezier(.4, 0, .2, 1) 2550ms both;
+}
+.launch-lockup {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  pointer-events: none;
+}
+.launch-name {
+  color: #173c34;
+  font: 600 clamp(2rem, 5vmin, 2.625rem)/1 var(--serif);
+  letter-spacing: -.035em;
+  animation: launch-name-in 460ms cubic-bezier(.2, .76, .22, 1) 1240ms both;
+}
+.launch-logo {
+  width: clamp(112px, 22vmin, 144px);
+  aspect-ratio: 1;
+  display: grid;
+}
+.launch-logo > *, .launch-pieces > svg {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+}
+.launch-pieces {
+  display: grid;
+  fill: #173c34;
+  animation: launch-hide-pieces 1560ms step-end both;
+}
+.launch-seal { animation: launch-show-seal 1560ms step-end both; }
+.launch-pieces > svg {
+  animation: launch-fly 1400ms var(--delay) both;
+}
+.launch-tip {
+  --x: 0px; --y: calc(-50vh - 100px); --turn: -12deg;
+  --settle-x: 0px; --settle-y: 2px; --delay: 0ms;
+}
+.launch-left-vane {
+  --x: calc(-50vw - 100px); --y: 0px; --turn: -18deg;
+  --settle-x: 2px; --settle-y: 0px; --delay: 56ms;
+}
+.launch-right-vane {
+  --x: calc(50vw + 100px); --y: 0px; --turn: 15deg;
+  --settle-x: -2px; --settle-y: 0px; --delay: 108ms;
+}
+.launch-nib {
+  --x: 0px; --y: calc(50vh + 140px); --turn: 10deg;
+  --settle-x: 0px; --settle-y: -2px; --delay: 160ms;
+}
+@keyframes launch-fly {
+  from {
+    transform: translate3d(var(--x), var(--y), 0) rotate(var(--turn));
+    animation-timing-function: cubic-bezier(.2, .76, .22, 1);
+  }
+  77% {
+    transform: translate3d(var(--settle-x), var(--settle-y), 0);
+    animation-timing-function: ease-out;
+  }
+  to { transform: none; }
+}
+@keyframes launch-name-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes launch-hide-pieces {
+  from { visibility: visible; }
+  to { visibility: hidden; }
+}
+@keyframes launch-show-seal {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+@keyframes launch-reveal {
+  from { opacity: 1; visibility: visible; }
+  to { opacity: 0; visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch-screen { display: none; }
+}

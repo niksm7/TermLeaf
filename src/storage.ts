@@ -94,3 +94,46 @@ export async function commitLibrary(state: LibraryState) {
     t.onerror = t.onabort = () => no(t.error);
   });
 }
+
+export async function readPrefix<T>(prefix: string): Promise<T[]> {
+  const db = await database();
+  return new Promise((resolve, reject) => {
+    const q = db
+      .transaction("library")
+      .objectStore("library")
+      .getAll(IDBKeyRange.bound(prefix, prefix + "\uffff"));
+    q.onsuccess = () => resolve(q.result);
+    q.onerror = () => reject(q.error);
+  });
+}
+export async function putRecords(records: (readonly [string, unknown])[]) {
+  const db = await database();
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction("library", "readwrite");
+    const store = tx.objectStore("library");
+    for (const [key, value] of records) store.put(value, key);
+    tx.oncomplete = () => resolve();
+    tx.onabort = tx.onerror = () => reject(tx.error);
+  });
+}
+export async function updateRecord<T>(
+  key: string,
+  update: (old: T | undefined) => T,
+) {
+  const db = await database();
+  return new Promise<void>((resolve, reject) => {
+    const tx = db.transaction("library", "readwrite");
+    const store = tx.objectStore("library");
+    const q = store.get(key);
+    q.onsuccess = () => {
+      try {
+        store.put(update(q.result), key);
+      } catch (e) {
+        tx.abort();
+        reject(e);
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onabort = tx.onerror = () => reject(tx.error);
+  });
+}

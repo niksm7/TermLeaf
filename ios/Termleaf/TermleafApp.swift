@@ -5,6 +5,7 @@ import SQLite3
 import SwiftUI
 import UniformTypeIdentifiers
 import WebKit
+import PDFKit
 
 private struct NotebookError: LocalizedError {
   var message: String
@@ -16,6 +17,8 @@ private final class Attestation: NSObject, AppCheckProviderFactory {
     AppAttestProvider(app: app)
   }
 }
+private let notebookPaper = UIColor(red: 247 / 255, green: 246 / 255, blue: 242 / 255, alpha: 1)
+
 @main struct TermleafApp: App {
   init() {
     if let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
@@ -26,7 +29,7 @@ private final class Attestation: NSObject, AppCheckProviderFactory {
     }
   }
   var body: some Scene {
-    WindowGroup { NotebookView().background(Color(red: 0.97, green: 0.97, blue: 0.94)) }
+    WindowGroup { NotebookView().background(Color(uiColor: notebookPaper)) }
   }
 }
 private final class Library {
@@ -87,6 +90,10 @@ struct NotebookView: UIViewRepresentable {
     config.allowsInlineMediaPlayback = true
     config.userContentController.add(context.coordinator, name: "termleaf")
     let web = StudyWebView(frame: .zero, configuration: config)
+    web.isOpaque = false
+    web.backgroundColor = notebookPaper
+    web.scrollView.backgroundColor = notebookPaper
+    web.underPageBackgroundColor = notebookPaper
     web.navigationDelegate = context.coordinator
     web.uiDelegate = context.coordinator
     context.coordinator.web = web
@@ -106,6 +113,7 @@ struct NotebookView: UIViewRepresentable {
     weak var web: WKWebView?
     private var pending: (id: String, export: Bool, url: URL?)?
     private let library = Library()
+    private var activePDF: PDFDocument?
     private let audio = NotebookAudio()
     private var backgroundObserver: NSObjectProtocol?
     override init() {
@@ -125,6 +133,11 @@ struct NotebookView: UIViewRepresentable {
       let root =
         Bundle.main.resourceURL!.appendingPathComponent("Web").standardizedFileURL.path + "/"
       let url = action.request.url
+      if action.navigationType == .linkActivated, let url, ["https","http"].contains(url.scheme?.lowercased() ?? "") {
+        UIApplication.shared.open(url)
+        decisionHandler(.cancel)
+        return
+      }
       decisionHandler(
         url?.isFileURL == true && url!.standardizedFileURL.path.hasPrefix(root) ? .allow : .cancel)
     }
@@ -149,6 +162,26 @@ struct NotebookView: UIViewRepresentable {
                 } catch { continuation.resume(throwing: error) }
               }
             }
+          case "openPDF":
+            guard let data = Data(base64Encoded: value), let document = PDFDocument(data: data),
+              !document.isLocked, document.pageCount > 0 else {
+              throw NotebookError("This PDF could not be opened. Try an unlocked copy.")
+            }
+            activePDF = document
+            result = String(document.pageCount)
+          case "renderPDF":
+            guard let options = try JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Int],
+              let index = options["index"], index >= 0, index < (activePDF?.pageCount ?? 0),
+              let page = activePDF?.page(at: index) else { throw NotebookError("Open this PDF again.") }
+            let bounds = page.bounds(for: .cropBox)
+            let edge = CGFloat(min(2400, max(320, options["longEdge"] ?? 1600)))
+            let ratio = edge / max(1, max(bounds.width, bounds.height))
+            let size = CGSize(width: max(1, bounds.width * ratio), height: max(1, bounds.height * ratio))
+            guard let jpeg = page.thumbnail(of: size, for: .cropBox).jpegData(compressionQuality: 0.92)
+            else { throw NotebookError("This page could not be rendered.") }
+            result = String(decoding: try JSONSerialization.data(withJSONObject: [
+              "image": jpeg.base64EncodedString(), "text": page.string ?? ""
+            ]), as: UTF8.self)
           case "recordStart":
             try await audio.begin()
             result = "recording"

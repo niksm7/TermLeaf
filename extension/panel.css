@@ -1,17 +1,69 @@
-body { padding: 0 16px 24px; background: var(--page); }
-main { max-width: 540px; margin: auto; }
-header.brand { padding: 16px 0; border-bottom: 1px solid var(--rule); font-size: 1.5rem; }
-header.brand img { width: 26px; height: 28px; }
-h1 { font-size: clamp(2rem, 8vw, 2.75rem); }
-main > p { color: var(--soft-ink); }
-button { font-size: .875rem; }
-main > .chips { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-#pinForm { background: var(--paper); border: 1px solid var(--rule); border-top: 3px solid var(--pine); border-radius: 6px; padding: 16px; }
-#preview { width: 100%; touch-action: none; cursor: crosshair; border-radius: 3px; }
-.coords { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-.coords input { padding: 6px; }
-#message { color: var(--rust); font-weight: 540; }
-#captureStatus { background: var(--tint); padding: 10px 12px; border-left: 3px solid var(--pine); }
-#captureStatus:empty, #message:empty { display: none; }
-#pinned { padding: 12px; }
-@media (max-width: 320px) { main > .chips { grid-template-columns: minmax(0,1fr); } }
+[hidden] {
+  display: none !important;
+}
+.panel {
+  padding: 0 18px 28px;
+  max-width: 540px;
+}
+.panel .bar {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.panel .brand {
+  display: flex;
+  align-items: center;
+}
+.panel h1 {
+  font-size: 2.35rem;
+  margin: 24px 0 8px;
+}
+.panel section > p,
+.panel .actions {
+  margin: 8px 0 14px;
+}
+.panel .stack {
+  gap: 12px;
+  margin: 12px 0;
+}
+.panel .actions {
+  gap: 6px;
+}
+.panel .actions button {
+  flex: 1;
+  font-size: 0.86rem;
+}
+.panel summary {
+  font-weight: 550;
+}
+#preview {
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+.coords {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+#message,
+#captureStatus {
+  font-size: 0.88rem;
+  color: var(--green);
+}
+.panel .primary {
+  width: 100%;
+}
+#marginChat {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 18px;
+}
+#marginChat h2 {
+  font-size: 1.65rem;
+}
+#marginChat .turn {
+  padding: 8px 12px;
+}
+#savedActions {
+  margin-top: 16px;
+}

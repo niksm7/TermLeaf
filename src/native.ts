@@ -19,10 +19,28 @@ window.termleafReply = (id, ok, value) => {
 export const native = !!(
   window.TermleafAndroid || window.webkit?.messageHandlers?.termleaf
 );
-export function bridge(action: string, value = "") {
+export function bridge(action: string, value = "", signal?: AbortSignal) {
   return new Promise<string>((resolve, reject) => {
     const id = crypto.randomUUID();
-    calls.set(id, { resolve, reject });
+    if (signal?.aborted) {
+      reject(signal.reason);
+      return;
+    }
+    const abort = () => {
+      calls.delete(id);
+      reject(signal?.reason || Error("This request timed out."));
+    };
+    signal?.addEventListener("abort", abort, { once: true });
+    calls.set(id, {
+      resolve: (data) => {
+        signal?.removeEventListener("abort", abort);
+        resolve(data);
+      },
+      reject: (error) => {
+        signal?.removeEventListener("abort", abort);
+        reject(error);
+      },
+    });
     const s = JSON.stringify({ id, action, value });
     if (window.TermleafAndroid) window.TermleafAndroid.invoke(s);
     else window.webkit?.messageHandlers?.termleaf?.postMessage(s);

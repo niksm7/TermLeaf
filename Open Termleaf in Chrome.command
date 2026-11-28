@@ -10,7 +10,7 @@ if ! curl -fsS http://127.0.0.1:4176/app.webmanifest | grep -q 'Termleaf Study N
   done
 fi
 if curl -fsS http://127.0.0.1:4176/app.webmanifest | grep -q 'Termleaf Study Notebook'; then
-  open -a 'Google Chrome' http://localhost:4176/
+  open -a 'Google Chrome' http://localhost:4176/open-study-desk.html
   [[ -n "$server" ]] && wait "$server"
 else
   print 'Another app is using the Termleaf port. Close that app, then open Termleaf again.'

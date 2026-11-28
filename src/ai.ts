@@ -13,7 +13,7 @@ import {
 import { native, bridge } from "./native";
 declare const __CONFIG__: (FirebaseOptions & { siteKey?: string }) | null;
 export async function status() {
-  if (native) return bridge("modelStatus");
+  if (native) return bridge("modelStatus","",AbortSignal.timeout(4000));
   const lm = (globalThis as any).LanguageModel;
   return lm
     ? String(
@@ -41,6 +41,7 @@ export async function generate(
       await bridge(
         media ? "cloudMedia" : route,
         media ? JSON.stringify({ text, ...media }) : text,
+        signal,
       ),
     ) as { text: string; route: string };
   if (!__CONFIG__ || __CONFIG__.projectId !== "termleaf-515623")

@@ -1,0 +1,1102 @@
+import { generate } from "./ai";
+import { type Book } from "./model";
+import { onAuthStateChanged } from "firebase/auth";
+import {
+  auth,
+  ownerId,
+  useDevice,
+  account,
+  leave,
+  resetPassword,
+  authMessage,
+} from "./desk-auth";
+import { read, put, putRecords, base64 } from "./storage";
+import { native, bridge } from "./native";
+import { pack, unpack } from "./pack";
+import {
+  modes,
+  styles,
+  ages,
+  clippingContext,
+  profileKey,
+  bookKey,
+  sessionKey,
+  booksFor,
+  lessonsFor,
+  saveLesson,
+  seedShelf,
+  importEarlier,
+  earlierAvailable,
+  legacyBook,
+  imageURL,
+  type Profile,
+  type Volume,
+  type Lesson,
+  type Evidence,
+  type Mode,
+  type Page,
+} from "./shelf";
+import {
+  btn,
+  esc,
+  icon,
+  header,
+  authView,
+  profileView,
+  homeView,
+  setupView,
+  notebookView,
+  composer,
+  turnsView,
+  quizView,
+  type Setup,
+} from "./desk-view";
+import { countPages, studyPages, evidenceAt } from "./book-pages";
+import { readerHTML, paintPage, enableCrop } from "./reader";
+import {
+  research,
+  coach,
+  practice,
+  hasVision,
+  prepareBrief,
+} from "./study-coach";
+import {
+  mountSketch,
+  startCapture,
+  finishCapture,
+  recording,
+} from "./activity-media";
+import { speechStatus, captions } from "./speech";
+
+const root = document.getElementById("app")!;
+const el = <T extends HTMLElement = HTMLInputElement>(id: string) =>
+  document.getElementById(id) as T | null;
+let owner = "",
+  profile: Profile | undefined,
+  books: Volume[] = [],
+  sessions: Lesson[] = [];
+let hasEarlier = false;
+let screen = "auth",
+  signup = true,
+  busy = false,
+  session: Lesson | undefined,
+  setup: Setup;
+let roughPages: Page[] = [],
+  roughTitle = "",
+  region = "",
+  highlight = "",
+  pageEvidence: Evidence | undefined,
+  epoch = 0;
+let latestAudio = "",
+  endCaptions: (() => void) | undefined,
+  version = 0;
+let pendingSave = Promise.resolve();
+let identityDirty = false,
+  navigationPending = false;
+const value = (id: string) => el<HTMLInputElement>(id)?.value.trim() || "";
+const msg = (s: string) => {
+  const n = el("notice");
+  if (n) n.textContent = s;
+};
+function holdControls() {
+  if (!busy) return;
+  root
+    .querySelectorAll<HTMLButtonElement>("button:not(:disabled)")
+    .forEach((b) => {
+      b.disabled = true;
+      b.dataset.held = "";
+    });
+}
+function network() {
+  document
+    .querySelectorAll(".network")
+    .forEach(
+      (n) => (n.textContent = navigator.onLine ? "Connected" : "Offline"),
+    );
+}
+for (const e of ["online", "offline"]) window.addEventListener(e, network);
+function remember() {
+  if (screen === "setup" && setup) {
+    setup.topic = value("topic");
+    setup.note = value("note");
+    if (setup.mode !== "chill")
+      setup.selected = [
+        ...document.querySelectorAll<HTMLInputElement>(
+          'input[name="book"]:checked',
+        ),
+      ].map((n) => n.value);
+    setup.format = value("format") || setup.format;
+    root
+      .querySelectorAll<HTMLInputElement>("[data-range]")
+      .forEach((f) => (setup.ranges[f.dataset.range!] = f.value));
+    setup.lookup = el("lookup")?.checked ?? setup.lookup;
+  }
+  if (screen === "rough") roughTitle = value("notebookTitle");
+}
+function stateFor(mode: Mode, selected: string[] = []): Setup {
+  return {
+    mode,
+    selected,
+    topic: "",
+    note: "",
+    images: [],
+    format: "Mixed practice",
+    lookup: true,
+    ranges: {},
+  };
+}
+function currentBook() {
+  return books.find((b) => b.id === session!.books[0])!;
+}
+function save() {
+  const s = session!,
+    id = owner;
+  const task = pendingSave.then(async () => {
+    if ((await ownerId()) !== id)
+      throw Error("Your account changed. Reopen your desk.");
+    return saveLesson(id, s);
+  });
+  pendingSave = task.catch(() => {});
+  return task;
+}
+function announceError(e: unknown) {
+  msg(authMessage(e));
+}
+function netMessage() {
+  return location.protocol === "chrome-extension:"
+    ? "In the extension, AI uses an installed device model. Guided activities and saved material are always available."
+    : !navigator.onLine
+      ? "Offline · using available device AI or guided activities."
+      : profile?.cloud
+        ? "Device AI first, online AI when needed."
+        : "Device AI or guided activities. Enable online AI in your profile.";
+}
+function researchView(s: Lesson) {
+  return (
+    '<details class="research" ' +
+    (!s.turns.some((t) => t.who === "you") ? "open" : "") +
+    "><summary>Research notebook · " +
+    s.articles.length +
+    " sources</summary><p>" +
+    esc(
+      s.researchNote || "Use your own material or look up this topic online.",
+    ) +
+    "</p>" +
+    s.articles
+      .map(
+        (a) =>
+          "<article><strong>" +
+          esc(a.title) +
+          "</strong><p>" +
+          esc(a.text) +
+          '</p><a href="' +
+          esc(a.url) +
+          '" target="_blank" rel="noopener noreferrer">Wikipedia source</a></article>',
+      )
+      .join("") +
+    (s.researchAt
+      ? "<small>Saved " +
+        esc(new Date(s.researchAt).toLocaleDateString()) +
+        "</small>"
+      : "") +
+    btn("research", "Look up topic online", "soft") +
+    "</details>"
+  );
+}
+function sessionView(s: Lesson) {
+  const head =
+    btn("home", "Study desk", "back", "back") +
+    '<div class="session-title"><p class="eyebrow">' +
+    modes[s.mode].name +
+    "</p><h1>" +
+    esc(s.title) +
+    "</h1></div>";
+
+  const references = s.materials.length
+    ? '<details class="sources"><summary>Pages in this session · ' +
+      s.materials.length +
+      "</summary>" +
+      s.materials.map((e) => "<p>" + esc(e.label) + "</p>").join("") +
+      "</details>"
+    : "";
+  if (s.mode === "exam") return head + quizView(s) + references;
+  const content =
+    s.mode === "read"
+      ? '<div class="reading">' +
+        readerHTML(currentBook(), s.page, s.originalView) +
+        (currentBook().legacyId && !currentBook().sample
+          ? btn("original", "Export original notebook", "link")
+          : "") +
+        "</div>"
+      : s.mode === "chill"
+        ? '<div class="sketch paper"><div class="sketch-tools"><h2>Your drawing</h2><div class="inks">' +
+          ["#245142", "#c05236", "#396e9b", "#9a721f"]
+            .map(
+              (color, i) =>
+                '<button data-a="ink-' +
+                i +
+                '" aria-label="' +
+                ["Green", "Red", "Blue", "Ochre"][i] +
+                ' ink" style="--ink:' +
+                color +
+                '"></button>',
+            )
+            .join("") +
+          '</div></div><canvas id="drawing" width="900" height="460" aria-label="Draw with a finger, pen or mouse"></canvas></div>'
+        : s.mode === "debate"
+          ? researchView(s)
+          : "";
+  return (
+    head +
+    content +
+    references +
+    '<div class="conversation">' +
+    turnsView(s) +
+    composer(s, region) +
+    (!profile!.cloud &&
+    navigator.onLine &&
+    location.protocol !== "chrome-extension:"
+      ? btn("online-once", "Allow online AI for this reply", "link")
+      : "") +
+    '<small class="model-note" id="modelNote">' +
+    esc(netMessage()) +
+    "</small></div>"
+  );
+}
+async function render() {
+  const ticket = ++epoch;
+  const content =
+    screen === "auth"
+      ? authView(signup)
+      : screen === "profile"
+        ? profileView(profile, hasEarlier && !!profile)
+        : screen === "home"
+          ? homeView(profile!, sessions)
+          : screen === "setup"
+            ? setupView(setup, books)
+            : screen === "rough"
+              ? notebookView(roughPages, roughTitle)
+              : sessionView(session!);
+  root.innerHTML =
+    header(profile) +
+    '<main id="main">' +
+    content +
+    '<p id="notice" role="status" aria-live="polite"></p></main>';
+  network();
+  holdControls();
+  if (screen === "profile" && location.protocol === "chrome-extension:") {
+    const control = el("cloud");
+    const label = control?.closest("label");
+    if (label) label.hidden = true;
+  }
+  if (screen === "profile" && profile && !native) {
+    const lm = (globalThis as any).LanguageModel;
+    if (lm)
+      void lm
+        .availability({
+          expectedInputs: [
+            { type: "text", languages: ["en"] },
+            { type: "image" },
+          ],
+          expectedOutputs: [{ type: "text", languages: ["en"] }],
+        })
+        .then((state: string) => {
+          if (ticket === epoch && state === "downloadable" && navigator.onLine)
+            el("deviceModel")!.innerHTML =
+              btn("download-model", "Download offline AI", "soft", "offline") +
+              "<small>Chrome will download its image and text model on this device.</small>";
+        })
+        .catch(() => {});
+  }
+  if (screen !== "session") return;
+  const s = session!;
+  if (s.mode === "read") {
+    const b = currentBook(),
+      index = s.page;
+    const canvas = el<HTMLCanvasElement>("pageCanvas");
+    const ev = await paintPage(b, index, canvas, s.originalView);
+    if (ticket !== epoch) return;
+    pageEvidence = ev;
+    if (index === 0) {
+      const b = root.querySelector<HTMLButtonElement>('[data-a="prev"]')!;
+      delete b.dataset.held;
+      b.disabled = true;
+    }
+    if (index + 1 === b.count) {
+      const next = root.querySelector<HTMLButtonElement>('[data-a="next"]')!;
+      delete next.dataset.held;
+      next.disabled = true;
+    }
+    if (canvas)
+      void hasVision().then((ok) => {
+        if (ticket === epoch)
+          el("modelNote")!.textContent =
+            (ok
+              ? "Offline image AI is ready. "
+              : "Offline image AI is unavailable here. Describe a region to work from words. ") +
+            netMessage();
+      });
+  }
+  if (s.mode === "chill") {
+    const canvas = el<HTMLCanvasElement>("drawing")!;
+    mountSketch(
+      canvas,
+      s.drawing
+        ? { mime: "image/png", data: s.drawing.split(",")[1] }
+        : undefined,
+      (m) => {
+        s.drawing = "data:" + m.mime + ";base64," + m.data;
+        void save().catch(announceError);
+      },
+    );
+  }
+}
+async function restore(): Promise<void> {
+  const turn = ++version;
+  const who = await ownerId(),
+    p = who ? await read<Profile>(profileKey(who)) : undefined;
+  if (turn !== version) return;
+  if (who !== owner) {
+    setup = stateFor("read");
+    roughPages = [];
+    roughTitle = "";
+    session = undefined;
+    region = "";
+    highlight = "";
+    pageEvidence = undefined;
+    latestAudio = "";
+  }
+  owner = who;
+  profile =
+    p && p.name && ages.includes(p.age) && styles.includes(p.style)
+      ? p
+      : undefined;
+  if (!owner || !profile) {
+    session = undefined;
+    books = [];
+    sessions = [];
+    screen = owner ? "profile" : "auth";
+    return render();
+  }
+  await seedShelf(owner);
+  hasEarlier = await earlierAvailable(owner);
+  return route();
+}
+async function route(): Promise<void> {
+  if (!owner || !profile) return restore();
+  await pendingSave;
+  if (recording()) await finishCapture();
+  endCaptions?.();
+  endCaptions = undefined;
+  window.speechSynthesis?.cancel();
+  books = await booksFor(owner);
+  sessions = (await lessonsFor(owner)).sort((a, b) => b.updated - a.updated);
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const [where, id, bookId, leaf] = hash.split("/");
+  region = "";
+  highlight = "";
+  pageEvidence = undefined;
+  latestAudio = "";
+  if (where === "session" && (session = sessions.find((s) => s.id === id))) {
+    screen = "session";
+  } else if (where === "setup" && Object.hasOwn(modes, id)) {
+    screen = "setup";
+    if (!setup || setup.mode !== id || bookId)
+      setup = stateFor(
+        id as Mode,
+        books.some((b) => b.id === bookId) ? [bookId] : [],
+      );
+    const b = books.find((b) => b.id === bookId);
+    if (
+      b &&
+      leaf !== undefined &&
+      Number.isInteger(+leaf) &&
+      +leaf >= 0 &&
+      +leaf < b.count
+    ) {
+      setup.clip = +leaf;
+      setup.clipBook = b.id;
+      setup.topic = id === "read" ? "" : b.pages[+leaf]?.title || b.title;
+    }
+  } else if (where === "profile") screen = "profile";
+  else if (where === "rough" && setup) screen = "rough";
+  else screen = "home";
+  await render();
+  window.scrollTo(0, 0);
+}
+async function go(path: string) {
+  const h = "#" + path;
+  if (location.hash !== h) history.pushState(null, "", h);
+  await route();
+}
+window.addEventListener("popstate", () => {
+  if (busy) {
+    navigationPending = true;
+    return;
+  }
+  void route().catch(announceError);
+});
+window.addEventListener("storage", (e) => {
+  if (e.key === "termleaf-device-shelf") {
+    if (busy) identityDirty = true;
+    else void restore().catch(announceError);
+  }
+});
+onAuthStateChanged(auth, () => {
+  if (busy) identityDirty = true;
+  else void restore().catch(announceError);
+});
+function chooseFile(accept: string) {
+  return new Promise<File | undefined>((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = accept;
+    input.onchange = () => resolve(input.files?.[0]);
+    input.oncancel = () => resolve(undefined);
+    input.click();
+  });
+}
+async function addBook(b: Volume, extra: (readonly [string, unknown])[] = []) {
+  await putRecords([...extra, [bookKey(owner, b.id), b]]);
+  setup.selected = setup.mode === "read" ? [b.id] : [...setup.selected, b.id];
+  books = await booksFor(owner);
+}
+async function importBook() {
+  remember();
+  const file = await chooseFile(".pdf,application/pdf,.termleaf");
+  if (!file) return;
+  msg("Opening " + file.name + "…");
+  if (file.name.toLowerCase().endsWith(".termleaf")) {
+    const original = await unpack(new Uint8Array(await file.arrayBuffer()));
+    const b = legacyBook(original);
+    if (!b.count) throw Error("This notebook has no pages to read.");
+    await addBook(b, [["desk/" + owner + "/original/" + b.id, original]]);
+  } else {
+    const id = crypto.randomUUID(),
+      key = "desk/" + owner + "/pdf/" + id,
+      count = await countPages(file, key);
+    const b: Volume = {
+      id,
+      title: file.name.replace(/\.pdf$/i, ""),
+      pages: [],
+      count,
+      pdf: key,
+    };
+    await addBook(b, [[key, file]]);
+  }
+  await render();
+  msg("Book added and selected.");
+}
+function researchTo(s: Lesson, r: Awaited<ReturnType<typeof research>>) {
+  s.articles = r.articles;
+  s.researchAt = r.at;
+  s.researchNote = r.note;
+}
+async function begin() {
+  remember();
+  const d = setup,
+    selected = d.selected
+      .map((id) => books.find((b) => b.id === id))
+      .filter((b): b is Volume => !!b);
+  if (d.mode === "read" && !selected.length)
+    throw Error("Choose a book, import a PDF, or make a notebook to read.");
+  if (
+    d.mode !== "read" &&
+    d.mode !== "chill" &&
+    !selected.length &&
+    !d.topic &&
+    !d.note &&
+    !d.images.length
+  )
+    throw Error("Add a topic, book, or some context to begin.");
+  const context = [
+    ...(d.note ? [{ label: "Your notes", text: d.note }] : []),
+    ...d.images,
+  ];
+  const s: Lesson = {
+    id: crypto.randomUUID(),
+    mode: d.mode,
+    title:
+      d.topic ||
+      selected.map((b) => b.title).join(" + ") ||
+      (d.mode === "chill" ? "My illustrated story" : "My study notes"),
+    books: d.selected,
+    page: 0,
+    context,
+    materials: [],
+    turns: [],
+    articles: [],
+    cards: [],
+    index: 0,
+    format: d.format,
+    rev: 0,
+    updated: Date.now(),
+  };
+  if (d.clip !== undefined && selected[0]?.id === d.clipBook) {
+    s.page = d.clip;
+    if (d.mode !== "read")
+      s.context.push(
+        await evidenceAt(selected[0], d.clip),
+        ...clippingContext(selected[0], d.clip),
+      );
+  }
+  if (["debate", "oral", "exam"].includes(d.mode)) {
+    msg("Opening the selected material…");
+    s.materials = await studyPages(selected, d.topic, d.ranges);
+  }
+  if (d.mode === "debate") {
+    if (d.lookup) {
+      msg("Looking up sources for offline rounds…");
+      researchTo(s, await research(owner, s.title));
+      if (s.articles.length) {
+        msg("Preparing the offline debate brief…");
+        s.brief = await prepareBrief(s, profile!);
+      }
+    }
+    s.turns.push({
+      who: "coach",
+      text:
+        "What position will you defend on “" +
+        s.title +
+        "”? Give me your strongest reason.",
+      via: "Debate partner",
+    });
+  }
+  if (d.mode === "oral") {
+    msg("Preparing your first question…");
+    s.turns.push(await coach(s, profile!, ""));
+  }
+  if (d.mode === "exam") {
+    if (!context.length && !s.materials.length)
+      s.context.push({ label: "Your topic", text: s.title });
+    msg("Preparing your practice…");
+    const r = await practice(s, profile!);
+    s.cards = r.cards;
+    s.practiceVia = r.via;
+    if (!s.cards.length)
+      throw Error(
+        "This format needs readable facts. Add a caption or a few notes, choose visual flashcards for images, or enable online AI in your profile.",
+      );
+  }
+  session = s;
+  await save();
+  await go("session/" + s.id);
+}
+async function pageTo(i: number) {
+  const s = session!;
+  if (!Number.isInteger(i) || i < 0 || i >= currentBook().count)
+    throw Error("Choose a page from 1 to " + currentBook().count + ".");
+  s.page = i;
+  region = "";
+  highlight = "";
+  pageEvidence = undefined;
+  await save();
+  await render();
+}
+async function record() {
+  if (recording()) {
+    await finishCapture();
+    return;
+  }
+  const target = el<HTMLTextAreaElement>("reply")!,
+    out = el("take")!;
+  let transcript = "";
+  if (!native && (await speechStatus()).startsWith("available "))
+    try {
+      endCaptions = await captions(
+        (t) => {
+          transcript += " " + t;
+          target.value = (target.value + " " + t).trim();
+        },
+        () => {},
+      );
+    } catch {}
+  try {
+    await startCapture(
+      false,
+      async (media) => {
+        endCaptions?.();
+        endCaptions = undefined;
+        latestAudio = "data:" + media.mime + ";base64," + media.data;
+        if (native && !window.TermleafAndroid) {
+          try {
+            const t = await bridge("transcribe", media.data);
+            if (t.trim()) {
+              target.value = t;
+              transcript = t;
+            }
+          } catch {}
+        }
+        if (
+          !transcript &&
+          profile?.cloud &&
+          navigator.onLine &&
+          location.protocol !== "chrome-extension:"
+        ) {
+          out.textContent = "Transcribing your recording with online AI…";
+          try {
+            const t = await generate(
+              "cloud",
+              "Transcribe the learner’s words verbatim. Return only the transcript. Return an empty string for silence.",
+              () => {},
+              AbortSignal.timeout(30000),
+              { mimeType: media.mime.split(";")[0], data: media.data! },
+            );
+            transcript = t.text.trim();
+            if (transcript) target.value = transcript;
+          } catch {}
+        }
+        out.innerHTML =
+          '<audio controls src="' +
+          esc(latestAudio) +
+          '"></audio><small>' +
+          esc(
+            transcript
+              ? "Review the words and send your reply."
+              : "Listen back and type the words you want feedback on.",
+          ) +
+          "</small>";
+        const b = root.querySelector<HTMLElement>('[data-a="record"]');
+        if (b) b.textContent = "Record again";
+      },
+      (sec) => {
+        const b = root.querySelector<HTMLElement>('[data-a="record"]');
+        if (b) b.textContent = "Stop recording · " + sec + "s";
+      },
+      announceError,
+    );
+  } catch (e) {
+    endCaptions?.();
+    endCaptions = undefined;
+    throw e;
+  }
+}
+async function send(onlineOnce = false) {
+  const s = session!,
+    question = value("reply");
+  if (!question) throw Error("Add a few words first.");
+  if (recording()) await finishCapture();
+  const focus =
+    s.mode === "read"
+      ? region
+        ? {
+            label: pageEvidence!.label + " · selected region",
+            text: "",
+            image: region,
+          }
+        : highlight
+          ? {
+              label: pageEvidence!.label + " · selected words",
+              text: highlight,
+            }
+          : pageEvidence
+      : undefined;
+  const turn = {
+    who: "you" as const,
+    text: question,
+    ...(region ? { image: region } : {}),
+    ...(latestAudio ? { audio: latestAudio } : {}),
+  };
+  s.turns.push(turn);
+  await save();
+  msg("Preparing a reply…");
+  try {
+    s.turns.push(
+      await coach(
+        s.mode === "read"
+          ? {
+              ...s,
+              context: [
+                ...s.context,
+                ...clippingContext(currentBook(), s.page),
+              ],
+            }
+          : s,
+        onlineOnce ? { ...profile!, cloud: true } : profile!,
+        question,
+        focus,
+      ),
+    );
+  } catch {
+    s.turns.push({
+      who: "coach",
+      text: "Your turn is saved. Try again with a short description or a note from the page.",
+      via: "Guided activity",
+    });
+  }
+  await save();
+  region = "";
+  highlight = "";
+  latestAudio = "";
+  await render();
+  el("reply")?.scrollIntoView({ block: "nearest" });
+}
+async function action(a: string) {
+  if (a === "auth-toggle") {
+    signup = !signup;
+    await render();
+    return;
+  }
+  if (a === "device") {
+    useDevice();
+    await restore();
+    return;
+  }
+  if (a === "logout") {
+    await pendingSave;
+    await leave();
+    history.replaceState(null, "", "#");
+    await restore();
+    return;
+  }
+  if (a === "reset") {
+    const email = el("email")!;
+    if (!email.reportValidity()) return;
+    if (!navigator.onLine) throw Error("Connect to request a reset email.");
+    await resetPassword(email.value.trim());
+    msg("If this email has an account, check your inbox.");
+    return;
+  }
+  if (!profile || !owner) return;
+  if (a === "download-model") {
+    const lm = (globalThis as any).LanguageModel;
+    const ready = await lm.create({
+      expectedInputs: [{ type: "text", languages: ["en"] }, { type: "image" }],
+      expectedOutputs: [{ type: "text", languages: ["en"] }],
+      monitor: (m: EventTarget) =>
+        m.addEventListener("downloadprogress", (e: Event) =>
+          msg(
+            "Downloading offline AI · " +
+              Math.round((e as ProgressEvent).loaded * 100) +
+              "%",
+          ),
+        ),
+    });
+    ready.destroy();
+    el("deviceModel")!.textContent = "Offline AI is ready.";
+    msg("");
+    return;
+  }
+  if (a === "bring-earlier") {
+    await importEarlier(owner);
+    hasEarlier = false;
+    await go("home");
+    msg("Earlier notebooks are now on your shelf.");
+    return;
+  }
+  if (a === "home" || a === "profile") {
+    await go(a);
+    return;
+  }
+  if (a.startsWith("session-")) {
+    await go("session/" + a.slice(8));
+    return;
+  }
+  if (a.startsWith("setup-")) {
+    const mode = a.slice(6) as Mode;
+    setup = stateFor(mode);
+    await go("setup/" + mode);
+    return;
+  }
+  if (a === "import") return importBook();
+  if (a === "rough") {
+    remember();
+    roughPages = [];
+    roughTitle = "";
+    return go("rough");
+  }
+  if (a === "back-setup") return go("setup/" + setup.mode);
+  if (a.startsWith("remove-context-")) {
+    remember();
+    setup.images.splice(Number(a.slice(15)), 1);
+    return render();
+  }
+  if (a.startsWith("remove-page-")) {
+    remember();
+    roughPages.splice(Number(a.slice(12)), 1);
+    return render();
+  }
+  if (a === "add-text" || a === "save-notebook") {
+    remember();
+    const text = value("pageText");
+    if (text)
+      roughPages.push({ title: text.split(/\n/)[0].slice(0, 68), text });
+    if (a === "add-text") {
+      if (!text) throw Error("Paste or write something first.");
+      return render();
+    }
+    if (!roughPages.length) throw Error("Add at least one text page or photo.");
+    await addBook({
+      id: crypto.randomUUID(),
+      title: roughTitle || "My rough notebook",
+      pages: roughPages,
+      count: roughPages.length,
+    });
+    return go("setup/" + setup.mode);
+  }
+  const s = session;
+  if (!s) return;
+  if (a === "original") {
+    const b = await read<Book>(
+      "desk/" + owner + "/original/" + currentBook().id,
+    );
+    if (!b) throw Error("The original notebook is unavailable.");
+    const bytes = await pack(b, true),
+      name = b.title + ".termleaf";
+    if (native)
+      await bridge("export", JSON.stringify({ name, data: base64(bytes) }));
+    else {
+      const href = URL.createObjectURL(
+        new Blob([new Uint8Array(bytes)], { type: "application/zip" }),
+      );
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(href), 30000);
+    }
+    return;
+  }
+  if (a === "prev" || a === "next")
+    return pageTo(s.page + (a === "next" ? 1 : -1));
+  if (a === "zoom") {
+    const large = el("paper")!.classList.toggle("zoomed");
+    root.querySelector('[data-a="zoom"]')!.textContent = large
+      ? "Fit page"
+      : "Zoom in";
+    return;
+  }
+  if (a === "clean") {
+    if (currentBook().pdf) {
+      s.originalView = !s.originalView;
+      pageEvidence = await paintPage(
+        currentBook(),
+        s.page,
+        el<HTMLCanvasElement>("pageCanvas"),
+        s.originalView,
+      );
+      root.querySelector('[data-a="clean"]')!.textContent = s.originalView
+        ? "Clean page"
+        : "Original page";
+      await save();
+      return;
+    }
+    const clean = el("pageCanvas")!.classList.toggle("clean");
+    root.querySelector('[data-a="clean"]')!.textContent = clean
+      ? "Original contrast"
+      : "Enhance contrast";
+    return;
+  }
+  if (a === "crop") {
+    msg("Drag across the detail on the page, then ask your question.");
+    el("paper")!.scrollTop = 0;
+    el("paper")!.scrollIntoView({ block: "start" });
+    enableCrop(el<HTMLCanvasElement>("pageCanvas")!, (url) => {
+      region = url;
+      highlight = "";
+      const draft = value("reply");
+      el("replyForm")!.outerHTML = composer(s, region);
+      el("reply")!.value = draft;
+      el("reply")!.focus();
+      msg("Selected region attached.");
+    });
+    return;
+  }
+  if (a === "uncrop") {
+    region = "";
+    const draft = value("reply");
+    el("replyForm")!.outerHTML = composer(s);
+    el("reply")!.value = draft;
+    return;
+  }
+  if (a === "highlight") {
+    const sel = window.getSelection();
+    if (
+      !sel ||
+      !el("paper")!.contains(sel.anchorNode) ||
+      !sel.toString().trim()
+    )
+      throw Error(
+        "Highlight words on a notebook page first. For a PDF, use Select a region.",
+      );
+    highlight = sel.toString().slice(0, 5000);
+    region = "";
+    el("reply")!.value =
+      "Explain “" + highlight.slice(0, 100) + "” more simply.";
+    el("reply")!.focus();
+    return;
+  }
+  if (a === "research") {
+    msg("Looking up sources…");
+    researchTo(s, await research(owner, s.title, true));
+    s.brief = await prepareBrief(s, profile!);
+    await save();
+    return render();
+  }
+  if (a === "online-once") {
+    if (!value("reply")) {
+      el("reply")?.focus();
+      throw Error("Type your question first.");
+    }
+    return send(true);
+  }
+  if (a === "explain" || a === "wonder") {
+    el("reply")!.value =
+      a === "explain"
+        ? "Explain this in simple words with an example."
+        : "What is one interesting why question about this, and how would you answer it?";
+    return send();
+  }
+  if (a === "record") return record();
+  if (a === "listen") {
+    if (window.TermleafAndroid) {
+      await bridge(
+        "speak",
+        s.turns.filter((t) => t.who === "coach").at(-1)!.text,
+      );
+      return;
+    }
+    if (!window.speechSynthesis)
+      throw Error(
+        "Spoken playback is unavailable here. The full question is above.",
+      );
+    const u = new SpeechSynthesisUtterance(
+      s.turns.filter((t) => t.who === "coach").at(-1)!.text,
+    );
+    u.rate = profile.age === "Under 10" ? 0.88 : 0.98;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+    return;
+  }
+  if (a.startsWith("ink-")) {
+    el("drawing")!.dataset.ink = ["#245142", "#c05236", "#396e9b", "#9a721f"][
+      Number(a.slice(4))
+    ];
+    return;
+  }
+  const c = s.cards[s.index];
+  if (a === "redo") {
+    s.finished = false;
+    s.index = 0;
+    for (const card of s.cards) {
+      delete card.response;
+      delete card.correct;
+      delete card.revealed;
+    }
+  } else if (a.startsWith("answer-")) {
+    c.response = c.options![Number(a.slice(7))];
+    c.correct = c.response === c.answer;
+    c.revealed = true;
+  } else if (a === "reveal") c.revealed = true;
+  else if (["rate-yes", "rate-no", "next-card"].includes(a)) {
+    if (a !== "next-card") c.correct = a === "rate-yes";
+    if (s.index + 1 >= s.cards.length) s.finished = true;
+    else s.index++;
+  } else return;
+  await save();
+  await render();
+}
+async function run(job: () => Promise<unknown>) {
+  if (busy) return;
+  busy = true;
+  root.setAttribute("aria-busy", "true");
+  holdControls();
+  try {
+    await job();
+  } catch (e) {
+    announceError(e);
+  } finally {
+    busy = false;
+    root.removeAttribute("aria-busy");
+    root.querySelectorAll<HTMLButtonElement>("[data-held]").forEach((b) => {
+      delete b.dataset.held;
+      b.disabled = false;
+    });
+    if (identityDirty) {
+      identityDirty = false;
+      if ((await ownerId()) !== owner) await restore();
+    }
+    if (navigationPending) {
+      navigationPending = false;
+      await route();
+    }
+  }
+}
+root.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>("[data-a]");
+  if (b) {
+    e.preventDefault();
+    void run(() => action(b.dataset.a!));
+  }
+});
+root.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const id = (e.target as HTMLElement).id;
+  void run(async () => {
+    if (id === "account") {
+      msg(signup ? "Creating account…" : "Signing in…");
+      await account(value("email"), el("password")!.value, signup);
+      return restore();
+    }
+    if (id === "profileForm") {
+      const p = {
+        name: value("name"),
+        age: value("age"),
+        style:
+          root.querySelector<HTMLInputElement>('[name="style"]:checked')
+            ?.value || "",
+        cloud: el("cloud")!.checked,
+      };
+      if (!p.name || !ages.includes(p.age) || !styles.includes(p.style))
+        throw Error("Choose a name, age group, and study style.");
+      await put(profileKey(owner), p);
+      profile = p;
+      if (location.hash === "#profile") history.replaceState(null, "", "#home");
+      return restore();
+    }
+    if (id === "setupForm") return begin();
+    if (id === "replyForm") return send();
+    if (id === "writtenForm") {
+      const c = session!.cards[session!.index];
+      c.response = value("written");
+      c.revealed = true;
+      await save();
+      await render();
+    }
+  });
+});
+root.addEventListener("change", (e) => {
+  const input = e.target as HTMLInputElement;
+  if (input.id === "pageNumber") {
+    void run(() => pageTo(Number(input.value) - 1));
+    return;
+  }
+  if (!["contextImages", "roughImages"].includes(input.id)) return;
+  const files = Array.from(input.files || []);
+  void run(async () => {
+    remember();
+    if (input.id === "roughImages" && value("pageText")) {
+      const text = value("pageText");
+      roughPages.push({ title: text.slice(0, 68), text });
+    }
+    const pages = await Promise.all(
+      files.map(async (f) => ({
+        title: f.name,
+        text: "",
+        image: await imageURL(f),
+      })),
+    );
+    if (input.id === "contextImages")
+      setup.images.push(
+        ...pages.map((p) => ({ label: p.title, text: "", image: p.image })),
+      );
+    else roughPages.push(...pages);
+    await render();
+  });
+});
+if (
+  !native &&
+  location.protocol !== "chrome-extension:" &&
+  "serviceWorker" in navigator
+)
+  navigator.serviceWorker.register("sw.js").catch(() => {});

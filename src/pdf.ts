@@ -42,3 +42,14 @@ export async function selectPage(file: File, index: number) {
   }
   return { asset, preview, text };
 }
+
+export function openDocument(data: ArrayBuffer) {
+  return getDocument({
+    data: new Uint8Array(data),
+    useSystemFonts: true,
+    cMapUrl: "pdf-resources/cmaps/",
+    cMapPacked: true,
+    standardFontDataUrl: "pdf-resources/standard_fonts/",
+    wasmUrl: "pdf-resources/wasm/",
+  }).promise;
+}

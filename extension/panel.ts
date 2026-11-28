@@ -1,44 +1,103 @@
-import { blank, source, liveSources, type Book } from "../src/model";
-import { read, put, changed, base64 } from "../src/storage";
-import { pack, unpack } from "../src/pack";
+import { blank, source, uid } from "../src/model";
+import { read, updateRecord } from "../src/storage";
+import { pack } from "../src/pack";
 import { esc } from "../src/ui";
+import {
+  clippingContext,
+  imageURL,
+  bookKey,
+  booksFor,
+  profileKey,
+  type Volume,
+  type Page,
+  type Profile,
+  saveLesson,
+  type Lesson,
+} from "../src/shelf";
+import { coach } from "../src/study-coach";
+import { turnsView } from "../src/desk-view";
+import { ownerId } from "../src/desk-auth";
 const $ = <T extends HTMLElement = HTMLInputElement>(n: string) =>
   document.getElementById(n) as T;
-type State = { books: Book[]; active: string; started: boolean };
-let stash: State = { books: [], active: "", started: true },
+let owner = "",
   url = "",
-  context = "",
   timeMs: number | undefined,
   pic: HTMLImageElement | undefined;
-const tell = (s: string) => ($("message").textContent = s);
-function reflect() {
-  const book = stash.books.find((b) => b.id === $("target").value);
-  $("newLabel").hidden = !!book;
-  $("name").required = !book;
-  $("prompt").value = book?.question || $("prompt").value;
-  $("pinned").innerHTML = book
-    ? "<h3>" +
-      esc(book.title) +
-      "</h3>" +
-      liveSources(book)
-        .map((s) => "<p>" + esc(s.title) + " · " + esc(s.locator) + "</p>")
-        .join("")
-    : "<p>Select your first source to start a notebook.</p>";
+let last: { id: string; page: number } | undefined;
+let margin: Lesson | undefined;
+let profile: Profile | undefined;
+async function openMargin() {
+  await checkOwner();
+  if (!last || !profile) return;
+  const book = await read<Volume>(bookKey(owner, last.id));
+  const page = book?.pages[last.page];
+  if (!page || !book) return;
+  if (!margin || margin.books[0] !== book.id || margin.page !== last.page) {
+    margin = {
+      id: uid(),
+      mode: "read",
+      title: page.title,
+      books: [book.id],
+      page: last.page,
+      context: clippingContext(book, last.page),
+      materials: [],
+      turns: [],
+      articles: [],
+      cards: [],
+      index: 0,
+      format: "",
+      rev: 0,
+      updated: Date.now(),
+    };
+  }
+  $("clipLabel").textContent = page.title + " · " + book.title;
+  $("marginTurns").innerHTML = turnsView(margin);
+  $("marginChat").hidden = false;
+  $("marginQuestion").focus();
 }
+
+const tell = (s: string) => ($("message").textContent = s);
 async function load() {
-  stash = (await read<State>("state")) || stash;
+  const who = await ownerId();
+  if (owner && who !== owner) {
+    last = undefined;
+    margin = undefined;
+    $("savedActions").hidden = true;
+    $("marginChat").hidden = true;
+    $("marginTurns").textContent = "";
+    $("marginQuestion").value = "";
+    pic = undefined;
+    $("quote").value = "";
+    $("title").value = "";
+    url = "";
+    timeMs = undefined;
+    $("crop").hidden = true;
+  }
+  owner = who;
+  const p = (profile = owner
+    ? await read<Profile>(profileKey(owner))
+    : undefined);
+  $("gate").hidden = !!p;
+  $("captureDesk").hidden = !p;
+  if (!p) return;
+  const books = (await booksFor(owner)).filter((b) => !b.pdf && !b.sample);
+  const current = $("target").value;
   $("target").innerHTML =
-    '<option value="">New notebook</option>' +
-    stash.books
+    '<option value="">New clipping notebook</option>' +
+    books
       .map(
         (b) =>
           '<option value="' + esc(b.id) + '">' + esc(b.title) + "</option>",
       )
       .join("");
-  $("target").value = stash.active;
-  reflect();
+  $("target").value = books.some((b) => b.id === current)
+    ? current
+    : books.find((b) => b.title === "Web clippings")?.id || "";
+  $("newLabel").hidden = !!$("target").value;
 }
-$("target").onchange = reflect;
+$("target").onchange = () => {
+  $("newLabel").hidden = !!$("target").value;
+};
 function selected() {
   const [x, y, w, h] = ["x", "y", "w", "h"].map(
     (id) => Number($(id).value) / 100,
@@ -161,8 +220,6 @@ async function capture(image: boolean, expectedTabId?: number) {
           title: document.title,
           url: location.origin + location.pathname,
           text: sel?.toString().trim().slice(0, 30000) || "",
-          context:
-            sel?.anchorNode?.parentElement?.textContent?.slice(0, 600) || "",
           time: v?.paused ? Math.round(v.currentTime * 1000) : undefined,
         };
       },
@@ -232,7 +289,7 @@ async function capture(image: boolean, expectedTabId?: number) {
   }
   // Replace the form and its provenance together, after the new capture succeeds.
   url = result.url;
-  context = result.context;
+
   timeMs = result.time;
   pic = preview;
   $("title").value = result.title;
@@ -247,8 +304,8 @@ async function capture(image: boolean, expectedTabId?: number) {
   if (pic) draw();
   status(
     image
-      ? "Adjust the crop and add a description."
-      : "Review the selected words, then save your pin.",
+      ? "Drag around the detail you want to keep. A description is optional."
+      : "Your selection is ready to save.",
   );
   tell("");
 }
@@ -294,105 +351,215 @@ function act(id: string, fn: () => Promise<void>) {
     }
   };
 }
-act("activities", async () => {
-  const selected = $("target").value;
-  if (!selected) throw Error("Save or select a notebook pin first.");
+const openDesk = async (path = "") => {
   await chrome.tabs.create({
-    url: chrome.runtime.getURL(
-      "index.html#source-activities=" + encodeURIComponent(selected),
-    ),
+    url: chrome.runtime.getURL("index.html" + (path ? "#" + path : "")),
   });
+};
+act("open", () => openDesk());
+act("setupProfile", () => openDesk());
+const rangeKey = (windowId: number) => "clip-" + windowId;
+async function collectSelection() {
+  const win = await chrome.windows.getCurrent();
+  if (win.id === undefined) return;
+  const key = rangeKey(win.id);
+  const clip = (await chrome.storage.session.get(key))[key] as
+    { text: string; title: string; url: string } | undefined;
+  if (!clip) return;
+  $("quote").value = clip.text;
+  $("title").value = clip.title;
+  url = clip.url;
+  timeMs = undefined;
+  pic = undefined;
+  $("crop").hidden = true;
+  $("location").value = "Selected passage";
+  await chrome.storage.session.remove(key);
+  status("Selected passage ready.");
+}
+chrome.runtime.onMessage.addListener((m) => {
+  if (m?.type === "context-selection")
+    void collectSelection().catch((e) => tell(String(e)));
 });
-act("open", async () => {
-  await chrome.tabs.create({ url: chrome.runtime.getURL("index.html") });
+async function reload() {
+  await load();
+  if (owner) await collectSelection();
+}
+window.addEventListener("focus", () => {
+  void reload().catch((e) => tell(String(e)));
 });
+window.addEventListener("storage", () => {
+  void reload().catch((e) => tell(String(e)));
+});
+async function checkOwner() {
+  if (
+    !owner ||
+    (await ownerId()) !== owner ||
+    !(await read(profileKey(owner)))
+  ) {
+    await load();
+    throw Error("Open your study desk and finish your profile first.");
+  }
+}
 $<HTMLFormElement>("pinForm").onsubmit = async (e) => {
   e.preventDefault();
   const button = e.submitter as HTMLButtonElement;
   button.disabled = true;
   try {
-    const s = source(
-      $("title").value.trim(),
-      $("quote").value.trim(),
-      $("title").value.trim(),
-      $("location").value.trim(),
-      pic ? "image" : "text",
-      url,
-    );
-    if (!s.text) throw Error("Add the text or a figure description.");
-    s.context = context;
-    s.timeMs = timeMs;
-    s.descriptionBy = "Learner";
+    await checkOwner();
+    const text = $("quote").value.trim();
+    if (!pic && !text)
+      throw Error("Highlight a passage, crop a figure, or paste a few words.");
+    const page: Page = {
+      title: $("title").value.trim() || "Web note",
+      text,
+      origin: url,
+    };
     if (pic) {
-      const [x, y, w, h] = selected();
-      s.box = [x, y, w, h];
-      const crop = document.createElement("canvas");
-      crop.width = Math.min(1500, Math.max(1, Math.round(pic.width * w)));
-      crop.height = Math.max(
-        1,
-        Math.round((crop.width * pic.height * h) / (pic.width * w)),
+      const [x, y, w, h] = selected(),
+        c = document.createElement("canvas");
+      const scale = Math.min(1, 1500 / Math.max(pic.width * w, pic.height * h));
+      c.width = Math.max(1, Math.round(pic.width * w * scale));
+      c.height = Math.max(1, Math.round(pic.height * h * scale));
+      c.getContext("2d")!.drawImage(
+        pic,
+        pic.width * x,
+        pic.height * y,
+        pic.width * w,
+        pic.height * h,
+        0,
+        0,
+        c.width,
+        c.height,
       );
-      crop
-        .getContext("2d")!
-        .drawImage(
-          pic,
-          pic.width * x,
-          pic.height * y,
-          pic.width * w,
-          pic.height * h,
-          0,
-          0,
-          crop.width,
-          crop.height,
-        );
-      s.asset = crop.toDataURL("image/png").split(",")[1];
-      s.mime = "image/png";
+      page.image = c.toDataURL("image/png");
     }
-    const target = $("target").value;
-    stash = (await read<State>("state")) || stash;
-    let book = stash.books.find((b) => b.id === target);
-    if (!book) {
-      book = blank($("name").value.trim(), $("prompt").value.trim(), [s]);
-      stash.books.push(book);
-    } else {
-      book.sources.push(s);
-      book.focus = s.id;
-      book.question = $("prompt").value.trim();
-    }
-    changed(book);
-    stash.active = book.id;
-    await put("state", stash);
+    if (timeMs !== undefined)
+      page.title += " · " + Math.floor(timeMs / 1000) + " s";
+    const note = $("clipNote").value.trim(),
+      extras: Page[] = note ? [{ title: "Clipping note", text: note }] : [];
+    for (const f of Array.from($("clipImages").files || []))
+      extras.push({ title: f.name, text: "", image: await imageURL(f) });
+    const id = $("target").value || uid();
+    const title = $("name").value.trim() || "Web clippings";
+    let index = 0;
+    await updateRecord<Volume>(bookKey(owner, id), (old) => {
+      const b = old || { id, title, pages: [], count: 0 };
+      index = b.pages.length;
+      page.extraPages = extras.map((_, i) => index + i + 1);
+      return {
+        ...b,
+        pages: [...b.pages, page, ...extras],
+        count: index + 1 + extras.length,
+      };
+    });
+    last = { id, page: index };
+    margin = undefined;
+    $("marginChat").hidden = true;
     forgetRequest();
     pic = undefined;
-    canvas.width = 1;
-    canvas.height = 1;
-    $("crop").hidden = true;
-    $("quote").value = "";
-    $("title").value = "";
     url = "";
-    context = "";
     timeMs = undefined;
+    $("title").value = "";
+    $("quote").value = "";
+    $("clipImages").value = "";
+    $("clipNote").value = "";
+    $("crop").hidden = true;
     await load();
-    tell("Pin saved. Open another course tab to link more evidence.");
+    $("target").value = id;
+    $("newLabel").hidden = true;
+    $("savedActions").hidden = false;
+    tell(
+      "Saved to " +
+        $<HTMLSelectElement>("target").selectedOptions?.[0]?.textContent +
+        ".",
+    );
+    const next = $("after").value;
+    if (next === "beside") await openMargin();
+    else if (next) await openDesk("setup/" + next + "/" + id + "/" + index);
   } catch (err) {
-    tell(String(err));
+    tell(err instanceof Error ? err.message : String(err));
   } finally {
     button.disabled = false;
   }
 };
+act("readLast", async () => {
+  await checkOwner();
+  if (last) await openDesk("setup/read/" + last.id + "/" + last.page);
+});
 act("export", async () => {
-  const book = stash.books.find((v) => v.id === $("target").value);
-  if (!book) throw Error("Save a pin first.");
-  const data = await pack(book, true);
-  await unpack(data);
-  const a = document.createElement("a");
-  const link = URL.createObjectURL(
-    new Blob([new Uint8Array(data)], { type: "application/zip" }),
-  );
+  await checkOwner();
+  const b = await read<Volume>(bookKey(owner, $("target").value));
+  if (!b) throw Error("Choose a clipping notebook to export.");
+  const sources = b.pages.map((p, i) => {
+    const s = source(
+      p.title,
+      p.text,
+      p.title,
+      "Page " + (i + 1),
+      p.image ? "image" : "text",
+      p.origin || "",
+    );
+    if (p.image?.startsWith("data:")) {
+      s.asset = p.image.split(",")[1];
+      s.mime = p.image.slice(5, p.image.indexOf(";"));
+    }
+    return s;
+  });
+  const data = await pack(blank(b.title, "Study my clippings", sources), true);
+  const a = document.createElement("a"),
+    link = URL.createObjectURL(
+      new Blob([new Uint8Array(data)], { type: "application/zip" }),
+    );
   a.href = link;
-  a.download = "Termleaf-notebook.termleaf";
+  a.download = b.title + ".termleaf";
   a.click();
   setTimeout(() => URL.revokeObjectURL(link), 30000);
-  tell("Verified " + data.length + " bytes. Open the copy on your phone.");
+  tell("Open this .termleaf file with Import a book in the app.");
 });
-load().catch((e) => tell(String(e)));
+void reload().catch((e) => tell(String(e)));
+
+act("askHere", openMargin);
+act("continueChat", async () => {
+  await checkOwner();
+  if (margin) {
+    if (!margin.rev) await saveLesson(owner, margin);
+    await openDesk("session/" + margin.id);
+  }
+});
+$<HTMLFormElement>("marginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const button = e.submitter as HTMLButtonElement;
+  button.disabled = true;
+  try {
+    await checkOwner();
+    if (!margin || !profile) return;
+    const s = margin,
+      id = owner,
+      identity = profile;
+    const b = await read<Volume>(bookKey(id, s.books[0])),
+      p = b?.pages[s.page];
+    if (!b || !p) return;
+    const q = $("marginQuestion").value.trim();
+    if (!q) return;
+    s.turns.push({ who: "you", text: q });
+    await saveLesson(id, s);
+    $("marginTurns").innerHTML = turnsView(s);
+    $("marginQuestion").value = "";
+    tell("Preparing a reply…");
+    const reply = await coach(s, identity, q, {
+      label: b.title + " · " + p.title,
+      text: p.text,
+      image: p.image,
+    });
+    s.turns.push(reply);
+    await saveLesson(id, s);
+    if ((await ownerId()) === id && s === margin) {
+      $("marginTurns").innerHTML = turnsView(s);
+      tell("Saved on your study desk.");
+    }
+  } catch (err) {
+    tell(err instanceof Error ? err.message : String(err));
+  } finally {
+    button.disabled = false;
+  }
+};

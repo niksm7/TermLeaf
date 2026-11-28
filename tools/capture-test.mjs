@@ -28,10 +28,19 @@ try {
     path: path.resolve("builds/chrome-extension"),
   });
   info.checks.installed = true;
+  const desk = await ctx.newPage();
+  await desk.goto("chrome-extension://" + extension.id + "/index.html");
+  await desk.locator('[data-a="device"]').click();
+  await desk.locator("#name").fill("Kit");
+  await desk.locator("#age").selectOption("14–17");
+  await desk.getByText("Step by step", { exact: true }).click();
+  await desk.getByRole("button", { name: "Open my study desk" }).click();
+  await desk.getByRole("heading", { name: "What shall we do?" }).waitFor();
   ctx.on("console", (m) => {
     if (m.text().includes("Termleaf capture")) console.log(m.text());
   });
-  const root = (process.env.TERMLEAF_URL || "http://127.0.0.1:4176") + "/material/";
+  const root =
+    (process.env.TERMLEAF_URL || "http://127.0.0.1:4176") + "/material/";
   await first.goto(root + "cooling.html#figure-2");
   await first.bringToFront();
   const tabId = (
@@ -48,10 +57,11 @@ try {
     );
   await ctx.waitForEvent("serviceworker", { timeout: 2500 }).catch(() => {});
   const worker = ctx.serviceWorkers()[0];
-  if (worker) await worker.evaluate(async () => {
-    const window = await chrome.windows.getCurrent();
-    await chrome.windows.update(window.id, { focused: true });
-  });
+  if (worker)
+    await worker.evaluate(async () => {
+      const window = await chrome.windows.getCurrent();
+      await chrome.windows.update(window.id, { focused: true });
+    });
   await first.bringToFront();
   await cdp.send("Extensions.triggerAction", {
     id: extension.id,
@@ -169,7 +179,7 @@ try {
     w,
     h,
     name: "My cooling investigation",
-    prompt: "How did the lid change cooling?",
+
     title: "My clipped cooling figure",
     location: "Figure 2 · graph",
     quote:
@@ -180,7 +190,7 @@ try {
     "document.getElementById('w').dispatchEvent(new Event('input'));document.querySelector('button[type=submit]').click()",
   );
   await until(
-    "document.getElementById('message').textContent.startsWith('Pin saved')",
+    "document.getElementById('message').textContent.startsWith('Saved to')",
   );
   info.checks.cropSaved = { normalized: [left, top, w, h].map((n) => n / 100) };
   const page2 = await ctx.newPage();
@@ -202,91 +212,94 @@ try {
   await field("quote", "Unsaved words");
   for (const button of ["figure", "selection"]) {
     await click(button);
-    await until("!document.getElementById('selection').disabled && document.getElementById('captureStatus').textContent.includes('Click the Termleaf leaf')");
-    assert.equal(await evaluate("document.getElementById('title').value"), "Unsaved pin title");
-    assert.equal(await evaluate("document.getElementById('quote').value"), "Unsaved words");
+    await until(
+      "!document.getElementById('selection').disabled && document.getElementById('captureStatus').textContent.includes('Click the Termleaf leaf')",
+    );
+    assert.equal(
+      await evaluate("document.getElementById('title').value"),
+      "Unsaved pin title",
+    );
+    assert.equal(
+      await evaluate("document.getElementById('quote').value"),
+      "Unsaved words",
+    );
   }
   // A request for one tab must never resume on another.
   await first.bringToFront();
   await until("document.getElementById('captureStatus').textContent === ''");
   await page2.bringToFront();
   await click("selection");
-  await until("document.getElementById('captureStatus').textContent.includes('Click the Termleaf leaf')");
+  await until(
+    "document.getElementById('captureStatus').textContent.includes('Click the Termleaf leaf')",
+  );
   await cdp.send("Extensions.triggerAction", {
     id: extension.id,
     targetId: id2,
   });
-  await until("document.getElementById('captureStatus').textContent.includes('Review the selected words')");
-  assert.notEqual(await evaluate("document.getElementById('quote').value"), "Unsaved words");
+  await until(
+    "document.getElementById('captureStatus').textContent.includes('selection is ready')",
+  );
+  assert.notEqual(
+    await evaluate("document.getElementById('quote').value"),
+    "Unsaved words",
+  );
   info.checks.deniedCapturesPreserveDraft = true;
   info.checks.tabSwitchCancelsPendingCapture = true;
   info.checks.toolbarResumesSelection = true;
+  await field("after", "beside");
   await field("title", "My marking note");
   await field("location", "Marking note · evidence limit");
   await evaluate("document.querySelector('button[type=submit]').click()");
-  await until(
-    "document.getElementById('pinned').textContent.includes('My marking note')",
+
+  await until("!document.getElementById('marginChat').hidden");
+  await field(
+    "marginQuestion",
+    "Explain the part about evidence in simple words.",
   );
-  const snap = await send("Page.captureScreenshot", { format: "png" });
-  await fs.writeFile(
-    "evidence/05-capture-panel.png",
-    Buffer.from(snap.data, "base64"),
-  );
-  // Chrome side-panel downloads are owned by the browser rather than either source tab.
-  const downloadDir = path.join(dir, "exports");
-  await fs.mkdir(downloadDir);
+  await evaluate("document.querySelector('#marginForm button').click()");
+  await until("document.querySelectorAll('#marginTurns .turn').length===2");
+  const opened = ctx.waitForEvent("page");
+  await click("continueChat");
+  const reader = await opened;
+  await reader.locator(".turn.mine").waitFor();
+  assert.equal(await reader.locator("#pageNumber").inputValue(), "2");
+  await reader.getByRole("link", { name: "Open original webpage" }).waitFor();
+  info.checks.sameClippingAndConversationInFullDesk = true;
+  await first.bringToFront();
+  const downloads = path.join(dir, "exports");
+  await fs.mkdir(downloads);
   await cdp.send("Browser.setDownloadBehavior", {
     behavior: "allow",
-    downloadPath: downloadDir,
+    downloadPath: downloads,
   });
   await click("export");
   await until(
-    "document.getElementById('message').textContent.startsWith('Verified')",
+    "document.getElementById('message').textContent.includes('Import a book')",
   );
   let file;
   for (let i = 0; i < 80 && !file; i++) {
-    file = (await fs.readdir(downloadDir)).find((x) => x.endsWith(".termleaf"));
+    file = (await fs.readdir(downloads)).find((x) => x.endsWith(".termleaf"));
     if (!file) await wait(100);
   }
   assert.ok(file);
-  await fs.copyFile(
-    path.join(downloadDir, file),
-    "fixtures/chrome-capture.termleaf",
-  );
-  info.checks.exportedBytes = (
-    await fs.stat("fixtures/chrome-capture.termleaf")
-  ).size;
-  info.checks.crossTab = true;
-  const third = await ctx.newPage();
-  await third.goto(root + "cooling.html#figure-2");
-  await third.bringToFront();
-  await click("figure");
-  await until("document.getElementById('captureStatus').textContent.includes('Click the Termleaf leaf')");
-  const thirdId = (await cdp.send("Target.getTargets", {filter: [{ type: "tab" }]}))
-    .targetInfos.find(t => t.url.endsWith("cooling.html#figure-2") && t.targetId !== tabId)?.targetId;
-  assert.ok(thirdId);
-  await cdp.send("Extensions.triggerAction", {id: extension.id, targetId: thirdId});
-  await until("!document.getElementById('crop').hidden && document.getElementById('captureStatus').textContent.includes('Adjust the crop')");
-  info.checks.toolbarResumesFigure = true;
-  await third.goto("chrome://version/");
-  const protectedTab = (await cdp.send("Target.getTargets", {filter: [{type:"tab"}]}))
-    .targetInfos.find(t => t.url.startsWith("chrome://version/"));
-  await cdp.send("Extensions.triggerAction", {id:extension.id, targetId:protectedTab.targetId});
-  await click("selection");
-  await until("document.getElementById('captureStatus').textContent.includes('Chrome protects this page')");
-  info.checks.protectedPageExplained = true;
-  const opening = ctx.waitForEvent("page");
-  await click("activities");
-  const activity = await opening;
-  await activity.getByRole("heading", { name: "Activities", exact: true }).waitFor();
-  await activity.locator('[data-a="studioStart:debate"]').click();
-  assert.match(await activity.locator(".studio-source").innerText(), /My marking note/i);
-  info.checks.selectedPinStartsActivity = true;
+  const app = await ctx.newPage();
+  await app.goto(root.replace(/material\/$/, ""));
+  await app.locator('[data-a="device"]').click();
+  await app.locator("#name").fill("Receiver");
+  await app.locator("#age").selectOption("18+");
+  await app.getByText("With examples", { exact: true }).click();
+  await app.getByRole("button", { name: "Open my study desk" }).click();
+  await app.locator('[data-a="setup-read"]').click();
+  const chooser = app.waitForEvent("filechooser");
+  await app.locator('[data-a="import"]').click();
+  await (await chooser).setFiles(path.join(downloads, file));
+  await app.getByText("Book added and selected.").waitFor();
+  await app.getByRole("button", { name: "Open book", exact: true }).click();
+  await app.locator("#pageCanvas").waitFor();
+  await app.locator('[data-a="next"]').click();
+  await app.getByRole("heading", { name: "My marking note" }).waitFor();
+  info.checks.portableNotebookWithCropAndPassage = true;
   console.log(JSON.stringify(info.checks));
 } finally {
-  await fs.writeFile(
-    "evidence/chrome-capture.json",
-    JSON.stringify(info, null, 2),
-  );
   await ctx.close();
 }

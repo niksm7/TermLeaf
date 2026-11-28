@@ -1,48 +1,37 @@
 # Termleaf
 
-Termleaf keeps a student's question, the figure or passage behind it, and their attempts to answer it in one portable notebook. A first-time student can read, write, practice and rehearse without creating an account or downloading a model.
+Termleaf is a study desk for reading a book, debating a topic, rehearsing aloud, preparing for an exam, and turning a drawing into a story.
 
-**On this Mac**, double-click **Open Termleaf in Chrome.command**, then choose **Try a sample lesson**. Keep the launcher's Terminal window open while studying. Choose **Explore activities** for a three-step investigation, debate, drawing or drama rehearsal. Four more activities are available in the picker. Finished activities become sources for writing and practice. The included build and both original lessons work locally. Choose **Use my material** to begin with your own question, notes, image, selected PDF page or audio clip.
+## Open the app
 
-[Five-minute student guide](docs/novice.pdf) · [Accessible Markdown guide](docs/novice.md) · [Builds and maintainer instructions](docs/maintainer.md) · [Test results and limits](docs/evidence.md)
+On this Mac, double-click **Open Termleaf in Chrome.command**. On Android, install **builds/Termleaf-Android.apk**. For the registered development iPhone, use **Install Termleaf on iPhone.command**. The iOS simulator package is in **builds/Termleaf-iOS-Simulator.zip**.
 
-## Test on your Mac and iPhone
+Create an email/password account, sign in to an existing account, or open the shared device profile for offline use. Choose a name, age band and explanation style before entering the desk. The avatar opens these settings later. The profile and books are stored separately for each account on each installation. Earlier notebooks on this device can be brought in through the profile.
 
-Open the [interactive owner checklist](http://localhost:4176/owner-test/) on this Mac. Each test gives the exact controls, downloadable input and expected result. The guide also works in [PDF](docs/owner-test/Termleaf-owner-test-guide.pdf) or [Markdown](docs/owner-test/Termleaf-owner-test-guide.md). Current model, app and device checks are in the [1.2 release record](docs/integrated-release.md).
-
-The current cloud provider is Vertex AI. The [cloud activity result](evidence/integrated-cloud.json) records the real model endpoint and the reopened citation. The [device-first check](evidence/vertex-local.json) records a local answer with zero cloud-model requests.
-
-## Try the handoff
-
-The Chrome side panel previews an actual crop or quotation before saving it. Pin a second passage to the same question, then export the notebook. In the receiving app choose **Open an offline copy**. The included Chrome capture contains two pins and is ready to import.
-
-[Captured notebook](fixtures/chrome-capture.termleaf) · [Android screen recording](evidence/Android-offline-handoff.mp4) · [Mac physical Wi-Fi test session replay](evidence/Mac-offline-session-replay.mp4)
-
-## How it works
-
-| Layer | Implementation |
+| Activity | What to try |
 | --- | --- |
-| Capture | Manifest V3, a user-activated Chrome side panel and a transient visible-tab screenshot. The saved crop has normalized coordinates. Text pins retain their locator and context. |
-| Study | TypeScript reader, source comparison, explanations, source revisions, selected-source tests, oral or typed takes, review dates and local feedback. A citation opens the saved version. |
-| Desktop persistence | IndexedDB commits each change. A service worker caches the web application and original course handouts. Multiple editing tabs preserve divergent variants. |
-| Mobile persistence | SwiftUI hosts WKWebView and Compose hosts Android WebView. Both use the bundled study UI and native bridges for SQLite, Files and audio recording. |
-| Transfer | Study-only notebooks use version 1. Activity notebooks use version 2 with the activities capability and hash-checked media. Verify the whole incoming copy before activation. The learner can include or omit media. |
-| Feedback | The reading guide, written explanation, practice builder and confirmed rehearsal takes use Firebase AI Logic. Every activity offers a revision and a follow-up question against the student’s source. Quoted evidence is checked against the saved text before it can be kept. |
-| Model routing | Chrome and eligible Android devices use Gemini locally. Eligible iPhones use Apple Foundation Models through Firebase. A ready local model handles text on the device. When it is unavailable, the app previews the material and asks permission to send it through Firebase AI Logic and App Check to Gemini on Vertex AI. |
+| Engage with your book | Choose a sample, import a complete PDF or a portable notebook, or build a notebook from photos and pasted text. Turn pages, zoom, enhance contrast, and ask about a selected region. |
+| Debate a topic | Choose books or enter a motion. Online research saves Wikipedia excerpts with source links. A prepared brief and the conversation stay available for later rounds. |
+| Rehearse for a verbal exam | Choose one or more books or enter a topic. Hear a question, record or type an answer, then respond to the follow-up. Recorded answers can be played back and their transcripts edited. |
+| Prepare for an exam | Choose multiple choice, written answers, a mixed test, or flashcards. Compare written responses to the reference and review the completed set. |
+| Chill zone | Draw with a finger, pen or mouse, describe a character, and take turns telling a story. The sketch and conversation reopen together. |
 
-Choose **Campus field methods → Start a source activity → Debate**. Write an opening claim, continue, and select **Get feedback on my work**. Saved activity feedback is portable with the notebook. **Offline copy** shows model availability. Prepared work, capture, editing and practice can be used immediately.
+The book picker accepts extra text and images. For practice across longer books, expand **Choose specific pages** and enter page numbers or ranges. The reader trims blank page borders and enhances contrast. **Original page** restores the full layout. Termleaf uses PDFKit on iPhone and PDF.js on the web and Android.
 
-[Web hybrid SDK](https://firebase.google.com/docs/ai-logic/hybrid/web/get-started) · [Android hybrid SDK](https://firebase.google.com/docs/ai-logic/hybrid/android/get-started) · [Apple hybrid SDK](https://firebase.google.com/docs/ai-logic/hybrid/ios/get-started) · [App Check](https://firebase.google.com/docs/ai-logic/app-check) · [Chrome side panel](https://developer.chrome.com/docs/extensions/reference/api/sidePanel)
+## Study from Chrome
 
-## Repository
+Extract **builds/Termleaf-Chrome-Extension.zip**, open **chrome://extensions**, enable **Developer mode**, and choose **Load unpacked**. The pre-extracted folder is **builds/chrome-extension**. **Study desk** inside the extension opens all five activities.
 
-- `src/` holds the notebook model, study UI, local persistence, validation, transfer, speech and Firebase routing.
-- `extension/`, `ios/` and `android/` hold their platform entry points. `public/material/` holds the original classroom sources.
-- `contract/` and `fixtures/` contain the exchange schemas, example and rejection cases.
-- `dist/` is the web build. `builds/` contains the unpacked extension, a zipped extension, Android APK and both Apple builds.
-- `tools/` contains builds and test runners. `evidence/` contains measured results, screenshots and recordings.
+Highlight a passage and choose **Study this passage in Termleaf** from Chrome’s context menu, or click the toolbar leaf to crop a figure. Save it to a notebook. **Ask beside this page** keeps the article visible while you discuss it. **Continue in study desk** opens the same page and conversation. **Take notebook to the app** exports the clipping notebook as a .termleaf file. In the receiving app choose **Import a book**.
 
-The code and original examples use the MIT license. The original leaf-and-nib mark and illustrated cover were created for Termleaf. [License](LICENSE) · [Artwork provenance](brand/assets.md) · [Dependency notices](docs/notices.md)
+## Offline and AI
 
-[English submission draft](docs/submission-draft.md) · [Demo script](docs/demo-script.md) · [Official hackathon rules](https://firebasehybridaihackathon.devpost.com/rules)
+The mobile and extension builds contain their app files. The web app caches its files after the first successful online load. PDFs, clippings, drawings, practice and conversation history are saved locally. The app checks device capabilities when choosing an AI route. Chrome with an installed multimodal model can interpret a selected image offline. The native apps support local text on compatible devices and can send images to online AI when the learner enables it.
 
+Online AI uses the registered Termleaf Firebase project, App Check, and Gemini. The Chrome extension uses its installed device model or guided activities. The web and mobile apps offer the App Check cloud route. When a model is unavailable, responses are labeled and the learner can use saved sources, captions, self-checks and story prompts. Microphone transcription depends on installed speech support or the permitted cloud route. Email registration and fresh web research require a connection.
+
+## Development
+
+Run `npm ci`, `npm run check`, and `npm run build` to regenerate the web, extension and native resources. Run `npm test` to exercise all five activities in an isolated Chrome profile with a loopback server. With the app server running, `node tools/capture-test.mjs` exercises the actual Chrome side panel and portable notebook handoff. Xcode includes a simulator test for onboarding and reopening a saved page. The existing 1.x recordings and walkthroughs document the earlier interface.
+
+[License](LICENSE) · [Artwork](brand/assets.md) · [Dependency notices](docs/notices.md)

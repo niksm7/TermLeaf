@@ -41,7 +41,9 @@ export function authView(signup: boolean) {
     art +
     '</section><form id="account" class="form stack"><h2>' +
     (signup ? "Create your account" : "Sign in") +
-    '</h2><label>Email<input type="email" id="email" autocomplete="email" required></label><label>Password<input id="password" type="password" minlength="6" autocomplete="' +
+    '</h2>' +
+    '<button type="button" data-a="google" class="google-signin"><img src="google-g.png" width="20" height="20" alt="">Continue with Google</button>' +
+    '<label>Email<input type="email" id="email" autocomplete="email" required></label><label>Password<input id="password" type="password" minlength="6" autocomplete="' +
     (signup ? "new-password" : "current-password") +
     '" required></label><button class="primary">' +
     (signup ? "Create account" : "Sign in") +

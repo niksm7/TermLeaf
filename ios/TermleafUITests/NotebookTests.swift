@@ -50,3 +50,30 @@ final class NotebookTests: XCTestCase {
     XCTAssertTrue(app.staticTexts["What the readings can tell us"].waitForExistence(timeout: 5))
   }
 }
+
+extension NotebookTests {
+  func testGoogleSystemChooserCanBeCancelled() throws {
+    let app = XCUIApplication()
+    app.launch()
+    let google = app.buttons["Continue with Google"]
+    if !google.waitForExistence(timeout: 7) {
+      let profile = app.buttons["Your profile"]
+      XCTAssertTrue(profile.waitForExistence(timeout: 5))
+      profile.tap()
+      app.buttons["Sign out"].tap()
+    }
+    XCTAssertTrue(google.waitForExistence(timeout: 5))
+    google.tap()
+    let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    let alert = system.alerts.firstMatch
+    if alert.waitForExistence(timeout: 6), alert.buttons["Cancel"].exists {
+      alert.buttons["Cancel"].tap()
+    } else {
+      let cancel = app.buttons.matching(NSPredicate(format:"label == 'Cancel' OR label == 'Close' OR label == 'Done'")).firstMatch
+      XCTAssertTrue(cancel.waitForExistence(timeout: 10), app.debugDescription)
+      cancel.tap()
+    }
+    XCTAssertTrue(google.waitForExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["Use a device profile"].isHittable)
+  }
+}

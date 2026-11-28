@@ -9,6 +9,7 @@ import {
   leave,
   resetPassword,
   authMessage,
+  googleAccount,
 } from "./desk-auth";
 import { read, put, putRecords, base64 } from "./storage";
 import { native, bridge } from "./native";
@@ -747,6 +748,11 @@ async function send(onlineOnce = false) {
   el("reply")?.scrollIntoView({ block: "nearest" });
 }
 async function action(a: string) {
+  if (a === "google") {
+    await googleAccount();
+    await restore();
+    return;
+  }
   if (a === "auth-toggle") {
     signup = !signup;
     await render();

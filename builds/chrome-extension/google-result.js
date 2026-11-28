@@ -1,0 +1,1 @@
+"use strict";(()=>{window.addEventListener("message",e=>{if(e.source!==window||e.origin!==location.origin||window!==top)return;let o=e.data;o?.type!=="termleaf-google"||o.state!==location.hash.slice(1)||chrome.runtime.sendMessage(o).catch(()=>{})});})();

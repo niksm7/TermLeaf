@@ -24,12 +24,36 @@
             "value": "no-cache"
           }
         ]
+      },
+      {
+        "source": "/extension-signin.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          },
+          {
+            "key": "Content-Security-Policy",
+            "value": "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "no-referrer"
+          }
+        ]
       }
     ]
   },
   "auth": {
     "providers": {
-      "emailPassword": true
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Termleaf",
+        "supportEmail": "nikhilmankani7@gmail.com",
+        "authorizedRedirectUris": [
+          "https://termleaf-515623.firebaseapp.com/__/auth/handler"
+        ]
+      }
     }
   }
 }

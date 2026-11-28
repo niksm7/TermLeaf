@@ -19,6 +19,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import androidx.lifecycle.lifecycleScope
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
@@ -264,6 +271,23 @@ class MainActivity : ComponentActivity() {
                         "save" -> {
                             withContext(Dispatchers.IO) { store.save(v) }
                             "saved"
+                        }
+                        "googleSignIn" -> {
+                            val option = GetSignInWithGoogleOption.Builder(getString(R.string.google_web_client_id)).build()
+                            val request = GetCredentialRequest.Builder().addCredentialOption(option).build()
+                            val credential = try {
+                                CredentialManager.create(this@MainActivity).getCredential(this@MainActivity, request).credential
+                            } catch (e: GetCredentialCancellationException) {
+                                error("Google sign-in was cancelled.")
+                            }
+                            require(credential is CustomCredential && credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                                "Google did not return an account. Try again."
+                            }
+                            GoogleIdTokenCredential.createFrom(credential.data).idToken
+                        }
+                        "googleSignOut" -> {
+                            CredentialManager.create(this@MainActivity).clearCredentialState(ClearCredentialStateRequest())
+                            ""
                         }
                         "recordStart" -> {
                             if (

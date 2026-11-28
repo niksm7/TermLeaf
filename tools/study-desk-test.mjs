@@ -71,6 +71,14 @@ try {
   await p.goto(url + "/#setup/exam");
   await checkLaunch("reduce");
   await checkLaunch("no-preference");
+  const google = p.getByRole("button", { name: "Continue with Google" });
+  await ctx.setOffline(true);
+  await google.click();
+  await p.getByText("Connect to sign in with Google, or choose Use a device profile.").waitFor();
+  await ctx.setOffline(false);
+  await click("auth-toggle");
+  assert.equal(await google.count(), 1);
+  await click("auth-toggle");
   await click("device");
   await p.locator("#profileForm").waitFor();
   assert.equal(await p.locator(".launch-screen").count(), 0);

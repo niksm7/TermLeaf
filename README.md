@@ -6,7 +6,7 @@ Termleaf is a study desk for reading a book, debating a topic, rehearsing aloud,
 
 On this Mac, double-click **Open Termleaf in Chrome.command**. On Android, install **builds/Termleaf-Android.apk**. For the registered development iPhone, use **Install Termleaf on iPhone.command**. The iOS simulator package is in **builds/Termleaf-iOS-Simulator.zip**.
 
-Create an email/password account, sign in to an existing account, or open the shared device profile for offline use. Choose a name, age band and explanation style before entering the desk. The avatar opens these settings later. The profile and books are stored separately for each account on each installation. Earlier notebooks on this device can be brought in through the profile.
+Choose **Continue with Google**, use email and password, or open the shared device profile for offline use. Choose a name, age band and explanation style before entering the desk. Google sign-in opens the system account chooser on mobile and a dedicated sign-in tab in the extension. First-time sign-in needs internet. Returning learners can reopen an existing session offline. The avatar opens these settings later. The profile and books are stored separately for each account on each installation. Earlier notebooks on this device can be brought in through the profile.
 
 | Activity | What to try |
 | --- | --- |

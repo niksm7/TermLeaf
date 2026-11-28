@@ -9,11 +9,12 @@
 /* Begin PBXBuildFile section */
 		175430D9C1CD615354198C2D /* TermleafApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BB98374DDE01153CE1C28F3 /* TermleafApp.swift */; };
 		2F457DE87C1A4EE259BDFDD5 /* AudioNotebook.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C643334AC67277C202C3847 /* AudioNotebook.swift */; };
-		323ECD4FBB49FB21BD7383EF /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 52F1FC4EDA489221B4C8D42C /* FirebaseAppCheck */; };
+		323ECD4FBB49FB21BD7383EF /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = 7E658A18634C30EC60825E0F /* FirebaseAILogic */; };
 		34E8B24838269BF9A7A4B38F /* NotebookTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45A92E883239CB71FDC79E9A /* NotebookTests.swift */; };
 		3A0448CD132C71BC50C3658E /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 407214CDC173818D81A4A76D /* GoogleService-Info.plist */; };
+		61E2277812E77B211957DD8C /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = 52F1FC4EDA489221B4C8D42C /* FirebaseAppCheck */; };
 		6EE0AC7A6CD6372ACB84F9DF /* libsqlite3.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = 542DAABCA83D2EBBA1087CA0 /* libsqlite3.tbd */; };
-		7D3720BE359A3F69CB266730 /* FirebaseAILogic in Frameworks */ = {isa = PBXBuildFile; productRef = 7E658A18634C30EC60825E0F /* FirebaseAILogic */; };
+		7D3720BE359A3F69CB266730 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 5F06B1572426B7D2A0F8555C /* GoogleSignIn */; };
 		85025D3554F8D5AE96CFA8A5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BEA35D531A56F2F79BB58046 /* Assets.xcassets */; };
 		FC86436D61CDB4BEACA5D812 /* Web in Resources */ = {isa = PBXBuildFile; fileRef = 48950D27F5D204A1ECF709C0 /* Web */; };
 /* End PBXBuildFile section */
@@ -35,6 +36,7 @@
 		407214CDC173818D81A4A76D /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		45A92E883239CB71FDC79E9A /* NotebookTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotebookTests.swift; sourceTree = "<group>"; };
 		48950D27F5D204A1ECF709C0 /* Web */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Web; path = Termleaf/Web; sourceTree = SOURCE_ROOT; };
+		513EDC615AF8E49600EEF093 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		542DAABCA83D2EBBA1087CA0 /* libsqlite3.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libsqlite3.tbd; path = usr/lib/libsqlite3.tbd; sourceTree = SDKROOT; };
 		BEA35D531A56F2F79BB58046 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		D6C859B97AEB8BDD69919F4E /* Termleaf.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Termleaf.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -45,8 +47,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				7D3720BE359A3F69CB266730 /* FirebaseAILogic in Frameworks */,
-				323ECD4FBB49FB21BD7383EF /* FirebaseAppCheck in Frameworks */,
+				7D3720BE359A3F69CB266730 /* GoogleSignIn in Frameworks */,
+				323ECD4FBB49FB21BD7383EF /* FirebaseAILogic in Frameworks */,
+				61E2277812E77B211957DD8C /* FirebaseAppCheck in Frameworks */,
 				6EE0AC7A6CD6372ACB84F9DF /* libsqlite3.tbd in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -60,6 +63,7 @@
 				BEA35D531A56F2F79BB58046 /* Assets.xcassets */,
 				1C643334AC67277C202C3847 /* AudioNotebook.swift */,
 				407214CDC173818D81A4A76D /* GoogleService-Info.plist */,
+				513EDC615AF8E49600EEF093 /* Info.plist */,
 				0BB98374DDE01153CE1C28F3 /* TermleafApp.swift */,
 			);
 			path = Termleaf;
@@ -136,6 +140,7 @@
 			);
 			name = Termleaf;
 			packageProductDependencies = (
+				5F06B1572426B7D2A0F8555C /* GoogleSignIn */,
 				7E658A18634C30EC60825E0F /* FirebaseAILogic */,
 				52F1FC4EDA489221B4C8D42C /* FirebaseAppCheck */,
 			);
@@ -169,6 +174,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				A2720A800E3905843A7F5758 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				5D3392FA30AD27ECD679755D /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			projectDirPath = "";
@@ -307,8 +313,9 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Termleaf/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Termleaf;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Film a performance or photograph your work when you choose the camera.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record a take only when you choose Record.";
@@ -335,8 +342,9 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Termleaf/Release.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Termleaf/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Termleaf;
 				INFOPLIST_KEY_NSCameraUsageDescription = "Film a performance or photograph your work when you choose the camera.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Record a take only when you choose Record.";
@@ -463,6 +471,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		5D3392FA30AD27ECD679755D /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS.git";
+			requirement = {
+				kind = exactVersion;
+				version = 10.1.0;
+			};
+		};
 		A2720A800E3905843A7F5758 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
@@ -478,6 +494,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = A2720A800E3905843A7F5758 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAppCheck;
+		};
+		5F06B1572426B7D2A0F8555C /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 5D3392FA30AD27ECD679755D /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
 		};
 		7E658A18634C30EC60825E0F /* FirebaseAILogic */ = {
 			isa = XCSwiftPackageProductDependency;

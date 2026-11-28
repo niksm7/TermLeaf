@@ -1,5 +1,6 @@
 import FirebaseAILogic
 import FirebaseAppCheck
+import GoogleSignIn
 import FirebaseCore
 import SQLite3
 import SwiftUI
@@ -29,7 +30,10 @@ private let notebookPaper = UIColor(red: 247 / 255, green: 246 / 255, blue: 242 
     }
   }
   var body: some Scene {
-    WindowGroup { NotebookView().background(Color(uiColor: notebookPaper)) }
+    WindowGroup {
+      NotebookView().background(Color(uiColor: notebookPaper))
+        .onOpenURL { url in _ = GIDSignIn.sharedInstance.handle(url) }
+    }
   }
 }
 private final class Library {
@@ -162,6 +166,22 @@ struct NotebookView: UIViewRepresentable {
                 } catch { continuation.resume(throwing: error) }
               }
             }
+          case "googleSignIn":
+            guard let presenter = web?.window?.rootViewController else {
+              throw NotebookError("Open the study desk and try Google sign-in again.")
+            }
+            do {
+              let account = try await GIDSignIn.sharedInstance.signIn(withPresenting: presenter)
+              guard let token = account.user.idToken?.tokenString else {
+                throw NotebookError("Google did not return an account. Try again.")
+              }
+              result = token
+            } catch let error as NSError where error.domain == kGIDSignInErrorDomain && error.code == GIDSignInError.canceled.rawValue {
+              throw NotebookError("Google sign-in was cancelled.")
+            }
+          case "googleSignOut":
+            GIDSignIn.sharedInstance.signOut()
+            result = ""
           case "openPDF":
             guard let data = Data(base64Encoded: value), let document = PDFDocument(data: data),
               !document.isLocked, document.pageCount > 0 else {

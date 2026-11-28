@@ -22,6 +22,12 @@ await build({
   define: { __CONFIG__: JSON.stringify(config) },
 });
 await build({
+  entryPoints: ["src/extension-signin.ts"],
+  bundle: true, minify: true, target: "es2022",
+  outfile: dst + "/extension-signin.js",
+  define: { __CONFIG__: JSON.stringify(config) },
+});
+await build({
   entryPoints: ["src/pdf.ts"],
   bundle: true,
   minify: true,
@@ -56,7 +62,7 @@ await fs.cp(dst, "builds/chrome-extension", { recursive: true });
 for (const p of ["manifest.json", "panel.html", "panel.css"])
   await fs.copyFile("extension/" + p, "builds/chrome-extension/" + p);
 await build({
-  entryPoints: ["extension/panel.ts", "extension/worker.ts"],
+  entryPoints: ["extension/panel.ts", "extension/worker.ts", "extension/google-result.ts"],
   outdir: "builds/chrome-extension",
   supported: { "template-literal": false },
   define: { __CONFIG__: JSON.stringify(config) },

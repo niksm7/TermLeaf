@@ -4,6 +4,9 @@ options:
   deploymentTarget:
     iOS: "26.0"
 packages:
+  GoogleSignIn:
+    url: https://github.com/google/GoogleSignIn-iOS.git
+    exactVersion: 10.1.0
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk.git
     exactVersion: 12.19.3
@@ -17,7 +20,18 @@ targets:
       - path: Termleaf/Web
         type: folder
         buildPhase: resources
+    info:
+      path: Termleaf/Info.plist
+      properties:
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [com.googleusercontent.apps.87617095209-qp60d4q4b1k2kbjm7u5rqn7e7i4fnp98]
+        GIDClientID: 87617095209-qp60d4q4b1k2kbjm7u5rqn7e7i4fnp98.apps.googleusercontent.com
+        GIDServerClientID: 87617095209-mkqojrue5a9ks61foap20d8gltdjchgr.apps.googleusercontent.com
     dependencies:
+      - package: GoogleSignIn
+        product: GoogleSignIn
       - package: Firebase
         product: FirebaseAILogic
       - package: Firebase
@@ -35,7 +49,7 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         MARKETING_VERSION: "2.0"
-        CURRENT_PROJECT_VERSION: 10
+        CURRENT_PROJECT_VERSION: 11
         SWIFT_VERSION: "5.0"
         OTHER_LDFLAGS: "$(inherited) -ObjC"
         TARGETED_DEVICE_FAMILY: "1,2"

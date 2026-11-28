@@ -12,10 +12,27 @@
     <link rel="apple-touch-icon" href="./brand/icon-180.png" />
     <link rel="manifest" href="app.webmanifest" />
     <link rel="stylesheet" href="desk.css" />
+    <link rel="stylesheet" href="launch.css" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to study desk</a>
-    <div id="app"><main class="loading"><img src="brand/termleaf-mark.svg" alt=""><p>Opening your study desk…</p></main></div>
+    <div class="launch-screen" aria-hidden="true">
+      <div class="launch-lockup">
+        <div class="launch-logo">
+          <div class="launch-pieces">
+            <svg class="launch-tip" viewBox="0 0 64 64"><path d="M49.7108 4.6236C49.5178 4.6236 49.3089 4.6806 49.1 4.8C40.8 9.7 27.9 9.9 20 17.1C18.4211 18.5354 17.1224 20.0861 16.0991 21.7121L16.0991 21.7121L37.7816 19.9775C40.8623 17.4144 43.709 14.8527 45.8 11.6L45.8 11.6C44.8344 14.4969 43.5952 17.156 42.1193 19.6305L42.1193 19.6305L51.4085 18.8873C51.6803 14.262 51.3286 9.5354 50.6 5.5C50.5298 4.9388 50.1644 4.6236 49.7108 4.6236Z" /></svg>
+            <svg class="launch-left-vane" viewBox="0 0 64 64"><path d="M37.7816 19.9775L16.0991 21.7121C13.558 25.7499 12.7158 30.2512 13.5 34.6C13.9 37.1 14.6 39.1 15.6 41.1L15.4322 41.7283L20.7333 37.1693L27 29.9C30.3726 25.885 34.2324 22.9303 37.7816 19.9775Z" /></svg>
+            <svg class="launch-right-vane" viewBox="0 0 64 64"><path d="M43.3 25.3C42.6 29.9 39 35.3 33.3 37.5L29.4 38.9L32.5 35.2C36.9 32.3 40.5 29.8 43.3 25.3ZM51.4085 18.8873L42.1193 19.6305C39.3158 24.3311 35.6583 28.3658 31.4 32.1L23.6 38.9L27.2 41.7L21.881 46.7486L34.3789 43.7491L34.5 43.5C41.9 41.4 46.9 36.5 49.5 29.2C50.5988 26.0794 51.1953 22.5145 51.4085 18.8873ZM20.7333 37.1693L15.4322 41.7283L13.5579 48.7461L18.2343 47.6238L21.9 40.8L19.5 38.6L20.7333 37.1693Z" /></svg>
+            <svg class="launch-nib" viewBox="0 0 64 64"><path d="M34.3789 43.7491L21.881 46.7486L15.4 52.9L18.2343 47.6238L13.5579 48.7461L11.3 57.2C11.1364 57.9364 11.7091 58.6058 12.3609 58.6058C12.5058 58.6058 12.6545 58.5727 12.8 58.5L29.6 51.9C30.2 51.7 30.7 51.2 31 50.7L34.3789 43.7491Z" /></svg>
+          </div>
+          <img class="launch-seal" src="brand/termleaf-mark.svg" alt="" width="144" height="144" />
+        </div>
+        <span class="launch-name">Termleaf</span>
+      </div>
+    </div>
+    <div id="desk-shell" inert>
+      <a class="skip" href="#main">Skip to study desk</a>
+      <div id="app"><main class="loading"><img src="brand/termleaf-mark.svg" alt=""><p>Opening your study desk…</p></main></div>
+    </div>
     <script src="app.js" defer></script>
   </body>
 </html>

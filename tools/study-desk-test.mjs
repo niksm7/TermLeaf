@@ -37,9 +37,43 @@ try {
     await settle();
   };
   const url = String(address).trim().split(" ")[1].replace(/\/$/, "");
+  async function checkLaunch(reducedMotion) {
+    await p.emulateMedia({ reducedMotion });
+    await p.reload({ waitUntil: "domcontentloaded" });
+    const timing = await p.evaluate(async () => {
+      const splash = document.querySelector(".launch-screen");
+      const shell = document.getElementById("desk-shell");
+      const [animation] = splash.getAnimations();
+      const heldAtStart = shell.inert && getComputedStyle(splash).visibility === "visible";
+      const staticMark = getComputedStyle(splash.querySelector(".launch-pieces")).display === "none";
+      await animation.ready;
+      const start = animation.startTime;
+      const end = animation.effect.getComputedTiming().endTime;
+      await new Promise((resolve) => {
+        const observer = new MutationObserver(() => {
+          if (!splash.isConnected) {
+            observer.disconnect();
+            resolve();
+          }
+        });
+        observer.observe(splash.parentNode, { childList: true });
+      });
+      return { heldAtStart, staticMark, end,
+        elapsed: document.timeline.currentTime - start, interactive: !shell.inert };
+    });
+    assert.equal(timing.heldAtStart, true);
+    assert.equal(timing.staticMark, reducedMotion === "reduce");
+    assert.equal(timing.end, 3000);
+    assert.ok(timing.elapsed >= 2980, "Splash was dismissed early");
+    assert.equal(timing.interactive, true);
+    console.log("Three-second startup verified (" + reducedMotion + ")");
+  }
   await p.goto(url + "/#setup/exam");
+  await checkLaunch("reduce");
+  await checkLaunch("no-preference");
   await click("device");
   await p.locator("#profileForm").waitFor();
+  assert.equal(await p.locator(".launch-screen").count(), 0);
   await p.locator("#name").fill("Ari");
   await p.locator("#age").selectOption("10–13");
   await p.getByText("With examples", { exact: true }).click();

@@ -69,6 +69,21 @@ import {
 import { speechStatus, captions } from "./speech";
 
 const root = document.getElementById("app")!;
+
+async function finishLaunch() {
+  const splash = document.querySelector<HTMLElement>(".launch-screen");
+  const shell = document.getElementById("desk-shell");
+  if (!splash || !shell) return;
+  // The motion preference can change while the splash is playing.
+  while (true) {
+    const running = splash.getAnimations().filter((a) => a.playState !== "finished");
+    if (!running.length) break;
+    await Promise.allSettled(running.map((a) => a.finished));
+  }
+  splash.remove();
+  shell.inert = false;
+}
+void finishLaunch();
 const el = <T extends HTMLElement = HTMLInputElement>(id: string) =>
   document.getElementById(id) as T | null;
 let owner = "",

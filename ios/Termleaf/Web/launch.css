@@ -7,7 +7,7 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--page);
+  background: var(--bg, #f7f6f1);
   animation: launch-reveal 450ms cubic-bezier(.4, 0, .2, 1) 2550ms both;
 }
 .launch-lockup {
@@ -85,5 +85,11 @@
   to { opacity: 0; visibility: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .launch-screen { display: none; }
+  .launch-screen { animation: launch-static 3s step-end both; }
+  .launch-pieces { display: none; }
+  .launch-seal, .launch-name { animation: none; }
+}
+@keyframes launch-static {
+  from { visibility: visible; }
+  to { visibility: hidden; }
 }

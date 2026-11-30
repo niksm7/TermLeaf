@@ -25,7 +25,11 @@ private let notebookPaper = UIColor.white
     if let path = Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist"),
       let options = FirebaseOptions(contentsOfFile: path), options.projectID == "termleaf-515623"
     {
-      AppCheck.setAppCheckProviderFactory(Attestation())
+      #if DEBUG && !targetEnvironment(simulator)
+        AppCheck.setAppCheckProviderFactory(AppCheckDebugProviderFactory())
+      #else
+        AppCheck.setAppCheckProviderFactory(Attestation())
+      #endif
       FirebaseApp.configure(options: options)
     }
   }
@@ -278,7 +282,13 @@ private struct NotebookView: UIViewRepresentable {
           case "speechStatus": result = audio.speechStatus
           case "transcribe": result = try await audio.transcript(value)
           case "modelStatus":
-            result = String(describing: FirebaseAI.SystemLanguageModel.default.availability)
+            switch FirebaseAI.SystemLanguageModel.default.availability {
+            case .available: result = "available"
+            case .unavailable(.deviceNotEligible): result = "ineligible"
+            case .unavailable(.appleIntelligenceNotEnabled): result = "disabled"
+            case .unavailable(.modelNotReady): result = "preparing"
+            default: result = "unavailable"
+            }
           case "local", "cloud", "cloudMedia":
             guard let app = FirebaseApp.app(), app.options.projectID == "termleaf-515623" else {
               throw NotebookError("Registered Termleaf Firebase configuration is required.")

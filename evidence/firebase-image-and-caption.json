@@ -1,0 +1,33 @@
+{
+  "build": "iPhone 2.0 (14), Chrome extension 2.0.4",
+  "fixture": "Unlabeled bars on white. The blue bar at left is taller than the orange bar at right.",
+  "iPhone": {
+    "device": "iPhone 17",
+    "method": "Temporary diagnostic using the regular reader, isolated session storage and registered debug App Check provider. After reload, the web view reported offline and the native bridge rejected cloud requests. Radios stayed unchanged. The ordinary build was reinstalled and its version checked.",
+    "onlineCaption": "A minimalist graphic on a white background displays two distinct rectangles arranged side by side. On the left is a taller, vertically oriented blue rectangle. On the right is a shorter, squarer orange rectangle positioned lower relative to the top edge of the blue rectangle. There are no axes, labels, grids, or numerical measurements present in the image.",
+    "offlineTurn": "On-device AI · saved caption\n\nBased on the saved figure description, the taller bar is the blue rectangle. It is positioned on the left side.\n\nThe term \"taller\" refers to the vertical dimension of the rectangle. I'm uncertain about any additional context, such as the exact height or width, since no numerical measurements or labels are provided.",
+    "reopened": true
+  },
+  "desktopChrome": {
+    "method": "Firebase JS SDK on a Chrome page with external connections blocked by Content Security Policy. No caption or image description was supplied.",
+    "available": "available",
+    "answer": "The blue bar is taller. \n**Color:** Blue\n**Position:** Left",
+    "route": "On this device"
+  },
+  "chromeExtension": {
+    "installed": true,
+    "cropSaved": {
+      "normalized": [
+        0.06,
+        0.1,
+        0.88,
+        0.47
+      ]
+    },
+    "deniedCapturesPreserveDraft": true,
+    "tabSwitchCancelsPendingCapture": true,
+    "toolbarResumesSelection": true,
+    "sameClippingAndConversationInFullDesk": true,
+    "portableNotebookWithCropAndPassage": true
+  }
+}

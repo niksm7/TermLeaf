@@ -45,7 +45,18 @@ export type Profile = {
   style: string;
   cloud: boolean;
 };
-export const ages = ["Under 10", "10–13", "14–17", "18+"];
+const previousAgeGroups = ["Under 10", "10–13", "14–17", "18+"];
+export function isNumericAge(value: string) {
+  return /^\d+$/.test(value) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
+}
+export function ageGroupIndex(age: string) {
+  if (!isNumericAge(age)) return previousAgeGroups.indexOf(age);
+  const years = Number(age);
+  if (years < 10) return 0;
+  if (years < 14) return 1;
+  if (years < 18) return 2;
+  return 3;
+}
 export const styles = ["Step by step", "With examples", "Challenge me"];
 export type Page = {
   title: string;
@@ -104,6 +115,7 @@ export type Lesson = {
   researchAt?: string;
   researchNote?: string;
   drawing?: string;
+  captions?: Record<string, { text: string; target: "page" | "region" | "drawing"; fingerprint: string }>;
   cards: Card[];
   practiceVia?: string;
   index: number;

@@ -45,6 +45,7 @@ import com.google.firebase.ai.InferenceMode
 import com.google.firebase.ai.InferenceSource
 import com.google.firebase.ai.OnDeviceConfig
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.ondevice.DownloadStatus
 import com.google.firebase.ai.ondevice.FirebaseAIOnDevice
 import com.google.firebase.ai.ondevice.OnDeviceModelStatus
 import com.google.firebase.ai.type.Content
@@ -53,6 +54,8 @@ import com.google.firebase.appcheck.FirebaseAppCheck
 import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -240,6 +243,18 @@ class MainActivity : ComponentActivity() {
         )
     }
 
+    private val downloadLock = Mutex()
+
+    private suspend fun prepareModel() = downloadLock.withLock {
+        if (FirebaseAIOnDevice.checkStatus() != OnDeviceModelStatus.AVAILABLE) {
+            FirebaseAIOnDevice.download().collect { update ->
+                check(update !is DownloadStatus.DownloadFailed) { "The download failed. Reconnect and try again." }
+            }
+        }
+        check(FirebaseAIOnDevice.checkStatus() == OnDeviceModelStatus.AVAILABLE) { "Check the model status again shortly." }
+        getPreferences(MODE_PRIVATE).edit().remove("resumeModelDownload").apply()
+    }
+
     private suspend fun ai(local: Boolean, prompt: String, attachment: JSONObject? = null): String {
         require(FirebaseApp.getApps(this).any { it.options.projectId == "termleaf-515623" }) {
             "Registered Termleaf Firebase configuration is required."
@@ -263,8 +278,13 @@ class MainActivity : ComponentActivity() {
                 val content =
                     Content.Builder()
                         .apply {
+                            if (local) {
+                                val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                                image(requireNotNull(bitmap) { "The selected image could not be read." })
+                            } else {
+                                inlineData(bytes, attachment.getString("mimeType"))
+                            }
                             text(prompt)
-                            inlineData(bytes, attachment.getString("mimeType"))
                         }
                         .build()
                 model.generateContent(content)
@@ -285,7 +305,7 @@ class MainActivity : ComponentActivity() {
             try {
                 val v = m.optString("value")
                 val result =
-                    when (m.getString("action")) {
+                    when (val action = m.getString("action")) {
                         "load" -> withContext(Dispatchers.IO) { store.load() }
                         "save" -> {
                             withContext(Dispatchers.IO) { store.save(v) }
@@ -351,9 +371,14 @@ class MainActivity : ComponentActivity() {
                             }
                         "local" -> ai(true, v)
                         "cloud" -> ai(false, v)
-                        "cloudMedia" -> {
+                        "downloadModel" -> {
+                            getPreferences(MODE_PRIVATE).edit().putBoolean("resumeModelDownload", true).apply()
+                            prepareModel()
+                            "available"
+                        }
+                        "localImage", "cloudMedia" -> {
                             val attachment = JSONObject(v)
-                            ai(false, attachment.getString("text"), attachment)
+                            ai(action == "localImage", attachment.getString("text"), attachment)
                         }
                         "import" -> {
                             check(pendingId == null)
@@ -386,6 +411,19 @@ class MainActivity : ComponentActivity() {
             if (FirebaseApp.getApps(this).isEmpty()) FirebaseApp.initializeApp(this, config)
             FirebaseAppCheck.getInstance()
                 .installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance())
+        }
+        lifecycleScope.launch {
+            runCatching {
+                val state = FirebaseAIOnDevice.checkStatus()
+                val prefs = getPreferences(MODE_PRIVATE)
+                if (prefs.getBoolean("resumeModelDownload", false)) {
+                    val network = getSystemService(android.net.ConnectivityManager::class.java)
+                    if (state == OnDeviceModelStatus.AVAILABLE ||
+                        (state == OnDeviceModelStatus.DOWNLOADABLE && network.activeNetwork != null && !network.isActiveNetworkMetered)) {
+                        prepareModel()
+                    }
+                }
+            }
         }
         val loader =
             WebViewAssetLoader.Builder()

@@ -11,15 +11,10 @@ final class NotebookTests: XCTestCase {
       name.tap()
       name.typeText("River")
       if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
-      let age = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] 'Age group' OR label == 'Choose your age group'")).allElementsBoundByIndex
-      guard let selector = age.last(where: { $0.isHittable }) else {
-        XCTFail("Age selector is missing")
-        return
-      }
-      selector.tap()
-      let option = app.descendants(matching: .any).matching(NSPredicate(format: "label == '14–17'")).firstMatch
-      if option.waitForExistence(timeout: 2) { option.tap() }
-      else if app.pickerWheels.firstMatch.exists { app.pickerWheels.firstMatch.adjust(toPickerWheelValue: "14–17") }
+      let age = app.textFields["Age in years"]
+      XCTAssertTrue(age.waitForExistence(timeout: 4))
+      age.tap()
+      age.typeText("21")
       if app.toolbars.buttons["Done"].exists { app.toolbars.buttons["Done"].tap() }
       app.descendants(matching: .any).matching(NSPredicate(format:"label == 'With examples'")).firstMatch.tap()
       app.buttons["Open my study desk"].tap()

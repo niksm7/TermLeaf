@@ -16,3 +16,6 @@ xcuserdata/
 *.p8
 *.jks
 *.keystore
+
+# Local guides and recording materials
+/docs/

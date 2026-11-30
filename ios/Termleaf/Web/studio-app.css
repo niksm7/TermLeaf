@@ -822,3 +822,21 @@ select {
     touch-action: pan-y pinch-zoom;
   }
 }
+
+.offline-setup { margin-block: 12px; }
+.offline-setup summary, .colour-menu summary { cursor: pointer; font-weight: 600; }
+.offline-status { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+.offline-status dd { margin: 0; text-align: right; }
+.sketch-tools, .sketch-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.sketch-actions button, .colour-menu summary { min-height: 44px; }
+.sketch-actions button[aria-pressed=true] { background: #222; color: white; }
+.colour-menu { position: relative; }
+.colour-menu summary { display: flex; align-items: center; gap: 6px; list-style: none; }
+.colour-panel { position: absolute; left: 0; top: 100%; background: white; color: #17202a; padding: 12px; width: 174px; z-index: 3; border: 1px solid #bcc2c5; border-radius: 12px; }
+.colour-panel label { display: grid; gap: 3px; margin-top: 8px; }
+.colour-panel input { width: 100%; }
+.hue-wheel, .wheel-icon { background: radial-gradient(circle closest-side,#fff,transparent),conic-gradient(from 90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red); border-radius: 50%; }
+.wheel-icon { display: inline-block; height: 26px; width: 26px; }
+.hue-wheel { position: relative; width: 140px; height: 140px; margin: 3px auto; touch-action: none; cursor: crosshair; }
+.hue-wheel::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgb(0 0 0 / var(--shade,0)); }
+.colour-marker { position: absolute; width: 12px; height: 12px; border: 2px solid white; box-shadow: 0 0 0 1px #222; border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; }

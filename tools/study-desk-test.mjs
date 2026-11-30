@@ -83,8 +83,31 @@ try {
   await click("device");
   await p.locator("#profileForm").waitFor();
   assert.equal(await p.locator(".launch-screen").count(), 0);
+  // Exercise the download UI without installing a model in the test browser.
+  const priorModel = await p.evaluateHandle(() => Object.getOwnPropertyDescriptor(window, "LanguageModel"));
+  await p.evaluate(() => {
+    let state = "downloadable";
+    Object.defineProperty(window, "LanguageModel", {configurable:true, value:{
+      availability: async () => state,
+      create: async () => { state = "available"; return {destroy() {}}; },
+    }});
+  });
+  await p.locator("#deviceModel summary").click();
+  await p.getByRole("button", {name:"Download offline AI"}).click();
+  await p.waitForFunction(() => [...document.querySelectorAll(".offline-status dd")].slice(0,2).every(x => x.textContent === "Ready") &&
+    document.querySelector(".offline-status") && !document.querySelector('[data-offline="model"]'));
+  await p.getByRole("button", {name:"Check again"}).click();
+  await p.locator("#deviceModel summary").click();
+  await p.evaluate(previous => {
+    if (previous) Object.defineProperty(window, "LanguageModel", previous);
+    else delete window.LanguageModel;
+  }, priorModel);
+  await priorModel.dispose();
   await p.locator("#name").fill("Ari");
-  await p.locator("#age").selectOption("10–13");
+  const age = p.getByRole("spinbutton", { name: "Age in years" });
+  await age.fill("20.5");
+  assert.equal(await age.evaluate((field) => field.validity.stepMismatch), true);
+  await age.fill("21");
   await p.getByText("With examples", { exact: true }).click();
   await submit("profileForm");
   await p.locator("#setupForm").waitFor();
@@ -105,7 +128,35 @@ try {
   await click("home");
   if (process.env.TERMLEAF_SHOTS)
     await p.screenshot({ path: process.env.TERMLEAF_SHOTS + "/desk.png" });
-  console.log("Mandatory profile and five activities");
+  await click("profile");
+  assert.equal(await age.inputValue(), "21");
+  await p.evaluate(async () => {
+    const opened = indexedDB.open("termleaf-notebooks", 1);
+    await new Promise((resolve, reject) => {
+      opened.onerror = () => reject(opened.error);
+      opened.onsuccess = () => {
+        const db = opened.result;
+        const write = db.transaction("library", "readwrite");
+        const store = write.objectStore("library");
+        const key = "desk/profile/device";
+        const get = store.get(key);
+        get.onsuccess = () => store.put({ ...get.result, age: "14–17" }, key);
+        write.oncomplete = () => { db.close(); resolve(); };
+        write.onerror = () => { db.close(); reject(write.error); };
+      };
+    });
+  });
+  await p.goto(url + "/#home");
+  await p.reload();
+  await p.getByRole("heading", { name: "Study desk", exact: true }).waitFor();
+  await click("profile");
+  assert.equal(await age.inputValue(), "");
+  assert.equal(await p.locator("#name").inputValue(), "Ari");
+  assert.equal(await p.getByRole("radio", { name: "With examples" }).isChecked(), true);
+  await age.fill("16");
+  await submit("profileForm");
+  await p.getByRole("heading", { name: "Study desk", exact: true }).waitFor();
+  console.log("Numeric profile entry, existing profiles and five activities");
   await p.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -236,13 +287,42 @@ try {
   await click("setup-chill");
   await submit("setupForm");
   const drawing = await p.locator("#drawing").boundingBox();
-  await p.mouse.click(drawing.x + 30, drawing.y + 30);
+  const relative = { x: 0.3, y: 0.4 };
+  const mark = () => p.mouse.click(drawing.x + drawing.width * relative.x, drawing.y + drawing.height * relative.y);
+  const waitForInk = async rgb => p.waitForFunction(({relative, rgb}) => {
+    const c = document.querySelector("#drawing");
+    if (!c) return false;
+    const pixel = c.getContext("2d").getImageData(Math.floor(c.width*relative.x), Math.floor(c.height*relative.y),1,1).data;
+    return rgb.every((value,i) => Math.abs(pixel[i]-value)<6);
+  }, {relative, rgb});
+  await p.getByLabel("Choose pen colour").click();
+  await p.locator(".hue-wheel").click({position:{x:40,y:35}});
+  await p.locator("#inkColour").fill("#237ad8");
+  await p.getByLabel("Choose pen colour").click();
+  await mark();
+  await waitForInk([35,122,216]);
+  await p.getByRole("button",{name:"Eraser"}).click();
+  await mark();
+  await waitForInk([255,253,246]);
+  await p.getByRole("button",{name:"Eraser"}).click();
+  await mark();
+  await waitForInk([35,122,216]);
   await p.locator("#reply").fill("The mouse helped the lion.");
   await submit("replyForm");
   await p.locator(".turn:not(.mine)").waitFor();
   await p.reload();
   await p.locator("#drawing").waitFor();
-  console.log("Drawing and story survive reload");
+  await waitForInk([35,122,216]);
+  await p.getByRole("button",{name:"Clear drawing"}).click();
+  await p.getByRole("button",{name:"Cancel",exact:true}).click();
+  await waitForInk([35,122,216]);
+  await p.getByRole("button",{name:"Clear drawing"}).click();
+  await p.getByRole("button",{name:"Clear",exact:true}).click();
+  await settle();
+  await p.reload();
+  await waitForInk([255,253,246]);
+  await p.getByText("The mouse helped the lion.",{exact:true}).first().waitFor();
+  console.log("Colour wheel, exact pen colour, erasing, confirmed clear and saved story");
   await ctx.setOffline(false);
   await p.route("https://en.wikipedia.org/w/api.php?*", (r) =>
     r.fulfill({

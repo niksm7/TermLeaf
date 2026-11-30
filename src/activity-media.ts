@@ -134,12 +134,14 @@ export function mountSketch(
   ctx.lineJoin = "round";
   ctx.lineWidth = 4;
   let pointer: number | null = null,
-    edited = false;
+    edited = false, restoring = Boolean(previous?.data);
   if (previous?.data) {
     const im = new Image();
     im.onload = () => {
+      restoring = false;
       if (!edited) ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
     };
+    im.onerror = () => { restoring = false; };
     im.src = "data:" + previous.mime + ";base64," + previous.data;
   }
   const point = (e: PointerEvent) => {
@@ -150,15 +152,17 @@ export function mountSketch(
     ] as const;
   };
   canvas.onpointerdown = (e) => {
-    if (pointer !== null) return;
+    if (pointer !== null || restoring) return;
     pointer = e.pointerId;
     edited = true;
     canvas.setPointerCapture(pointer);
-    ctx.strokeStyle = canvas.dataset.ink || "#22513f";
+    const erasing = canvas.dataset.eraser === "true";
+    ctx.lineWidth = erasing ? 28 : 4;
+    ctx.strokeStyle = erasing ? "#fffdf6" : canvas.dataset.ink || "#22513f";
     ctx.fillStyle = ctx.strokeStyle;
     const [x, y] = point(e);
     ctx.beginPath();
-    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.arc(x, y, ctx.lineWidth / 2, 0, Math.PI * 2);
     ctx.fill();
     ctx.beginPath();
     ctx.moveTo(x, y);

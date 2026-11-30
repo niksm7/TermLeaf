@@ -1,4 +1,6 @@
 import { generate } from "./ai";
+import { mountSketchTools, sketchToolsView } from "./sketch-tools";
+import { mountOfflineSetup } from "./offline-setup";
 import { type Book } from "./model";
 import { onAuthStateChanged } from "firebase/auth";
 import {
@@ -11,13 +13,14 @@ import {
   authMessage,
   googleAccount,
 } from "./desk-auth";
-import { read, put, putRecords, base64 } from "./storage";
+import { read, put, putRecords, base64, hash, bytes } from "./storage";
 import { native, bridge } from "./native";
 import { pack, unpack } from "./pack";
 import {
   modes,
   styles,
-  ages,
+  ageGroupIndex,
+  isNumericAge,
   clippingContext,
   profileKey,
   bookKey,
@@ -64,6 +67,7 @@ import {
   practice,
   hasVision,
   prepareBrief,
+  describeImage,
 } from "./study-coach";
 import {
   mountSketch,
@@ -114,6 +118,7 @@ let latestAudio = "",
   endCaptions: (() => void) | undefined,
   version = 0;
 let pendingSave = Promise.resolve();
+let unmountOfflineSetup: (() => void) | undefined;
 let identityDirty = false,
   navigationPending = false;
 const isTab = (s: string) => destinations.some((d) => d.id === s);
@@ -185,6 +190,7 @@ function holdControls() {
     });
 }
 function network() {
+  if (session && screen === "session") showCaption(session);
   document.querySelectorAll(".network").forEach((n) => {
     n.textContent = navigator.onLine ? "" : "Offline";
   });
@@ -278,6 +284,30 @@ function researchView(s: Lesson) {
     "</details>"
   );
 }
+function captionSlot(s: Lesson) {
+  return s.mode === "chill" ? "drawing" : "page-" + s.page;
+}
+function captionImage(s: Lesson) {
+  return s.mode === "chill" ? s.drawing : region || pageEvidence?.image;
+}
+function showCaption(s: Lesson) {
+  const box = el("imageCaption");
+  if (!box) return;
+  const caption = s.captions?.[captionSlot(s)];
+  const image = captionImage(s);
+  const canSend = image && navigator.onLine && location.protocol !== "chrome-extension:";
+  if (box.dataset.image === (image ? "yes" : "no") && box.dataset.online === String(!!canSend)
+    && box.dataset.caption === (caption?.text ?? "") && box.dataset.region === String(!!region)) return;
+  box.dataset.image = image ? "yes" : "no";
+  box.dataset.online = String(!!canSend);
+  box.dataset.caption = caption?.text ?? "";
+  box.dataset.region = String(!!region);
+  const target = s.mode === "chill" ? "drawing" : region ? "region" : "page";
+  box.innerHTML = (caption ? '<details class="saved-caption"><summary>Saved Gemini caption · ' +
+    esc(caption.target) + '</summary><p>' + esc(caption.text) + '</p></details>' : "") +
+    (caption?.target === "region" && !region ? '<label><input type="checkbox" id="useRegionCaption">Use the saved region for my next question</label>' : "") +
+    (canSend ? btn("caption-image", "Send " + target + " to Gemini for an offline caption", "link") : "");
+}
 function sessionView(s: Lesson) {
   const head =
     btn(
@@ -309,20 +339,8 @@ function sessionView(s: Lesson) {
           : "") +
         "</div>"
       : s.mode === "chill"
-        ? '<div class="sketch paper"><div class="sketch-tools"><h2>Your drawing</h2><div class="inks">' +
-          ["#245142", "#c05236", "#396e9b", "#9a721f"]
-            .map(
-              (color, i) =>
-                '<button data-a="ink-' +
-                i +
-                '" aria-label="' +
-                ["Green", "Red", "Blue", "Ochre"][i] +
-                ' ink" style="--ink:' +
-                color +
-                '"></button>',
-            )
-            .join("") +
-          '</div></div><canvas id="drawing" width="900" height="460" aria-label="Draw with a finger, pen or mouse"></canvas></div>'
+        ? '<div class="sketch paper">' + sketchToolsView() +
+          '<canvas id="drawing" width="900" height="460" aria-label="Draw with a finger, pen or mouse"></canvas></div>'
         : s.mode === "debate"
           ? researchView(s)
           : "";
@@ -330,6 +348,7 @@ function sessionView(s: Lesson) {
     '<div class="conversation">' +
     turnsView(s) +
     composer(s, region) +
+    (s.mode === "read" || s.mode === "chill" ? '<div id="imageCaption"></div>' : "") +
     (!profile!.cloud &&
     navigator.onLine &&
     location.protocol !== "chrome-extension:"
@@ -388,25 +407,9 @@ async function render() {
     const label = control?.closest("label");
     if (label) label.hidden = true;
   }
-  if (screen === "profile" && profile && !native) {
-    const lm = (globalThis as any).LanguageModel;
-    if (lm)
-      void lm
-        .availability({
-          expectedInputs: [
-            { type: "text", languages: ["en"] },
-            { type: "image" },
-          ],
-          expectedOutputs: [{ type: "text", languages: ["en"] }],
-        })
-        .then((state: string) => {
-          if (ticket === epoch && state === "downloadable" && navigator.onLine)
-            el("deviceModel")!.innerHTML =
-              btn("download-model", "Download offline AI", "soft", "offline") +
-              "<small>Chrome will download its image and text model on this device.</small>";
-        })
-        .catch(() => {});
-  }
+  unmountOfflineSetup?.();
+  const offlineSetup = el<HTMLDetailsElement>("deviceModel");
+  unmountOfflineSetup = offlineSetup ? mountOfflineSetup(offlineSetup) : undefined;
   if (screen !== "session") return;
   const s = session!;
   if (s.mode === "read") {
@@ -430,6 +433,7 @@ async function render() {
     const ev = await paintPage(b, index, canvas, s.originalView);
     if (ticket !== epoch) return;
     pageEvidence = ev;
+    showCaption(s);
     if (index === 0) {
       const b = root.querySelector<HTMLButtonElement>('[data-a="prev"]')!;
       delete b.dataset.held;
@@ -446,22 +450,32 @@ async function render() {
           el("modelNote")!.textContent =
             (ok
               ? "Offline image AI is ready. "
-              : "Offline image AI is unavailable here. Describe a region to work from words. ") +
+              : "Offline image AI is unavailable here. Use your own description or a saved caption offline. ") +
             netMessage();
       });
   }
   if (s.mode === "chill") {
     const canvas = el<HTMLCanvasElement>("drawing")!;
+    showCaption(s);
     mountSketch(
       canvas,
       s.drawing
         ? { mime: "image/png", data: s.drawing.split(",")[1] }
         : undefined,
       (m) => {
+        if (s.captions) delete s.captions.drawing;
         s.drawing = "data:" + m.mime + ";base64," + m.data;
+        showCaption(s);
         void save().catch(announceError);
       },
     );
+    mountSketchTools(canvas, () => run(async () => {
+      if (s !== session) return;
+      delete s.drawing;
+      if (s.captions) delete s.captions.drawing;
+      await save();
+      await render();
+    }));
   }
 }
 async function restore(): Promise<void> {
@@ -481,7 +495,7 @@ async function restore(): Promise<void> {
   }
   owner = who;
   profile =
-    p && p.name && ages.includes(p.age) && styles.includes(p.style)
+    p && p.name && ageGroupIndex(p.age) >= 0 && styles.includes(p.style)
       ? p
       : undefined;
   if (!owner || !profile) {
@@ -873,22 +887,25 @@ async function send(onlineOnce = false) {
   await save();
   msg("Preparing a reply…");
   try {
-    s.turns.push(
-      await coach(
-        s.mode === "read"
-          ? {
-              ...s,
-              context: [
-                ...s.context,
-                ...clippingContext(currentBook(), s.page),
-              ],
-            }
-          : s,
-        onlineOnce ? { ...profile!, cloud: true } : profile!,
-        question,
-        focus,
-      ),
-    );
+    const pref = onlineOnce ? { ...profile!, cloud: true } : profile!;
+    const caption = (s.mode === "read" || s.mode === "chill") && !highlight
+      ? s.captions?.[captionSlot(s)] : undefined;
+    const useCaption = caption && (!navigator.onLine || !pref.cloud) && !(await hasVision()) &&
+      (region ? caption.target === "region" && caption.fingerprint === await hash(bytes(region))
+        : caption.target !== "region" || el<HTMLInputElement>("useRegionCaption")?.checked);
+    const context = s.mode === "read" ? [...s.context, ...clippingContext(currentBook(), s.page)] : s.context;
+    let reply;
+    if (useCaption) {
+      const source = { label: "Saved Gemini caption · " + caption.target, text: caption.text };
+      const words = context.map(({image, ...text}) => text);
+      reply = await coach({ ...s, drawing: undefined, context: words }, pref, question, source);
+      reply.via += " · saved caption";
+      if (s.mode === "chill" && reply.via.startsWith("Guided"))
+        reply.text = caption.text + "\n\n" + reply.text;
+    } else {
+      reply = await coach({ ...s, context }, pref, question, focus);
+    }
+    s.turns.push(reply);
   } catch {
     s.turns.push({
       who: "coach",
@@ -937,25 +954,6 @@ async function action(a: string) {
     return;
   }
   if (!profile || !owner) return;
-  if (a === "download-model") {
-    const lm = (globalThis as any).LanguageModel;
-    const ready = await lm.create({
-      expectedInputs: [{ type: "text", languages: ["en"] }, { type: "image" }],
-      expectedOutputs: [{ type: "text", languages: ["en"] }],
-      monitor: (m: EventTarget) =>
-        m.addEventListener("downloadprogress", (e: Event) =>
-          msg(
-            "Downloading offline AI · " +
-              Math.round((e as ProgressEvent).loaded * 100) +
-              "%",
-          ),
-        ),
-    });
-    ready.destroy();
-    el("deviceModel")!.textContent = "Offline AI is ready.";
-    msg("");
-    return;
-  }
   if (a === "bring-earlier") {
     await importEarlier(owner);
     hasEarlier = false;
@@ -1035,6 +1033,22 @@ async function action(a: string) {
   }
   const s = session;
   if (!s) return;
+  if (a === "caption-image") {
+    const image = captionImage(s);
+    if (!image || !navigator.onLine || location.protocol === "chrome-extension:") return;
+    const slot = captionSlot(s);
+    const target = s.mode === "chill" ? "drawing" : region ? "region" : "page";
+    msg("Preparing your offline caption…");
+    const [text, fingerprint] = await Promise.all([describeImage(image), hash(bytes(image))]);
+    if (session !== s || captionSlot(s) !== slot || captionImage(s) !== image) {
+      throw Error("The image changed. Request a caption for the current image.");
+    }
+    (s.captions ??= {})[slot] = { text, target, fingerprint };
+    await save();
+    showCaption(s);
+    msg("Caption saved in this session for offline questions.");
+    return;
+  }
   if (a === "reader-chat" || a === "close-reader-chat")
     return setReaderChat(a === "reader-chat");
   if (a === "original") {
@@ -1094,6 +1108,7 @@ async function action(a: string) {
     el("paper")!.scrollIntoView({ block: "start" });
     enableCrop(el<HTMLCanvasElement>("pageCanvas")!, (url) => {
       region = url;
+      showCaption(s);
       highlight = "";
       const draft = value("reply");
       el("replyForm")!.outerHTML = composer(s, region);
@@ -1106,6 +1121,7 @@ async function action(a: string) {
   }
   if (a === "uncrop") {
     region = "";
+    showCaption(s);
     const draft = value("reply");
     el("replyForm")!.outerHTML = composer(s);
     el("reply")!.value = draft;
@@ -1166,15 +1182,9 @@ async function action(a: string) {
     const u = new SpeechSynthesisUtterance(
       s.turns.filter((t) => t.who === "coach").at(-1)!.text,
     );
-    u.rate = profile.age === "Under 10" ? 0.88 : 0.98;
+    u.rate = ageGroupIndex(profile.age) === 0 ? 0.88 : 0.98;
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(u);
-    return;
-  }
-  if (a.startsWith("ink-")) {
-    el("drawing")!.dataset.ink = ["#245142", "#c05236", "#396e9b", "#9a721f"][
-      Number(a.slice(4))
-    ];
     return;
   }
   const c = s.cards[s.index];
@@ -1250,8 +1260,9 @@ root.addEventListener("submit", (e) => {
             ?.value || "",
         cloud: el("cloud")!.checked,
       };
-      if (!p.name || !ages.includes(p.age) || !styles.includes(p.style))
-        throw Error("Choose a name, age group, and study style.");
+      if (!isNumericAge(p.age)) throw Error("Enter your age in whole years.");
+      if (!p.name || !styles.includes(p.style))
+        throw Error("Enter your name and choose a study style.");
       await put(profileKey(owner), p);
       profile = p;
       if (location.hash === "#profile") history.replaceState(null, "", "#home");

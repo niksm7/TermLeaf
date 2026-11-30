@@ -32,7 +32,7 @@ try {
   await desk.goto("chrome-extension://" + extension.id + "/index.html");
   await desk.locator('[data-a="device"]').click();
   await desk.locator("#name").fill("Kit");
-  await desk.locator("#age").selectOption("14–17");
+  await desk.locator("#age").fill("21");
   await desk.getByText("Step by step", { exact: true }).click();
   await desk.getByRole("button", { name: "Open my study desk" }).click();
   await desk.getByRole("heading", { name: "Study desk", exact: true }).waitFor();
@@ -286,7 +286,7 @@ try {
   await app.goto(root.replace(/material\/$/, ""));
   await app.locator('[data-a="device"]').click();
   await app.locator("#name").fill("Receiver");
-  await app.locator("#age").selectOption("18+");
+  await app.locator("#age").fill("21");
   await app.getByText("With examples", { exact: true }).click();
   await app.getByRole("button", { name: "Open my study desk" }).click();
   await app.locator('[data-a="setup-read"]').click();

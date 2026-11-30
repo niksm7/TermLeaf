@@ -1,7 +1,7 @@
 import { esc, icon, btn } from "./ui";
 import {
   modes,
-  ages,
+  isNumericAge,
   styles,
   type Profile,
   type Volume,
@@ -69,9 +69,9 @@ export function profileView(p?: Profile, earlier = false) {
     (p ? "Your study style" : "How do you like to learn?") +
     '</h1><p>These choices shape your questions, explanations and practice.</p><form id="profileForm" class="stack"><label>What should we call you?<input id="name" autocomplete="given-name" maxlength="48" required value="' +
     esc(p?.name) +
-    '" placeholder="Your first name or nickname"></label><label>Age group<select id="age" required><option value="">Choose your age group</option>' +
-    ages.map((v) => choice(v, p?.age || "")).join("") +
-    '</select></label><fieldset><legend>Explain things to me…</legend><div class="pills">' +
+    '" placeholder="Your first name or nickname"></label><label>Age in years<input id="age" type="number" inputmode="numeric" min="1" step="1" required value="' +
+    (p && isNumericAge(p.age) ? esc(p.age) : "") +
+    '"></label><fieldset><legend>Explain things to me…</legend><div class="pills">' +
     styles
       .map(
         (v) =>
@@ -88,7 +88,7 @@ export function profileView(p?: Profile, earlier = false) {
     (p?.cloud ? "checked" : "") +
     '><span>Use online AI when needed<small>Send selected material, recordings, and conversation to Gemini when device AI is unavailable.</small></span></label><button class="primary">' +
     (p ? "Save profile" : "Open my study desk") +
-    '</button></form><div id="deviceModel"></div>' +
+    '</button></form><details class="offline-setup" id="deviceModel"><summary>Offline AI setup</summary><div class="offline-body" aria-live="polite">Checking this device…</div></details>' +
     (earlier
       ? btn(
           "bring-earlier",

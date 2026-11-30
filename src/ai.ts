@@ -12,17 +12,20 @@ import {
 } from "firebase/app-check";
 import { native, bridge } from "./native";
 declare const __CONFIG__: (FirebaseOptions & { siteKey?: string }) | null;
-export async function status() {
-  if (native) return bridge("modelStatus","",AbortSignal.timeout(4000));
+export function deviceOptions(image = false) {
+  const text = { type: "text" as const, languages: ["en"] };
+  return {
+    expectedInputs: image ? [text, { type: "image" as const }] : [text],
+    expectedOutputs: [text],
+  };
+}
+export async function status(image = false): Promise<string> {
+  if (native) {
+    if (image && !window.TermleafAndroid) return "unavailable";
+    return bridge("modelStatus", "", AbortSignal.timeout(4000));
+  }
   const lm = (globalThis as any).LanguageModel;
-  return lm
-    ? String(
-        await lm.availability({
-          expectedInputs: [{ type: "text", languages: ["en"] }],
-          expectedOutputs: [{ type: "text", languages: ["en"] }],
-        }),
-      )
-    : "unavailable";
+  return lm ? lm.availability(deviceOptions(image)) : "unavailable";
 }
 export type Attachment = { mimeType: string; data: string };
 export async function generate(
@@ -32,14 +35,17 @@ export async function generate(
   signal?: AbortSignal,
   media?: Attachment,
 ) {
-  if (media && (route !== "cloud" || media.data.length > 12 * 1024 * 1024))
-    throw Error("This attachment exceeds the cloud action limit.");
+  if (media && media.data.length > 12 * 1024 * 1024)
+    throw Error("This attachment is too large.");
+  if (media && route === "local" &&
+      (media.mimeType !== "image/jpeg" || (native && !window.TermleafAndroid)))
+    throw Error("This device model accepts text only for this request.");
   if (route === "cloud" && !navigator.onLine)
     throw Error("Reconnect to send this material. You can continue offline.");
   if (native)
     return JSON.parse(
       await bridge(
-        media ? "cloudMedia" : route,
+        media ? (route === "local" ? "localImage" : "cloudMedia") : route,
         media ? JSON.stringify({ text, ...media }) : text,
         signal,
       ),
@@ -77,10 +83,7 @@ export async function generate(
       ? {
           mode: InferenceMode.ONLY_ON_DEVICE,
           onDeviceParams: {
-            createOptions: {
-              expectedInputs: [{ type: "text", languages: ["en"] }],
-              expectedOutputs: [{ type: "text", languages: ["en"] }],
-            },
+            createOptions: deviceOptions(Boolean(media)),
           },
         }
       : {

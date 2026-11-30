@@ -50,3 +50,12 @@ export async function captions(
   r.start();
   return () => r.stop();
 }
+
+export function canInstallSpeech() {
+  return !native && typeof api()?.install === "function";
+}
+export async function installSpeech() {
+  if (!canInstallSpeech() || !(await api().install({
+    langs: [navigator.language || "en-US"], processLocally: true,
+  }))) throw Error("Speech language download is unavailable.");
+}

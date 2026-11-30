@@ -35,7 +35,7 @@ export function mountOfflineSetup(box: HTMLDetailsElement) {
     if (ios) {
       if (text === "ineligible") guide = "This iPhone cannot run Apple Intelligence. Saved sources and guided practice work offline.";
       else if (text !== "available") guide = "Open Settings → Apple Intelligence & Siri. Enable Apple Intelligence, keep Wi-Fi connected, and let iOS finish preparing the model. Then check again.";
-      guide += " While online, use the Gemini caption button on a page or drawing to save a description for offline questions.";
+      guide += " For pages, save a Gemini caption while online. In Chill zone, online AI saves a drawing caption when you send a story turn.";
     } else if (text === "unavailable" || image === "unavailable") {
       guide = window.TermleafAndroid
         ? "Update Android and AICore on a compatible device. Guided activities work while the model is unavailable."

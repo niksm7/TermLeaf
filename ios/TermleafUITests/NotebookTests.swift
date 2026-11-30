@@ -22,6 +22,14 @@ final class NotebookTests: XCTestCase {
     let home = app.buttons["Termleaf study desk"]
     XCTAssertTrue(home.waitForExistence(timeout: 10))
     home.tap()
+    app.buttons["Your profile"].tap()
+    app.buttons["Replay guided tour"].tap()
+    XCTAssertTrue(app.staticTexts["Open your first book"].waitForExistence(timeout: 5))
+    app.buttons["Next"].tap()
+    XCTAssertTrue(app.staticTexts["Bring your own pages"].waitForExistence(timeout: 5))
+    app.buttons["Back"].firstMatch.tap()
+    XCTAssertTrue(app.staticTexts["Open your first book"].waitForExistence(timeout: 5))
+    app.buttons["Skip tour"].tap()
     let library = app.tabBars.buttons["studio-tab-library"]
     XCTAssertTrue(library.waitForExistence(timeout: 5))
     library.tap()

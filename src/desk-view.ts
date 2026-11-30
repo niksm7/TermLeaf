@@ -86,7 +86,7 @@ export function profileView(p?: Profile, earlier = false) {
       .join("") +
     '</div></fieldset><label class="check"><input type="checkbox" id="cloud" ' +
     (p?.cloud ? "checked" : "") +
-    '><span>Use online AI when needed<small>Send selected material, recordings, and conversation to Gemini when device AI is unavailable.</small></span></label><button class="primary">' +
+    '><span>Use online AI when needed<small>Allow Gemini to help with selected material. In Chill zone, sending a story turn also saves a caption of your drawing for offline use.</small></span></label><button class="primary">' +
     (p ? "Save profile" : "Open my study desk") +
     '</button></form><details class="offline-setup" id="deviceModel"><summary>Offline AI setup</summary><div class="offline-body" aria-live="polite">Checking this device…</div></details>' +
     (earlier
@@ -97,6 +97,7 @@ export function profileView(p?: Profile, earlier = false) {
           "book",
         )
       : "") +
+    (p ? btn("tour-start", "Replay guided tour", "soft") : "") +
     btn("logout", p ? "Sign out" : "Back to sign-in", "link") +
     "</section>"
   );

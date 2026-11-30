@@ -1,3 +1,4 @@
+import { mountTour, tourStops } from "./desk-tour";
 import { generate } from "./ai";
 import { mountSketchTools, sketchToolsView } from "./sketch-tools";
 import { mountOfflineSetup } from "./offline-setup";
@@ -13,7 +14,7 @@ import {
   authMessage,
   googleAccount,
 } from "./desk-auth";
-import { read, put, putRecords, base64, hash, bytes } from "./storage";
+import { read, put, putRecords, base64, unbase, hash, bytes } from "./storage";
 import { native, bridge } from "./native";
 import { pack, unpack } from "./pack";
 import {
@@ -102,6 +103,8 @@ let owner = "",
   books: Volume[] = [],
   sessions: Lesson[] = [];
 let hasEarlier = false;
+let tourStep = -1;
+const tourKey = (id: string) => "desk/tour/" + id;
 let screen = "auth",
   signup = true,
   emailOpen = false,
@@ -190,7 +193,12 @@ function holdControls() {
     });
 }
 function network() {
-  if (session && screen === "session") showCaption(session);
+  if (session && screen === "session") {
+    showCaption(session);
+    root.querySelector<HTMLElement>('[data-a="online-once"]')?.toggleAttribute("hidden", !navigator.onLine);
+    const note = el("modelNote");
+    if (note && session.mode === "chill") note.textContent = netMessage();
+  }
   document.querySelectorAll(".network").forEach((n) => {
     n.textContent = navigator.onLine ? "" : "Offline";
   });
@@ -306,7 +314,10 @@ function showCaption(s: Lesson) {
   box.innerHTML = (caption ? '<details class="saved-caption"><summary>Saved Gemini caption · ' +
     esc(caption.target) + '</summary><p>' + esc(caption.text) + '</p></details>' : "") +
     (caption?.target === "region" && !region ? '<label><input type="checkbox" id="useRegionCaption">Use the saved region for my next question</label>' : "") +
-    (canSend ? btn("caption-image", "Send " + target + " to Gemini for an offline caption", "link") : "");
+    (canSend && s.mode === "read" ? btn("caption-image", "Send " + target + " to Gemini for an offline caption", "link") : "") +
+    (canSend && s.mode === "chill" && !caption ? '<small>' +
+      (profile?.cloud ? "Gemini saves an offline caption when you send your next story turn."
+        : "With online AI, your next story turn also saves an offline caption.") + '</small>' : "");
 }
 function sessionView(s: Lesson) {
   const head =
@@ -349,10 +360,8 @@ function sessionView(s: Lesson) {
     turnsView(s) +
     composer(s, region) +
     (s.mode === "read" || s.mode === "chill" ? '<div id="imageCaption"></div>' : "") +
-    (!profile!.cloud &&
-    navigator.onLine &&
-    location.protocol !== "chrome-extension:"
-      ? btn("online-once", "Allow online AI for this reply", "link")
+    (!profile!.cloud && location.protocol !== "chrome-extension:"
+      ? btn("online-once", s.mode === "chill" ? "Continue once with Gemini" : "Allow online AI for this reply", "link")
       : "") +
     '<small class="model-note" id="modelNote">' +
     esc(netMessage()) +
@@ -399,6 +408,7 @@ async function render() {
     content +
     '<p id="notice" role="status" aria-live="polite"></p></main>' +
     (profile && isTab(screen) ? navigationView(screen) : "");
+  if (profile) mountTour(root, screen, tourStep);
   syncNavigation();
   network();
   holdControls();
@@ -481,7 +491,9 @@ async function render() {
 async function restore(): Promise<void> {
   const turn = ++version;
   const who = await ownerId(),
-    p = who ? await read<Profile>(profileKey(who)) : undefined;
+    [p, step] = who ? await Promise.all([
+      read<Profile>(profileKey(who)), read<number>(tourKey(who)),
+    ]) : [];
   if (turn !== version) return;
   if (who !== owner) {
     setup = stateFor("read");
@@ -494,6 +506,7 @@ async function restore(): Promise<void> {
     latestAudio = "";
   }
   owner = who;
+  tourStep = step ?? -1;
   profile =
     p && p.name && ageGroupIndex(p.age) >= 0 && styles.includes(p.style)
       ? p
@@ -551,7 +564,9 @@ async function route(): Promise<void> {
   else if (where === "rough" && setup) screen = "rough";
   else screen = "home";
   await render();
-  window.scrollTo(0, 0);
+  const tour = el("deskTour");
+  if (tour) tour.scrollIntoView({ block: "nearest" });
+  else window.scrollTo(0, 0);
 }
 async function go(path: string) {
   const h = "#" + path;
@@ -580,7 +595,15 @@ onAuthStateChanged(auth, () => {
   if (busy) identityDirty = true;
   else void restore().catch(announceError);
 });
-function chooseFile(accept: string) {
+async function chooseFile(accept: string): Promise<File | undefined> {
+  if (window.webkit?.messageHandlers?.termleaf) {
+    const result = await bridge("pickStudyFile");
+    if (!result) return;
+    const { name, data } = JSON.parse(result) as { name: string; data: string };
+    return new File([unbase(data)], name, {
+      type: name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream",
+    });
+  }
   return new Promise<File | undefined>((resolve) => {
     const input = document.createElement("input");
     input.type = "file";
@@ -859,7 +882,9 @@ async function record() {
 }
 async function send(onlineOnce = false) {
   const s = session!,
-    question = value("reply");
+    question = value("reply"),
+    drawing = s.drawing;
+  let drawingCaption = drawing ? s.captions?.drawing : undefined;
   if (!question) throw Error("Add a few words first.");
   if (recording()) await finishCapture();
   const focus =
@@ -888,22 +913,44 @@ async function send(onlineOnce = false) {
   msg("Preparing a reply…");
   try {
     const pref = onlineOnce ? { ...profile!, cloud: true } : profile!;
-    const caption = (s.mode === "read" || s.mode === "chill") && !highlight
-      ? s.captions?.[captionSlot(s)] : undefined;
-    const useCaption = caption && (!navigator.onLine || !pref.cloud) && !(await hasVision()) &&
+    let captionFailed = false;
+    if (s.mode === "chill" && drawing && !drawingCaption && pref.cloud &&
+        navigator.onLine && location.protocol !== "chrome-extension:") {
+      msg("Gemini is saving an offline caption for your drawing…");
+      const result = await Promise.all([describeImage(drawing, true), hash(bytes(drawing))]).catch(() => undefined);
+      if (result) {
+        const [text, fingerprint] = result;
+        drawingCaption = { text, fingerprint, target: "drawing" };
+        if (s === session && s.drawing === drawing) {
+          (s.captions ??= {}).drawing = drawingCaption;
+          await save();
+          showCaption(s);
+        }
+      } else {
+        captionFailed = true;
+      }
+      msg("Writing your next story turn…");
+    }
+    const caption = s.mode === "chill" ? drawingCaption
+      : s.mode === "read" && !highlight ? s.captions?.[captionSlot(s)] : undefined;
+    const useCaption = caption && (s.mode === "chill" ||
+      ((!navigator.onLine || !pref.cloud) && !(await hasVision()))) &&
       (region ? caption.target === "region" && caption.fingerprint === await hash(bytes(region))
         : caption.target !== "region" || el<HTMLInputElement>("useRegionCaption")?.checked);
     const context = s.mode === "read" ? [...s.context, ...clippingContext(currentBook(), s.page)] : s.context;
     let reply;
     if (useCaption) {
       const source = { label: "Saved Gemini caption · " + caption.target, text: caption.text };
-      const words = context.map(({image, ...text}) => text);
+      const words = s.mode === "chill" && navigator.onLine && pref.cloud
+        ? context : context.map(({image, ...text}) => text);
       reply = await coach({ ...s, drawing: undefined, context: words }, pref, question, source);
       reply.via += " · saved caption";
       if (s.mode === "chill" && reply.via.startsWith("Guided"))
         reply.text = caption.text + "\n\n" + reply.text;
     } else {
-      reply = await coach({ ...s, context }, pref, question, focus);
+      // After a caption failure, continue locally without uploading the drawing a second time.
+      reply = await coach({ ...s, drawing, context }, captionFailed ? { ...pref, cloud: false } : pref, question, focus);
+      if (captionFailed) reply.via += " · offline caption unavailable";
     }
     s.turns.push(reply);
   } catch {
@@ -921,6 +968,17 @@ async function send(onlineOnce = false) {
   el("reply")?.scrollIntoView({ block: "nearest" });
 }
 async function action(a: string) {
+  if (a.startsWith("tour-") && profile) {
+    const next = a === "tour-start" ? 0 : a === "tour-back" ? Math.max(0, tourStep - 1)
+      : a === "tour-next" ? tourStep + 1 : -1;
+    const step = tourStops[next] ? next : -1;
+    await put(tourKey(owner), step);
+    tourStep = step;
+    if (a === "tour-skip") await render();
+    else await go(tourStops[step]?.screen ?? "home");
+    el("tourTitle")?.focus({ preventScroll: true });
+    return;
+  }
   if (a === "google") {
     await googleAccount();
     await restore();
@@ -1033,11 +1091,11 @@ async function action(a: string) {
   }
   const s = session;
   if (!s) return;
-  if (a === "caption-image") {
+  if (a === "caption-image" && s.mode === "read") {
     const image = captionImage(s);
     if (!image || !navigator.onLine || location.protocol === "chrome-extension:") return;
     const slot = captionSlot(s);
-    const target = s.mode === "chill" ? "drawing" : region ? "region" : "page";
+    const target = region ? "region" : "page";
     msg("Preparing your offline caption…");
     const [text, fingerprint] = await Promise.all([describeImage(image), hash(bytes(image))]);
     if (session !== s || captionSlot(s) !== slot || captionImage(s) !== image) {
@@ -1263,7 +1321,7 @@ root.addEventListener("submit", (e) => {
       if (!isNumericAge(p.age)) throw Error("Enter your age in whole years.");
       if (!p.name || !styles.includes(p.style))
         throw Error("Enter your name and choose a study style.");
-      await put(profileKey(owner), p);
+      await putRecords(profile ? [[profileKey(owner), p]] : [[profileKey(owner), p], [tourKey(owner), 0]]);
       profile = p;
       if (location.hash === "#profile") history.replaceState(null, "", "#home");
       return restore();

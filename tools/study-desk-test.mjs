@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { checkOralFollowup } from "./oral-followup-check.mjs";
+import { checkDrawingCaptions } from "./chill-caption-check.mjs";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { chromium } from "playwright-core";
@@ -113,6 +115,24 @@ try {
   await p.locator("#setupForm").waitFor();
   await click("home");
   await p.getByRole("heading", { name: "Study desk", exact: true }).waitFor();
+  const tour = p.getByRole("region",{name:"Open your first book"});
+  await tour.waitFor();
+  await click("tour-next");
+  await p.getByRole("heading",{name:"Bring your own pages"}).waitFor();
+  await p.reload();
+  await p.getByRole("heading",{name:"Bring your own pages"}).waitFor();
+  await click("tour-back");
+  await tour.waitFor();
+  await click("tour-next"); await click("tour-next");
+  await p.getByRole("heading",{name:"Choose how to practise"}).waitFor();
+  await click("tour-next"); await click("tour-next");
+  assert.equal(await p.locator("#deskTour").count(),0);
+  await p.reload(); await p.getByRole("heading",{name:"Study desk",exact:true}).waitFor();
+  assert.equal(await p.locator("#deskTour").count(),0);
+  await click("profile"); await click("tour-start"); await tour.waitFor();
+  await click("tour-skip"); await p.reload(); await p.getByRole("heading",{name:"Study desk",exact:true}).waitFor();
+  assert.equal(await p.locator("#deskTour").count(),0);
+  console.log("Guided tour: deferred deep link, real destinations, back, resume, finish, replay and skip");
   await p.getByRole("navigation", { name: "Study navigation" }).getByRole("button", { name: "Library" }).click();
   await p.getByRole("heading", { name: "Library", exact: true }).waitFor();
   await click("read-book-starter");
@@ -380,6 +400,8 @@ try {
   await p.getByRole("button", { name: "Continue with Google" }).waitFor();
   await p.goto(url + "/#session/unknown");
   await p.getByRole("button", { name: "Continue with Google" }).waitFor();
+  await checkDrawingCaptions(browser, url);
+  await checkOralFollowup(browser, url);
   assert.deepEqual(errors, []);
   console.log("Mobile layout, logout and deep-link gate");
 } catch (e) {

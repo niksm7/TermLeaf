@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+
+// Exercise the real UI and persistent library with a controlled native model bridge.
+export async function checkDrawingCaptions(browser, url) {
+  const ctx = await browser.newContext({ viewport: { width: 430, height: 880 } });
+  try {
+    await ctx.addInitScript(() => {
+      window.captionProbe = { images:0, text:0, fail:false, hold:false };
+      window.webkit = {messageHandlers:{termleaf:{postMessage: async raw => {
+        const {id,action,value} = JSON.parse(raw);
+        const probe = window.captionProbe;
+        let answer = "";
+        if (action === "load") answer = "null";
+        else if (action === "modelStatus") answer = "available";
+        else if (action === "cloudMedia") {
+          const packet = JSON.parse(value);
+          if (packet.mimeType !== "image/jpeg" || !packet.data || !packet.text.includes("storyteller")) {
+            window.termleafReply(id,false,"Expected a drawing caption request"); return;
+          }
+          const n = ++probe.images;
+          if (probe.hold) await new Promise(resolve => { probe.release = resolve; });
+          if (probe.fail) { window.termleafReply(id,false,"Temporary service error"); return; }
+          answer = JSON.stringify({text:"A blue shape in drawing version " + n,route:"Cloud with permission"});
+        } else if (action === "local") {
+          probe.text++;
+          const version = value.match(/blue shape in drawing version (\d+)/)?.[1];
+          answer = JSON.stringify({text:version ? "The blue shape adventures on, version " + version : "The story continues.", route:"On this device"});
+        }
+        window.termleafReply(id,true,answer);
+      }}}};
+    });
+    const p = await ctx.newPage();
+    const click = action => p.locator('[data-a="' + action + '"]').first().click();
+    const idle = () => p.waitForFunction(() => !document.querySelector("#app[aria-busy]"));
+    const send = async (once = false) => {
+      await p.locator("#reply").fill("What will my character do next?");
+      if (once) await click("online-once");
+      else await p.getByRole("button",{name:"Continue story",exact:true}).click();
+      await idle();
+    };
+    const draw = async (x = 38) => {
+      await p.locator("#drawing").click({position:{x,y:50}});
+    };
+    const startStory = async () => {
+      await click("home");
+      await click("setup-chill");
+      await p.getByRole("button",{name:"Open sketchbook"}).click();
+      await idle();
+    };
+    const count = () => p.evaluate(() => window.captionProbe.images);
+    await p.goto(url);
+    await click("device");
+    await p.locator("#name").fill("Mira"); await p.locator("#age").fill("20");
+    await p.getByText("Step by step",{exact:true}).click();
+    await p.getByRole("button",{name:"Open my study desk"}).click();
+    await click("tour-skip");
+    await startStory();
+    await draw(); await send();
+    assert.equal(await count(),0,"A local-only profile must not upload a drawing");
+    await send(true);
+    assert.equal(await count(),1);
+    assert.match(await p.locator(".saved-caption p").textContent(),/version 1/);
+
+    await click("profile"); await p.locator("#cloud").check();
+    await p.getByRole("button",{name:"Save profile"}).click();
+    await startStory(); await send();
+    assert.equal(await count(),1,"A blank sketch should not be captioned");
+    await draw(); await send();
+    assert.equal(await count(),2);
+    assert.match(await p.locator(".turn:not(.mine)").last().innerText(),/version 2/);
+    await send(); assert.equal(await count(),2,"Reuse the caption on later turns");
+    await draw(62); assert.equal(await p.locator(".saved-caption").count(),0);
+    await send(); assert.equal(await count(),3);
+    // The mock native shell uses HTTP in this test. Cache its assets to stand in for the installed bundle.
+    await p.evaluate(async () => { await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready; });
+    await p.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await ctx.setOffline(true); await p.reload();
+    await p.locator(".saved-caption").waitFor();
+    await send();
+    assert.equal(await count(),0,"No upload after reopening offline");
+    assert.match(await p.locator(".turn:not(.mine)").last().innerText(),/On-device AI · saved caption[\s\S]*version 3/);
+    await draw(74); await send();
+    assert.equal(await count(),0);
+    await ctx.setOffline(false);
+    await p.evaluate(() => { window.captionProbe.fail = true; });
+    await send();
+    assert.equal(await count(),1);
+    assert.match(await p.locator(".turn:not(.mine)").last().innerText(),/offline caption unavailable/);
+    assert.equal(await p.locator(".saved-caption").count(),0);
+    await p.evaluate(() => { window.captionProbe.fail = false; window.captionProbe.hold = true; });
+    await p.locator("#reply").fill("My next chapter"); await p.getByRole("button",{name:"Continue story",exact:true}).click();
+    await p.waitForFunction(() => !!window.captionProbe.release);
+    await draw(105);
+    await p.evaluate(() => { window.captionProbe.hold = false; window.captionProbe.release(); });
+    await idle(); assert.equal(await p.locator(".saved-caption").count(),0,"An in-flight caption belongs to the submitted drawing");
+    await send(); assert.match(await p.locator(".saved-caption p").textContent(),/version 3/);
+    await p.locator("#clearDrawing").click(); await p.locator("#confirmClear").click(); await idle();
+    assert.equal(await p.locator(".saved-caption").count(),0);
+    console.log("Drawing captions: automatic, one-time permission, cache, offline reopen, edits, failure, retry and clear");
+  } finally { await ctx.close(); }
+}

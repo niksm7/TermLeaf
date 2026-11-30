@@ -840,3 +840,19 @@ select {
 .hue-wheel { position: relative; width: 140px; height: 140px; margin: 3px auto; touch-action: none; cursor: crosshair; }
 .hue-wheel::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgb(0 0 0 / var(--shade,0)); }
 .colour-marker { position: absolute; width: 12px; height: 12px; border: 2px solid white; box-shadow: 0 0 0 1px #222; border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; }
+
+#deskTour {
+  margin: 0 0 16px;
+  padding: 15px 18px;
+  border-radius: 16px;
+  background: #eaf0ff;
+  color: #192f5b;
+  scroll-margin: 12px;
+}
+#deskTour h2 { margin: 6px 0; font-size: 1.22rem; }
+#deskTour p { margin: 0; max-width: 55ch; }
+.tour-heading, .tour-actions { display: flex; align-items: center; gap: 8px; }
+.tour-heading { justify-content: space-between; }
+.tour-heading small { font-weight: 700; }
+.tour-actions { margin-top: 12px; }
+.tour-focus { outline: 2px solid #405ec1; outline-offset: 4px; }

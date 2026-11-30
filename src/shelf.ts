@@ -214,21 +214,24 @@ export async function importEarlier(owner: string) {
   }
   await putRecords([...records, ["desk/earlier-done", true]]);
 }
+export async function imageJPEG(url: string) {
+  const im = new Image();
+  im.src = url;
+  await im.decode();
+  const scale = Math.min(1, 1800 / Math.max(im.width, im.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(im.width * scale));
+  canvas.height = Math.max(1, Math.round(im.height * scale));
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "white";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.88);
+}
 export async function imageURL(file: File) {
   const url = URL.createObjectURL(file);
   try {
-    const im = new Image();
-    im.src = url;
-    await im.decode();
-    const scale = Math.min(1, 1800 / Math.max(im.width, im.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(im.width * scale));
-    canvas.height = Math.max(1, Math.round(im.height * scale));
-    const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL("image/jpeg", 0.88);
+    return await imageJPEG(url);
   } catch {
     throw Error(
       "This image could not be opened. Try a PNG, JPEG or WebP copy.",

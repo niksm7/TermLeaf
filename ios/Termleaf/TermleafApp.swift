@@ -180,7 +180,7 @@ private struct NotebookView: UIViewRepresentable {
     UIDocumentPickerDelegate
   {
     weak var web: WKWebView?
-    private var pending: (id: String, export: Bool, url: URL?)?
+    private var pending: (id: String, action: String, url: URL?)?
     private let library = Library()
     private var activePDF: PDFDocument?
     private let audio = NotebookAudio()
@@ -332,7 +332,7 @@ private struct NotebookView: UIViewRepresentable {
                 "text": text,
                 "route": action == "local" ? "On this device" : "Cloud with permission",
               ]), as: UTF8.self)
-          case "export", "import":
+          case "export", "import", "pickStudyFile":
             try picker(id: id, action: action, value: value)
             return
           default: throw NotebookError("Unknown notebook action.")
@@ -361,17 +361,18 @@ private struct NotebookView: UIViewRepresentable {
         let url = dir.appendingPathComponent("Termleaf notebook.termleaf")
         try data.write(to: url, options: .atomic)
         picker = UIDocumentPickerViewController(forExporting: [url], asCopy: true)
-        pending = (id, true, url)
+        pending = (id, action, url)
       } else {
-        picker = UIDocumentPickerViewController(forOpeningContentTypes: [.data], asCopy: true)
-        pending = (id, false, nil)
+        let types: [UTType] = action == "pickStudyFile" ? [.pdf, UTType(filenameExtension: "termleaf") ?? .data] : [.data]
+        picker = UIDocumentPickerViewController(forOpeningContentTypes: types, asCopy: true)
+        pending = (id, action, nil)
       }
       picker.delegate = self
       parent.present(picker, animated: true)
     }
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
       if let p = pending {
-        reply(p.id, false, "File action cancelled.")
+        reply(p.id, p.action == "pickStudyFile", p.action == "pickStudyFile" ? "" : "File action cancelled.")
         cleanup()
       }
     }
@@ -388,8 +389,14 @@ private struct NotebookView: UIViewRepresentable {
       defer { cleanup() }
       do {
         guard let url = urls.first else { throw NotebookError("No file selected.") }
-        if p.export {
+        if p.action == "export" {
           reply(p.id, true, "saved")
+          return
+        }
+        if p.action == "pickStudyFile" {
+          let payload = ["name": url.lastPathComponent, "data": try Data(contentsOf: url, options: .mappedIfSafe).base64EncodedString()]
+          let json = try JSONSerialization.data(withJSONObject: payload)
+          reply(p.id, true, String(decoding: json, as: UTF8.self))
           return
         }
         let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? Int.max

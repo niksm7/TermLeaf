@@ -11,12 +11,20 @@ android {
         applicationId = "study.termleaf.notebook"
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
+        versionCode = 16
         versionName = "2.0"
+        val firebaseKey = providers.gradleProperty("termleafAndroidApiKey")
+            .orElse(providers.environmentVariable("TERMLEAF_ANDROID_API_KEY"))
+            .orNull
+        if (!firebaseKey.isNullOrBlank()) {
+            resValue("string", "google_app_id", "1:87617095209:android:46ac128d3fe8c7150efe38")
+            resValue("string", "google_api_key", firebaseKey)
+        }
     }
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

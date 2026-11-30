@@ -1,0 +1,42 @@
+{
+  "iPhoneBuild": "2.0 (15)",
+  "chromeExtensionVersion": "2.0.5",
+  "liveChillZone": {
+    "platform": "Desktop Chrome with the on-device model available",
+    "drawing": "Synthetic blue triangle",
+    "savedGeminiCaption": "A blue triangle is centered on a plain light background.",
+    "firstStoryRoute": "On-device AI \u00b7 saved caption",
+    "offlineConnection": "blocked by CSP during offline turn",
+    "offlineRoute": "On-device AI \u00b7 saved caption",
+    "offlineResponseExcerpt": "Your character is blue!"
+  },
+  "automatedCoverage": {
+    "drawing": [
+      "cloud preference",
+      "one-turn cloud permission",
+      "caption reuse",
+      "offline reopen",
+      "edits",
+      "stale responses",
+      "clear",
+      "failed caption and retry"
+    ],
+    "firstUseTour": [
+      "first launch",
+      "destinations",
+      "back",
+      "resume",
+      "finish",
+      "skip",
+      "replay",
+      "existing profiles",
+      "deep links"
+    ],
+    "iOS": {
+      "device": "iPhone 17 simulator",
+      "os": "26.5",
+      "passedUITests": 2,
+      "failedUITests": 0
+    }
+  }
+}

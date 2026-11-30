@@ -1,14 +1,22 @@
 # Termleaf
 
-**Study your books, even offline.** A study desk for students who take their books somewhere their internet connection can’t follow. Bring a PDF, a figure clipped from a website, or a notebook of your own. Read it, question it, debate it, and rehearse an answer in your own words.
+**Your textbook answers back. Offline.** Clip a diagram before the train leaves, then ask a question you think of halfway home. Termleaf uses Firebase AI Logic to help students reason about their own pages, debate a topic, rehearse an answer and check the evidence.
 
-[Open the live study desk](https://termleaf-515623.web.app/) · [Get the sample graph](https://storage.googleapis.com/termleaf-515623-showcase/submission/v1/cooling-at-20-minutes.pdf) · [Download the Chrome extension](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Chrome-Extension.zip) · [Download the Android APK](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Android.apk)
+[Download the desktop study desk](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Desktop.zip) · [Download the Chrome extension](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Chrome-Extension.zip) · [Download the Android APK](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Android.apk) · [Get the demo graph](https://storage.googleapis.com/termleaf-515623-showcase/submission/v2/cooling-at-20-minutes.pdf)
 
-<img src="https://storage.googleapis.com/termleaf-515623-showcase/submission/v1/01-termleaf-cover.jpg" alt="Termleaf’s study desk with the sample heat experiment and four more study activities" width="720">
+<img src="https://storage.googleapis.com/termleaf-515623-showcase/submission/v2/01-termleaf-cover.jpg" alt="Termleaf’s study desk with the sample heat experiment and four more study activities" width="720">
+
+## Try Termleaf
+
+**Desktop Chrome** gives you the clearest test of both cloud and on-device AI. Extract the desktop ZIP above. From the extracted folder, run `python3 tools/serve-local.py` on macOS or Linux, or `py -3 tools/serve-local.py` on Windows. Keep the terminal open and visit `http://localhost:4176/open-study-desk.html` in Chrome. Python 3 is required for this packaged launcher. The address is local to your machine. The download includes the complete app.
+
+**Chrome extension** installs independently. Unzip its own download and follow [Capture a figure from Chrome](#capture-a-figure-from-chrome). The side panel can study locally or guide an activity. For a cloud Gemini caption, use the desktop study desk or a mobile installation that passes App Check.
+
+**Android** installs from the APK. Prepared practice works on the emulator. The sideloaded emulator accepted the judge login but Play Integrity rejected its cloud caption. Use the desktop ZIP to reproduce the cloud test. Android local generation needs supported hardware with its model ready. For the iPhone route, see the native development instructions below.
 
 ## Try the experiment
 
-1. Open the live desk in Chrome while connected. Choose **Use a device profile**, enter a name and age, select an explanation style, and open your desk. You can also sign in with Google or email. The short tour can be skipped or replayed from your avatar.
+1. Open the local desk in Chrome while connected. Judges can use the email account supplied privately. Choose **Continue with email**, then **Already have an account? Sign in** if the form offers account creation. Enter a name, age and explanation style. Turn on **Use online AI when needed** to test cloud captions. Google sign-in and a device profile are also available. The short tour can be skipped or replayed from your avatar.
 2. Open **The heat experiment** to explore immediately, or import the one-page graph linked above. Both cups started at 80°C. After twenty minutes the covered cup measured 58°C and the open cup 46°C.
 3. Open your avatar and choose **Offline AI setup**. On an image-ready desktop Chrome installation, disconnect, select the bars in the imported PDF and ask *“Which cup stayed warmer, and by how much?”* Compare the response with the 12°C difference. On a device without a ready model, try **Exam practice** with the sample book and check your answer against the source.
 4. Try a harder question in **Oral rehearsal**. *“Does the graph prove the lid reduced evaporation? What else would you measure?”* Record or type a response, then answer the follow-up.
@@ -36,17 +44,17 @@
 
 The iPhone and desktop Chrome paths are demonstrated on hardware. The Android emulator demonstration covers offline prepared practice. Open **Offline AI setup** before going offline to check text, image and speech readiness. Chrome can offer a model download. Apple manages its model through **Settings → Apple Intelligence & Siri**.
 
-<img src="https://storage.googleapis.com/termleaf-515623-showcase/submission/v1/07-hybrid-architecture.jpg" alt="Two routes for a selected figure: Gemini cloud captions for iPhone and fresh-pixel inference on desktop Chrome" width="720">
+<img src="https://storage.googleapis.com/termleaf-515623-showcase/submission/v2/07-hybrid-architecture.jpg" alt="Two routes for a selected figure: Gemini cloud captions for iPhone and fresh-pixel inference on desktop Chrome" width="720">
 
 ## Capture a figure from Chrome
 
 1. Unzip the extension, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`. The repository also includes the [unpacked extension](builds/chrome-extension).
-2. Open the [cooling experiment](https://termleaf-515623.web.app/material/cooling.html). Click the toolbar leaf to crop a graph. Highlight text and choose **Study this passage in Termleaf** to collect a passage. **Ask beside this page** keeps the source visible.
+2. With the local desk running, open `http://localhost:4176/material/cooling.html` in Chrome. You can also clip a normal article tab. Click the toolbar leaf to crop a graph. Highlight text and choose **Study this passage in Termleaf** to collect a passage. **Ask beside this page** keeps the source visible.
 3. **Continue in study desk** opens the same clipping and conversation. **Take notebook to the app** exports a `.termleaf` file. Choose **Import a book** in the receiving library.
 
 ## Run it locally
 
-The prebuilt web app is in `dist/`. On macOS, **Open Termleaf in Chrome.command** starts a loopback server. For development, use Node.js and run:
+The prebuilt web app is in `dist/`. Run `python3 tools/package-desktop.py` after the web build to refresh the portable desktop ZIP. Firebase Hosting publishes only the extension sign-in callback and its supporting files. On macOS, **Open Termleaf in Chrome.command** starts a loopback server. For development, use Node.js and run:
 
 ```sh
 npm ci

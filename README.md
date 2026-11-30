@@ -1,43 +1,66 @@
 # Termleaf
 
-Termleaf is a study desk where students can read a book, debate a topic, rehearse aloud, prepare for an exam, and turn a drawing into a story.
+**Study your books, even offline.** A study desk for students who take their books somewhere their internet connection can’t follow. Bring a PDF, a figure clipped from a website, or a notebook of your own. Read it, question it, debate it, and rehearse an answer in your own words.
 
-## Open the app
+[Open the live study desk](https://termleaf-515623.web.app/) · [Get the sample graph](https://storage.googleapis.com/termleaf-515623-showcase/submission/v1/cooling-at-20-minutes.pdf) · [Download the Chrome extension](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Chrome-Extension.zip) · [Download the Android APK](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Android.apk)
 
-On this Mac, double-click **Open Termleaf in Chrome.command**. On Android, install **builds/Termleaf-Android.apk**. For the registered development iPhone, use **Install Termleaf on iPhone.command**. The iOS simulator package is in **builds/Termleaf-iOS-Simulator.zip**.
+<img src="https://storage.googleapis.com/termleaf-515623-showcase/submission/v1/01-termleaf-cover.jpg" alt="Termleaf’s study desk with the sample heat experiment and four more study activities" width="720">
 
-Choose **Continue with Google**, use email and password, or open the shared device profile for offline use. Enter your name and age in years, then choose how you like things explained. Google sign-in opens the system account chooser on mobile and a dedicated sign-in tab in the extension. First-time sign-in needs internet. Returning learners can reopen an existing session offline. The avatar opens these settings later. The profile and books are stored separately for each account on each installation. Earlier notebooks on this device can be brought in through the profile.
+## Try the experiment
 
-| Activity | What to try |
+1. Open the live desk in Chrome while connected. Choose **Use a device profile**, enter a name and age, select an explanation style, and open your desk. You can also sign in with Google or email. The short tour can be skipped or replayed from your avatar.
+2. Open **The heat experiment** to explore immediately, or import the one-page graph linked above. Both cups started at 80°C. After twenty minutes the covered cup measured 58°C and the open cup 46°C.
+3. Open your avatar and choose **Offline AI setup**. On an image-ready desktop Chrome installation, disconnect, select the bars in the imported PDF and ask *“Which cup stayed warmer, and by how much?”* Compare the response with the 12°C difference. On a device without a ready model, try **Exam practice** with the sample book and check your answer against the source.
+4. Try a harder question in **Oral rehearsal**. *“Does the graph prove the lid reduced evaporation? What else would you measure?”* Record or type a response, then answer the follow-up.
+
+## Five ways to study the same material
+
+| Activity | What you can do |
 | --- | --- |
-| Engage with your book | Choose a sample, import a complete PDF or a portable notebook, or build a notebook from photos and pasted text. Turn pages, zoom, enhance contrast, and ask about a selected region. |
-| Debate a topic | Choose books or enter a motion. Online research saves Wikipedia excerpts with source links. A prepared brief and the conversation stay available for later rounds. |
-| Rehearse for a verbal exam | Choose one or more books or enter a topic. Hear a question, record or type an answer, then respond to the follow-up. Recorded answers can be played back and their transcripts edited. |
-| Prepare for an exam | Choose multiple choice, written answers, a mixed test, or flashcards. Compare written responses to the reference and review the completed set. |
-| Chill zone | Draw with a finger, pen or mouse, describe a character, and take turns telling a story. The sketch and conversation reopen together. |
+| **Engage with your book** | Import a PDF, pick the sample, or make a notebook from photos and pasted text. Turn pages, zoom or enhance contrast, select a diagram and ask about it. |
+| **Debate a topic** | Start from a book or a motion. Look up linked Wikipedia excerpts online, then reopen the brief and challenge the argument offline. |
+| **Rehearse for a verbal exam** | Combine books and context. Listen to a question, record or type an answer, edit the transcript, then respond to feedback. Speech availability depends on device support. |
+| **Prepare for an exam** | Choose pages across books, add notes or images, and practice with multiple choice, written questions, mixed sets or flashcards. Review completed sets in Sessions. |
+| **Chill zone** | Pick a colour, sketch a character and write its first scene. The first story turn saves a Gemini caption when online AI is allowed. Reopen the story offline and carry its details into the next scene. |
 
-The book picker accepts extra text and images. For practice across longer books, expand **Choose specific pages** and enter page numbers or ranges. The reader trims blank page borders and enhances contrast. **Original page** restores the full layout. Termleaf uses PDFKit on iPhone and PDF.js on the web and Android.
+**Desk** resumes your reading. **Library** holds books and portable notebooks. **Sessions** reopens conversations, drawings and practice. The book picker accepts extra text and images. Profiles and libraries are local to each account on each installation. You can transfer a notebook as a file.
 
-On the maintainer’s Mac, the iPhone and Chrome test guide is in `docs/quick-test.md`.
+## When the connection changes
 
-## Getting around on mobile
+| Where you study | What happens |
+| --- | --- |
+| **iPhone** | Select a region and give Gemini permission to caption it online. Once disconnected, the Apple text model uses that saved description for new questions. Look for **On-device AI · saved caption**. |
+| **Desktop Chrome** | With a ready image-capable local model, Gemini Nano can read a new crop offline through Firebase AI Logic. The answer is labeled **On-device image AI**. |
+| **Cloud** | On web and mobile, the student can allow Gemini to use selected material through Firebase AI Logic and App Check. The Chrome extension uses a local model or guided study. |
+| **Any device without a ready model** | Books, saved sources, conversations and source-based exercises remain available. The app labels prepared practice. Load the web app once online so the browser can cache it. Installed apps bundle their files. |
 
-Desk opens your most recent reading session at its saved page. Library holds your books and lets you import a PDF or build a notebook. Sessions lists saved conversations, tests and reading sessions. The installed iOS and Android apps use system tab controls for these destinations. In the reader, swipe across a page to turn it or use the page controls. **Ask about this page** opens the discussion in a sheet on a phone.
+The iPhone and desktop Chrome paths are demonstrated on hardware. The Android emulator demonstration covers offline prepared practice. Open **Offline AI setup** before going offline to check text, image and speech readiness. Chrome can offer a model download. Apple manages its model through **Settings → Apple Intelligence & Siri**.
 
-## Study from Chrome
+<img src="https://storage.googleapis.com/termleaf-515623-showcase/submission/v1/07-hybrid-architecture.jpg" alt="Two routes for a selected figure: Gemini cloud captions for iPhone and fresh-pixel inference on desktop Chrome" width="720">
 
-Extract **builds/Termleaf-Chrome-Extension.zip**, open **chrome://extensions**, enable **Developer mode**, and choose **Load unpacked**. The pre-extracted folder is **builds/chrome-extension**. **Study desk** inside the extension opens all five activities.
+## Capture a figure from Chrome
 
-Highlight a passage and choose **Study this passage in Termleaf** from Chrome’s context menu, or click the toolbar leaf to crop a figure. Save it to a notebook. **Ask beside this page** keeps the article visible while you discuss it. **Continue in study desk** opens the same page and conversation. **Take notebook to the app** exports the clipping notebook as a .termleaf file. In the receiving app choose **Import a book**.
+1. Unzip the extension, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`. The repository also includes the [unpacked extension](builds/chrome-extension).
+2. Open the [cooling experiment](https://termleaf-515623.web.app/material/cooling.html). Click the toolbar leaf to crop a graph. Highlight text and choose **Study this passage in Termleaf** to collect a passage. **Ask beside this page** keeps the source visible.
+3. **Continue in study desk** opens the same clipping and conversation. **Take notebook to the app** exports a `.termleaf` file. Choose **Import a book** in the receiving library.
 
-## Offline and AI
+## Run it locally
 
-The mobile and extension builds contain their app files. The web app caches its files after the first successful online load. PDFs, clippings, drawings, practice and conversation history are saved locally. The app checks device capabilities when choosing an AI route. Chrome with a ready image model can interpret selected regions and drawings offline through Firebase AI Logic. On iPhone, the reader or Chill zone can send one image to Gemini with permission and save its caption. Reopen that session offline and ask the Apple text model about the saved details. The avatar’s **Offline AI setup** shows text, image and speech readiness and download guidance.
+The prebuilt web app is in `dist/`. On macOS, **Open Termleaf in Chrome.command** starts a loopback server. For development, use Node.js and run:
 
-Online AI uses the registered Termleaf Firebase project, App Check, and Gemini. The Chrome extension uses its installed device model or guided activities. The web and mobile apps offer the App Check cloud route. When a model is unavailable, responses are labeled and the learner can use saved sources, captions, self-checks and story prompts. Microphone transcription depends on installed speech support or the permitted cloud route. Email registration and fresh web research require a connection.
+```sh
+npm ci
+npm run check
+npm run build
+npm test
+npm start
+```
 
-## Development
+The server prints its local URL. The browser tests use installed Google Chrome. With the server running, `node tools/capture-test.mjs` exercises the real extension side panel and notebook handoff.
 
-Run `npm ci`, `npm run check`, and `npm run build` to regenerate the web, extension and native resources. Run `npm test` to exercise all five activities in an isolated Chrome profile with a loopback server. With the app server running, `node tools/capture-test.mjs` exercises the actual Chrome side panel and portable notebook handoff. Xcode includes a simulator test for onboarding and reopening a saved page. The existing 1.x recordings and walkthroughs document the earlier interface.
+- **Android.** Use the packaged APK above for judging. For a source build with native Firebase enabled, supply your configured Android client key via the `TERMLEAF_ANDROID_API_KEY` environment variable or the `termleafAndroidApiKey` Gradle user property. The judging key is restricted to the application ID and signing certificate of the distributed APK. A differently signed build needs its own matching Firebase app configuration and key. Without a native key, the desk and prepared activities still open.
+- **iOS.** [Download the simulator build](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-iOS-Simulator.zip) for the interface and saved sessions. For physical-device development, open [the Xcode project](ios/Termleaf.xcodeproj), configure signing and App Check for your test device, and run from Xcode. The private installer targets the team’s registered phone.
 
-[License](LICENSE) · [Artwork](brand/assets.md) · [Dependency notices](THIRD_PARTY_NOTICES.txt)
+Inspect the Firebase AI Logic calls for [web and Chrome](src/ai.ts), [iOS](ios/Termleaf/TermleafApp.swift), or [Android](android/app/src/main/java/study/termleaf/notebook/MainActivity.kt). The [device results](evidence/firebase-image-and-caption.json) document both the saved-caption and fresh-pixel tests.
+
+[MIT license](LICENSE) · [Artwork credits](brand/assets.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)

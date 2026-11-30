@@ -82,10 +82,15 @@ console.log(
     ", Chrome capture panel and native resources.",
 );
 
-// Hosting serves only the extension OAuth callback. The study desk ships in the local builds.
+// Only extension authentication and attestation helpers are hosted.
 const callbackDir = "builds/hosting-auth";
 await fs.mkdir(callbackDir + "/brand", { recursive: true });
 for (const name of ["extension-signin.html", "extension-signin.js", "desk.css", "brand/termleaf-mark.svg"]) {
   await fs.copyFile(dst + "/" + name, callbackDir + "/" + name);
 }
 await fs.copyFile("hosting/retire-desk.js", callbackDir + "/sw.js");
+await fs.copyFile("hosting/extension-cloud.html", callbackDir + "/extension-cloud.html");
+await build({
+  entryPoints:["src/extension-cloud.ts"], outfile:callbackDir + "/extension-cloud.js",
+  bundle:true, minify:true, target:"es2022", define:{__CONFIG__:JSON.stringify(config)},
+});

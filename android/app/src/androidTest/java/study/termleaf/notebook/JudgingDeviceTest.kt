@@ -28,16 +28,19 @@ class JudgingDeviceTest {
     private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
     private fun note(value: String) = Log.i("TermleafJudge", value)
 
-    @Test fun cloudReadsANewPrompt() {
+    @Test fun publicAndroidKeyCannotCallCloudDirectly() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("termleafLab") == "true")
         ActivityScenario.launch(MainActivity::class.java).use {
             runBlocking {
                 val model = Firebase.ai(backend = GenerativeBackend.agentPlatform("global"), useLimitedUseAppCheckTokens = true)
                     .generativeModel(modelName = "gemini-3.5-flash-lite", onDeviceConfig = OnDeviceConfig(mode = InferenceMode.ONLY_IN_CLOUD))
-                val result = withTimeout(100_000) { model.generateContent("A fictional tram takes 6 minutes then 9 minutes. Give the total ride time as a number in minutes.") }
-                note("Cloud source=${result.inferenceSource}, answer=${result.text}")
-                assertTrue(result.text.orEmpty().contains("15"))
-                assertEquals(InferenceSource.IN_CLOUD, result.inferenceSource)
+                val failure = runCatching {
+                    withTimeout(60_000) { model.generateContent("Describe a tram.") }
+                }.exceptionOrNull()
+                val reason = generateSequence(failure) { it.cause }.mapNotNull { it.message }.joinToString(" ")
+                assertTrue("The public client must be denied by the API-key restriction",
+                    reason.contains("blocked", ignoreCase = true) || reason.contains("API_KEY_SERVICE_BLOCKED"))
+
             }
         }
     }

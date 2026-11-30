@@ -4,24 +4,36 @@ import assert from "node:assert/strict";
 export async function checkDrawingCaptions(browser, url) {
   const ctx = await browser.newContext({ viewport: { width: 430, height: 880 } });
   try {
+    const now = Math.floor(Date.now() / 1000);
+    const encode = data => Buffer.from(JSON.stringify(data)).toString("base64url");
+    const uid = "caption-test", email = "caption@example.test";
+    const token = [encode({alg:"none"}), encode({sub:uid, iat:now, exp:now + 3600, auth_time:now, termleafCloud:true}), "test"].join(".");
+    await ctx.route("https://identitytoolkit.googleapis.com/**", route => route.fulfill({json:
+      route.request().url().includes("accounts:lookup") ? {users:[{localId:uid,email}]} :
+      {localId:uid, email, idToken:token, refreshToken:"fixture", expiresIn:"3600"}
+    }));
     await ctx.addInitScript(() => {
       window.captionProbe = { images:0, text:0, fail:false, hold:false };
+      const fetchResource = window.fetch.bind(window);
+      window.fetch = async (input, init) => {
+        if (!String(input).endsWith(".run.app/reply")) return fetchResource(input, init);
+        const {text,media} = JSON.parse(init.body);
+        const probe = window.captionProbe;
+        if (media?.mimeType !== "image/jpeg" || !media.data || !text.includes("storyteller"))
+          return Response.json({error:"Unexpected caption request"},{status:400});
+        const n = ++probe.images;
+        if (probe.hold) await new Promise(resolve => { probe.release = resolve; });
+        if (probe.fail) return Response.json({error:"Temporary service error"},{status:503});
+        return Response.json({text:"A blue shape in drawing version " + n});
+      };
       window.webkit = {messageHandlers:{termleaf:{postMessage: async raw => {
         const {id,action,value} = JSON.parse(raw);
         const probe = window.captionProbe;
         let answer = "";
         if (action === "load") answer = "null";
         else if (action === "modelStatus") answer = "available";
-        else if (action === "cloudMedia") {
-          const packet = JSON.parse(value);
-          if (packet.mimeType !== "image/jpeg" || !packet.data || !packet.text.includes("storyteller")) {
-            window.termleafReply(id,false,"Expected a drawing caption request"); return;
-          }
-          const n = ++probe.images;
-          if (probe.hold) await new Promise(resolve => { probe.release = resolve; });
-          if (probe.fail) { window.termleafReply(id,false,"Temporary service error"); return; }
-          answer = JSON.stringify({text:"A blue shape in drawing version " + n,route:"Cloud with permission"});
-        } else if (action === "local") {
+        else if (action === "appCheck") answer = "test-attestation";
+        else if (action === "local") {
           probe.text++;
           const version = value.match(/blue shape in drawing version (\d+)/)?.[1];
           answer = JSON.stringify({text:version ? "The blue shape adventures on, version " + version : "The story continues.", route:"On this device"});
@@ -49,7 +61,9 @@ export async function checkDrawingCaptions(browser, url) {
     };
     const count = () => p.evaluate(() => window.captionProbe.images);
     await p.goto(url);
-    await click("device");
+    await p.locator(".email-panel summary").click();
+    await p.locator("#email").fill(email); await p.locator("#password").fill("test-password");
+    await p.locator("#account button.primary").click();
     await p.locator("#name").fill("Mira"); await p.locator("#age").fill("20");
     await p.getByText("Step by step",{exact:true}).click();
     await p.getByRole("button",{name:"Open my study desk"}).click();

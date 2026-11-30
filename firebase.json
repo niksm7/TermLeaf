@@ -41,6 +41,28 @@
             "value": "no-referrer"
           }
         ]
+      },
+      {
+        "source": "/extension-cloud.html",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "frame-ancestors chrome-extension:; base-uri 'none'; object-src 'none'"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
+      },
+      {
+        "source": "/extension-cloud.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
       }
     ]
   },

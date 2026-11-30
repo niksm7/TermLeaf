@@ -252,9 +252,7 @@ function announceError(e: unknown) {
   msg(authMessage(e));
 }
 function netMessage() {
-  return location.protocol === "chrome-extension:"
-    ? "In the extension, AI uses an installed device model. Guided activities and saved material are always available."
-    : !navigator.onLine
+  return !navigator.onLine
       ? "Offline · using available device AI or guided activities."
       : profile?.cloud
         ? "Device AI first, online AI when needed."
@@ -303,7 +301,7 @@ function showCaption(s: Lesson) {
   if (!box) return;
   const caption = s.captions?.[captionSlot(s)];
   const image = captionImage(s);
-  const canSend = image && navigator.onLine && location.protocol !== "chrome-extension:";
+  const canSend = image && navigator.onLine;
   if (box.dataset.image === (image ? "yes" : "no") && box.dataset.online === String(!!canSend)
     && box.dataset.caption === (caption?.text ?? "") && box.dataset.region === String(!!region)) return;
   box.dataset.image = image ? "yes" : "no";
@@ -360,7 +358,7 @@ function sessionView(s: Lesson) {
     turnsView(s) +
     composer(s, region) +
     (s.mode === "read" || s.mode === "chill" ? '<div id="imageCaption"></div>' : "") +
-    (!profile!.cloud && location.protocol !== "chrome-extension:"
+    (!profile!.cloud
       ? btn("online-once", s.mode === "chill" ? "Continue once with Gemini" : "Allow online AI for this reply", "link")
       : "") +
     '<small class="model-note" id="modelNote">' +
@@ -412,11 +410,6 @@ async function render() {
   syncNavigation();
   network();
   holdControls();
-  if (screen === "profile" && location.protocol === "chrome-extension:") {
-    const control = el("cloud");
-    const label = control?.closest("label");
-    if (label) label.hidden = true;
-  }
   unmountOfflineSetup?.();
   const offlineSetup = el<HTMLDetailsElement>("deviceModel");
   unmountOfflineSetup = offlineSetup ? mountOfflineSetup(offlineSetup) : undefined;
@@ -839,8 +832,7 @@ async function record() {
         if (
           !transcript &&
           profile?.cloud &&
-          navigator.onLine &&
-          location.protocol !== "chrome-extension:"
+          navigator.onLine
         ) {
           out.textContent = "Transcribing your recording with online AI…";
           try {
@@ -915,7 +907,7 @@ async function send(onlineOnce = false) {
     const pref = onlineOnce ? { ...profile!, cloud: true } : profile!;
     let captionFailed = false;
     if (s.mode === "chill" && drawing && !drawingCaption && pref.cloud &&
-        navigator.onLine && location.protocol !== "chrome-extension:") {
+        navigator.onLine) {
       msg("Gemini is saving an offline caption for your drawing…");
       const result = await Promise.all([describeImage(drawing, true), hash(bytes(drawing))]).catch(() => undefined);
       if (result) {
@@ -1093,7 +1085,7 @@ async function action(a: string) {
   if (!s) return;
   if (a === "caption-image" && s.mode === "read") {
     const image = captionImage(s);
-    if (!image || !navigator.onLine || location.protocol === "chrome-extension:") return;
+    if (!image || !navigator.onLine) return;
     const slot = captionSlot(s);
     const target = region ? "region" : "page";
     msg("Preparing your offline caption…");

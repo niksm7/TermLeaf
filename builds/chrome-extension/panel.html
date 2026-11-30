@@ -16,11 +16,19 @@
       </header>
       <section id="gate" hidden>
         <h1>Your web notebook</h1>
-        <p>
-          Open your study desk to sign in or set up a device profile. Your
-          clippings will go on that shelf.
-        </p>
-        <button id="setupProfile" class="primary">Set up my desk</button>
+        <form id="panelSignIn" class="stack">
+          <p>Sign in to keep clippings on your shelf.</p>
+          <label>Email<input type="email" id="panelEmail" autocomplete="username" required></label>
+          <label>Password<input type="password" id="panelPassword" autocomplete="current-password" required></label>
+          <button class="primary" type="submit">Sign in</button>
+        </form>
+        <form id="panelProfile" class="stack" hidden>
+          <label>What should we call you?<input id="panelName" maxlength="60" required></label>
+          <label>Age<input type="number" id="panelAge" min="1" step="1" required></label>
+          <label>How do you like to learn?<select id="panelStyle"></select></label>
+          <button class="primary" type="submit">Open my notebook</button>
+        </form>
+        <button id="setupProfile" class="link">More sign-in and device options ↗</button>
       </section>
       <section id="captureDesk" hidden>
         <h1>Clip this page</h1>
@@ -100,7 +108,7 @@
           <label
             >After saving<select id="after">
               <option value="">Stay on this page</option>
-              <option value="beside">Ask beside this webpage</option>
+              <option value="beside" selected>Ask beside this webpage</option>
               <option value="read">Read this clipping in the app</option>
               <option value="debate">Debate this topic</option>
               <option value="oral">Rehearse a verbal answer</option>
@@ -124,7 +132,9 @@
                 placeholder="Explain this in simpler words"
                 required
               ></textarea></label
-            ><button type="submit" class="primary">Ask Termleaf</button>
+            ><button type="submit" id="onlineAsk" class="primary" hidden>Ask Gemini online</button>
+            <button type="submit" id="deviceAsk" class="soft">Ask on this device</button>
+            <small id="routeNote" role="status"></small>
           </form>
           <button id="continueChat" class="link">Continue in study desk</button>
         </section>

@@ -289,48 +289,26 @@ private struct NotebookView: UIViewRepresentable {
             case .unavailable(.modelNotReady): result = "preparing"
             default: result = "unavailable"
             }
-          case "local", "cloud", "cloudMedia":
+          case "appCheck":
+            result = try await AppCheck.appCheck().limitedUseToken().token
+          case "local":
             guard let app = FirebaseApp.app(), app.options.projectID == "termleaf-515623" else {
               throw NotebookError("Registered Termleaf Firebase configuration is required.")
             }
             let ai = FirebaseAI.firebaseAI(
               app: app, backend: .agentPlatform(location: "global"), useLimitedUseAppCheckTokens: true)
-            let text: String
-            if action == "local" {
-              let model = FirebaseAI.SystemLanguageModel.default
-              guard model.isAvailable else {
-                throw NotebookError("Device model is unavailable. Open prepared practice.")
-              }
-              let answer = try await ai.generativeModelSession(model: model).respond(to: value)
-              guard answer.rawResponse.modelVersion == "apple-foundation-models-system-language-model" else {
-                throw NotebookError("The SDK did not confirm the Apple system model.")
-              }
-              text = answer.content
-            } else {
-              let model = ai.generativeModel(modelName: "gemini-3.5-flash-lite")
-              let answer: GenerateContentResponse
-              if action == "cloudMedia" {
-                guard
-                  let packet = try JSONSerialization.jsonObject(with: Data(value.utf8))
-                    as? [String: String], let prompt = packet["text"],
-                  let mime = packet["mimeType"],
-                  let data = Data(base64Encoded: packet["data"] ?? ""),
-                  data.count <= 8 * 1024 * 1024
-                else { throw NotebookError("Cannot read this attachment.") }
-                answer = try await model.generateContent(
-                  prompt, InlineDataPart(data: data, mimeType: mime))
-              } else {
-                answer = try await model.generateContent(value)
-              }
-              guard let content = answer.text else {
-                throw NotebookError("No question was returned.")
-              }
-              text = content
+            let model = FirebaseAI.SystemLanguageModel.default
+            guard model.isAvailable else {
+              throw NotebookError("Device model is unavailable. Open prepared practice.")
+            }
+            let answer = try await ai.generativeModelSession(model: model).respond(to: value)
+            guard answer.rawResponse.modelVersion == "apple-foundation-models-system-language-model" else {
+              throw NotebookError("The SDK did not confirm the Apple system model.")
             }
             result = String(
               decoding: try JSONSerialization.data(withJSONObject: [
-                "text": text,
-                "route": action == "local" ? "On this device" : "Cloud with permission",
+                "text": answer.content,
+                "route": "On this device",
               ]), as: UTF8.self)
           case "export", "import", "pickStudyFile":
             try picker(id: id, action: action, value: value)

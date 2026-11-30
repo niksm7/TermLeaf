@@ -8,9 +8,9 @@
 
 ## Try Termleaf
 
-**Desktop Chrome** gives you the clearest test of both cloud and on-device AI. Extract the desktop ZIP above. From the extracted folder, run `python3 tools/serve-local.py` on macOS or Linux, or `py -3 tools/serve-local.py` on Windows. Keep the terminal open and visit `http://localhost:4176/open-study-desk.html` in Chrome. Python 3 is required for this packaged launcher. The launcher serves the app files on your computer. While you have internet access, Chrome sends sign-in, App Check and permitted Gemini requests directly to Firebase over HTTPS. Judges use the supplied account and need no API key. Keep the local server running when you disconnect.
+**Desktop Chrome** gives you the clearest test of both cloud and on-device AI. Extract the desktop ZIP above. From the extracted folder, run `python3 tools/serve-local.py` on macOS or Linux, or `py -3 tools/serve-local.py` on Windows. Keep the terminal open and visit `http://localhost:4176/open-study-desk.html` in Chrome. Python 3 is required for this packaged launcher. The launcher serves the app files on your computer. While you have internet access, Chrome signs in with Firebase. A private judge entitlement and Firebase App Check authorize each online Gemini request. Judges use the supplied account and need no API key. Keep the local server running when you disconnect.
 
-**Chrome extension** installs independently. Unzip its own download and follow [Capture a figure from Chrome](#capture-a-figure-from-chrome). Chrome provides the downloaded model to the side panel. If it is unavailable, guided activities still work. For a cloud reply, use **Take notebook to the app**, then **Library → Import a book** in the desktop study desk.
+**Chrome extension** is the quickest way to try Termleaf. Sign in, save a passage or crop a figure, then choose **Ask Gemini online** beside the original page. The judging account includes cloud access. With a compatible model downloaded, **Ask on this device** works offline. [Try the worksheet](https://storage.googleapis.com/termleaf-515623-showcase/submission/v4/market-town.html).
 
 **Android** installs directly from the APK. Sign in online with the private judging account, complete the profile and select **Use online AI when needed**. The APK uses Firebase App Check with a package-registered reCAPTCHA Enterprise provider for sideloaded installations. On a physical Galaxy S26+, the judge account signed in and Gemini read the museum tram map and answered the delayed-transfer question. A physical Pixel 10 Pro also reached cloud Gemini. The emulator and an unlocked Pixel 11 lab image failed production attestation. For offline use, open **Avatar → Offline AI setup** and wait for a supported phone to report **Ready** on Wi-Fi. Use the printable sources on iPhone as well.
 
@@ -40,7 +40,7 @@ The science handout used in the iPhone film remains available for reproducing it
 | --- | --- |
 | **iPhone** | Select a region and give Gemini permission to caption it online. Once disconnected, the Apple text model uses that saved description for new questions. Look for **On-device AI · saved caption**. |
 | **Desktop Chrome** | With a ready image-capable local model, Gemini Nano can read a new crop offline through Firebase AI Logic. The answer is labeled **On-device image AI**. |
-| **Cloud** | On web and mobile, the student can allow Gemini to use selected material through Firebase AI Logic and App Check. The Chrome extension uses a local model or guided study. |
+| **Cloud** | Approved judges can send selected material to Gemini from the side panel, desktop desk or native apps. The server verifies Firebase sign-in, judge access and App Check before forwarding the request to Firebase AI Logic. Public installations can use on-device AI and guided study. |
 | **Any device without a ready model** | Books, saved sources, conversations and source-based exercises remain available. The app labels prepared practice. Load the web app once online so the browser can cache it. Installed apps bundle their files. |
 
 The iPhone and desktop Chrome paths are demonstrated on hardware. A disconnected Galaxy S26+ revealed a source-based history flashcard. None of the three Android lab phones offered a model download. The Samsung had the factory AICore stub and its Play Store required sign-in to update it. Android generative replies after download remain unverified on these devices. Open **Offline AI setup** before going offline to check text, image and speech readiness. Chrome can offer a model download. Apple manages its model through **Settings → Apple Intelligence & Siri**.
@@ -50,12 +50,13 @@ The iPhone and desktop Chrome paths are demonstrated on hardware. A disconnected
 ## Capture a figure from Chrome
 
 1. Unzip the extension, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`. The repository also includes the [unpacked extension](builds/chrome-extension).
-2. With the local desk running, open `http://localhost:4176/material/market-town.html` in Chrome. You can also clip a normal article tab. Click the toolbar leaf and crop the ledger. Highlight text and choose **Study this passage in Termleaf** to collect a passage. **Ask beside this page** keeps the source visible.
-3. **Continue in study desk** opens the same clipping and conversation. **Take notebook to the app** exports a `.termleaf` file. Choose **Import a book** in the receiving library.
+2. Open the [Merewick worksheet](https://storage.googleapis.com/termleaf-515623-showcase/submission/v4/market-town.html) and pin the leaf. Open the side panel, sign in with the private judge credentials and complete the profile. Highlight the ledger extract, click **Capture selection**, then **Save clipping**.
+3. Ask “How many more stalls paid the toll in 1846?” and choose **Ask Gemini online**. To try an image, use **Crop a figure** and drag around the ledger before saving. Use **Ask on this device** for a local reply or guided study.
+4. **Continue in study desk** opens the same clipping and conversation. **Take notebook to the app** exports a `.termleaf` file. Choose **Import a book** in the receiving library.
 
 ## Run it locally
 
-The prebuilt web app is in `dist/`. Run `python3 tools/package-desktop.py` after the web build to refresh the portable desktop ZIP. Firebase Hosting publishes only the extension sign-in callback and its supporting files. On macOS, **Open Termleaf in Chrome.command** starts a loopback server. For development, use Node.js and run:
+The prebuilt web app is in `dist/`. Run `python3 tools/package-desktop.py` after the web build to refresh the portable desktop ZIP. Firebase Hosting serves the sign-in callback and the extension’s App Check helper. The study interface runs locally. On macOS, **Open Termleaf in Chrome.command** starts a loopback server. For development, use Node.js and run:
 
 ```sh
 npm ci
@@ -70,6 +71,8 @@ The server prints its local URL. The browser tests use installed Google Chrome. 
 - **Android.** Use the packaged APK above for judging. For a source build with native Firebase enabled, supply your configured Android client key via the `TERMLEAF_ANDROID_API_KEY` environment variable or the `termleafAndroidApiKey` Gradle user property. The judging key is restricted to the application ID and signing certificate of the distributed APK. A differently signed build needs its own matching Firebase app configuration and key. Without a native key, the desk and prepared activities still open.
 - **iOS.** [Download the simulator build](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-iOS-Simulator.zip) for the interface and saved sessions. For physical-device development, open [the Xcode project](ios/Termleaf.xcodeproj), configure signing and App Check for your test device, and run from Xcode. The private installer targets the team’s registered phone.
 
-Inspect the Firebase AI Logic calls for [web and Chrome](src/ai.ts), [iOS](ios/Termleaf/TermleafApp.swift), or [Android](android/app/src/main/java/study/termleaf/notebook/MainActivity.kt). The [device results](evidence/firebase-image-and-caption.json) document both the saved-caption and fresh-pixel tests.
+Termleaf grants judging access with the server-issued Firebase Auth claim `termleafCloud`. Normal signup creates an ordinary account. Only the relay’s Secret Manager key permits the Firebase AI Logic service. The registered public client keys retain sign-in or attestation access according to their platform. Running a local copy uses the device’s own model when available.
+
+Inspect the [judge access check and Firebase AI Logic cloud request](cloud/index.js), or the on-device calls for [web and Chrome](src/ai.ts), [iOS](ios/Termleaf/TermleafApp.swift), or [Android](android/app/src/main/java/study/termleaf/notebook/MainActivity.kt). The [device results](evidence/firebase-image-and-caption.json) document both the saved-caption and fresh-pixel tests.
 
 [MIT license](LICENSE) · [Artwork credits](brand/assets.md) · [Third-party notices](THIRD_PARTY_NOTICES.txt)

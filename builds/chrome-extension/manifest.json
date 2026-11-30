@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Termleaf \u00b7 Clip and study",
-  "description": "Save a passage or diagram from the current tab and use it in your Termleaf study desk.",
-  "version": "2.0.6",
+  "description": "Clip a passage or diagram and ask about it in the Chrome side panel.",
+  "version": "2.1.0",
   "permissions": [
     "activeTab",
     "sidePanel",

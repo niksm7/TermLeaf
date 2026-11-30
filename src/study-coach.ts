@@ -366,8 +366,7 @@ async function model(
     !image ||
     (canUseWords &&
       (!p.cloud ||
-        !navigator.onLine ||
-        location.protocol === "chrome-extension:"))
+        !navigator.onLine))
   ) {
     try {
       if ((await status()).toLowerCase() === "available") {
@@ -391,15 +390,14 @@ async function model(
   }
   if (
     p.cloud &&
-    navigator.onLine &&
-    location.protocol !== "chrome-extension:"
+    navigator.onLine
   ) {
     try {
       const a = await generate(
         "cloud",
         prompt,
         () => {},
-        AbortSignal.timeout(35000),
+        AbortSignal.timeout(80000),
         image
           ? { mimeType: "image/jpeg", data: image.split(",")[1] }
           : undefined,

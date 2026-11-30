@@ -12,7 +12,7 @@ android {
         minSdk = 26
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 17
+        versionCode = 18
         versionName = "2.0"
         val firebaseKey = providers.gradleProperty("termleafAndroidApiKey")
             .orElse(providers.environmentVariable("TERMLEAF_ANDROID_API_KEY"))

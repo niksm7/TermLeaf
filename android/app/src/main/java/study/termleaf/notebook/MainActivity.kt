@@ -255,7 +255,7 @@ class MainActivity : ComponentActivity() {
         getPreferences(MODE_PRIVATE).edit().remove("resumeModelDownload").apply()
     }
 
-    private suspend fun ai(local: Boolean, prompt: String, attachment: JSONObject? = null): String {
+    private suspend fun ai(prompt: String, attachment: JSONObject? = null): String {
         require(FirebaseApp.getApps(this).any { it.options.projectId == "termleaf-515623" }) {
             "Registered Termleaf Firebase configuration is required."
         }
@@ -267,7 +267,7 @@ class MainActivity : ComponentActivity() {
                 onDeviceConfig =
                     OnDeviceConfig(
                         mode =
-                            if (local) InferenceMode.ONLY_ON_DEVICE else InferenceMode.ONLY_IN_CLOUD
+                            InferenceMode.ONLY_ON_DEVICE
                     ),
             )
         val result =
@@ -278,23 +278,19 @@ class MainActivity : ComponentActivity() {
                 val content =
                     Content.Builder()
                         .apply {
-                            if (local) {
-                                val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                                image(requireNotNull(bitmap) { "The selected image could not be read." })
-                            } else {
-                                inlineData(bytes, attachment.getString("mimeType"))
-                            }
+                            val bitmap = android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                            image(requireNotNull(bitmap) { "The selected image could not be read." })
                             text(prompt)
                         }
                         .build()
                 model.generateContent(content)
             }
-        require(!local || result.inferenceSource == InferenceSource.ON_DEVICE) {
+        require(result.inferenceSource == InferenceSource.ON_DEVICE) {
             "On-device route was not confirmed"
         }
         return JSONObject()
             .put("text", result.text)
-            .put("route", if (local) "On this device" else "Cloud with permission")
+            .put("route", "On this device")
             .toString()
     }
 
@@ -369,16 +365,18 @@ class MainActivity : ComponentActivity() {
                                 OnDeviceModelStatus.DOWNLOADABLE -> "downloadable"
                                 else -> "unavailable"
                             }
-                        "local" -> ai(true, v)
-                        "cloud" -> ai(false, v)
+                        "local" -> ai(v)
+                        "appCheck" -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                            com.google.android.gms.tasks.Tasks.await(FirebaseAppCheck.getInstance().getLimitedUseAppCheckToken(), 40, java.util.concurrent.TimeUnit.SECONDS).token
+                        }
                         "downloadModel" -> {
                             getPreferences(MODE_PRIVATE).edit().putBoolean("resumeModelDownload", true).apply()
                             prepareModel()
                             "available"
                         }
-                        "localImage", "cloudMedia" -> {
+                        "localImage" -> {
                             val attachment = JSONObject(v)
-                            ai(action == "localImage", attachment.getString("text"), attachment)
+                            ai(attachment.getString("text"), attachment)
                         }
                         "import" -> {
                             check(pendingId == null)

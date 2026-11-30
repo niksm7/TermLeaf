@@ -187,7 +187,7 @@ try {
   }))
     await field(key, String(val));
   await evaluate(
-    "document.getElementById('w').dispatchEvent(new Event('input'));document.querySelector('button[type=submit]').click()",
+    "document.getElementById('w').dispatchEvent(new Event('input'));document.querySelector('#pinForm button[type=submit]').click()",
   );
   await until(
     "document.getElementById('message').textContent.startsWith('Saved to')",
@@ -249,14 +249,14 @@ try {
   await field("after", "beside");
   await field("title", "My marking note");
   await field("location", "Marking note · evidence limit");
-  await evaluate("document.querySelector('button[type=submit]').click()");
+  await evaluate("document.querySelector('#pinForm button[type=submit]').click()");
 
-  await until("!document.getElementById('marginChat').hidden");
+  await until("!document.getElementById('marginChat').hidden && !document.querySelector('#pinForm button[type=submit]').disabled");
   await field(
     "marginQuestion",
     "Explain the part about evidence in simple words.",
   );
-  await evaluate("document.querySelector('#marginForm button').click()");
+  await evaluate("document.querySelector('#deviceAsk').click()");
   await until("document.querySelectorAll('#marginTurns .turn').length===2");
   const opened = ctx.waitForEvent("page");
   await click("continueChat");

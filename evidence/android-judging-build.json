@@ -1,0 +1,23 @@
+{
+  "apkSha256": "dc353de0480a5b07b3455ed2031b8958fd6856ffc9f50fd80874f5111b8fd198",
+  "provider": "Firebase App Check / reCAPTCHA Enterprise for Android; package-restricted; production risk settings",
+  "physicalGalaxyS26Plus": {
+    "judgeEmailPasswordSignIn": true,
+    "onlineGeminiCaption": "Identified the Harbor, Union and Museum tram map",
+    "onlineReaderAnswer": "19 minutes direct versus 22 minutes after the delayed change",
+    "localModel": "Unavailable. AICore factory stub; Google Play requires a signed-in account to update it.",
+    "disconnectedPractice": "Wi-Fi and mobile data disabled; source-based flashcard from Merewick page 1 revealed 18 toll-paying stalls."
+  },
+  "physicalPixel10Pro": {
+    "cloud": "Confirmed Firebase AI Logic In Cloud response",
+    "localModel": "Unavailable in lab"
+  },
+  "physicalPixel11": {
+    "cloud": "App Check rejected this lab installation",
+    "localModel": "Unavailable in lab; bootloader unlocked"
+  },
+  "emulator": {
+    "cloud": "App Check rejected this installation"
+  },
+  "androidLocalGenerationAfterDownload": "Unverified; no tested Android installation offered the model."
+}

@@ -1,25 +1,26 @@
 # Termleaf
 
-**Your textbook answers back. Offline.** Clip a diagram before the train leaves, then ask a question you think of halfway home. Termleaf uses Firebase AI Logic to help students reason about their own pages, debate a topic, rehearse an answer and check the evidence.
+**Your textbook answers back. Offline.** Would you change trams if your connection took five minutes longer? Could you defend a claim about a town from two old market ledgers? Bring a page, then ask the question that occurs to you halfway home. Termleaf uses Firebase AI Logic to help students reason about their own pages, debate a topic, rehearse an answer and check the evidence.
 
-[Download the desktop study desk](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Desktop.zip) · [Download the Chrome extension](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Chrome-Extension.zip) · [Download the Android APK](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Android.apk) · [Get the demo graph](https://storage.googleapis.com/termleaf-515623-showcase/submission/v2/cooling-at-20-minutes.pdf)
+[Download the desktop study desk](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Desktop.zip) · [Download the Chrome extension](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Chrome-Extension.zip) · [Download the Android APK](https://github.com/niksm7/TermLeaf/raw/refs/heads/main/builds/Termleaf-Android.apk) · [Try the transit map](https://storage.googleapis.com/termleaf-515623-showcase/submission/v3/museum-tram.pdf) · [Try the history ledger](https://storage.googleapis.com/termleaf-515623-showcase/submission/v3/merewick-ledger.pdf)
 
 <img src="https://storage.googleapis.com/termleaf-515623-showcase/submission/v2/01-termleaf-cover.jpg" alt="Termleaf’s study desk with the sample heat experiment and four more study activities" width="720">
 
 ## Try Termleaf
 
-**Desktop Chrome** gives you the clearest test of both cloud and on-device AI. Extract the desktop ZIP above. From the extracted folder, run `python3 tools/serve-local.py` on macOS or Linux, or `py -3 tools/serve-local.py` on Windows. Keep the terminal open and visit `http://localhost:4176/open-study-desk.html` in Chrome. Python 3 is required for this packaged launcher. The address is local to your machine. The download includes the complete app.
+**Desktop Chrome** gives you the clearest test of both cloud and on-device AI. Extract the desktop ZIP above. From the extracted folder, run `python3 tools/serve-local.py` on macOS or Linux, or `py -3 tools/serve-local.py` on Windows. Keep the terminal open and visit `http://localhost:4176/open-study-desk.html` in Chrome. Python 3 is required for this packaged launcher. The launcher serves the app files on your computer. While you have internet access, Chrome sends sign-in, App Check and permitted Gemini requests directly to Firebase over HTTPS. Judges use the supplied account and need no API key. Keep the local server running when you disconnect.
 
-**Chrome extension** installs independently. Unzip its own download and follow [Capture a figure from Chrome](#capture-a-figure-from-chrome). The side panel can study locally or guide an activity. For a cloud Gemini caption, use the desktop study desk or a mobile installation that passes App Check.
+**Chrome extension** installs independently. Unzip its own download and follow [Capture a figure from Chrome](#capture-a-figure-from-chrome). Chrome provides the downloaded model to the side panel. If it is unavailable, guided activities still work. For a cloud reply, use **Take notebook to the app**, then **Library → Import a book** in the desktop study desk.
 
-**Android** installs from the APK. Prepared practice works on the emulator. The sideloaded emulator accepted the judge login but Play Integrity rejected its cloud caption. Use the desktop ZIP to reproduce the cloud test. Android local generation needs supported hardware with its model ready. For the iPhone route, see the native development instructions below.
+**Android** installs directly from the APK. Sign in online with the private judging account, complete the profile and select **Use online AI when needed**. The APK uses Firebase App Check with a package-registered reCAPTCHA Enterprise provider for sideloaded installations. On a physical Galaxy S26+, the judge account signed in and Gemini read the museum tram map and answered the delayed-transfer question. A physical Pixel 10 Pro also reached cloud Gemini. The emulator and an unlocked Pixel 11 lab image failed production attestation. For offline use, open **Avatar → Offline AI setup** and wait for a supported phone to report **Ready** on Wi-Fi. Use the printable sources on iPhone as well.
 
-## Try the experiment
+## Three questions to try
 
-1. Open the local desk in Chrome while connected. Judges can use the email account supplied privately. Choose **Continue with email**, then **Already have an account? Sign in** if the form offers account creation. Enter a name, age and explanation style. Turn on **Use online AI when needed** to test cloud captions. Google sign-in and a device profile are also available. The short tour can be skipped or replayed from your avatar.
-2. Open **The heat experiment** to explore immediately, or import the one-page graph linked above. Both cups started at 80°C. After twenty minutes the covered cup measured 58°C and the open cup 46°C.
-3. Open your avatar and choose **Offline AI setup**. On an image-ready desktop Chrome installation, disconnect, select the bars in the imported PDF and ask *“Which cup stayed warmer, and by how much?”* Compare the response with the 12°C difference. On a device without a ready model, try **Exam practice** with the sample book and check your answer against the source.
-4. Try a harder question in **Oral rehearsal**. *“Does the graph prove the lid reduced evaporation? What else would you measure?”* Record or type a response, then answer the follow-up.
+1. **Read a transit map.** Open *The last tram to the museum* in the Library. Ask “Which route is quicker if it takes five extra minutes to change at Union?” Check against the map. The direct route takes 19 minutes. Changing at Union normally takes 17 and now takes 22.
+2. **Defend a historical claim.** In **Rehearse for a verbal exam**, select *Did a bridge change the market?* and add “Challenge my evidence for saying the bridge brought more traders.” Try “There were nine more toll-paying stalls.” Name one detail the ledger leaves out when the examiner follows up.
+3. **Debate a choice.** In **Debate a topic**, try “Public buildings should install solar panels first.” Look up sources online, reopen the saved brief and argue the other side offline. For a creative change of pace, sketch a fox holding a station key in **Chill zone** and write its first line.
+
+The science handout used in the iPhone film remains available for reproducing its measurements. [Download the original film handout](https://storage.googleapis.com/termleaf-515623-showcase/submission/v2/cooling-at-20-minutes.pdf)
 
 ## Five ways to study the same material
 
@@ -42,14 +43,14 @@
 | **Cloud** | On web and mobile, the student can allow Gemini to use selected material through Firebase AI Logic and App Check. The Chrome extension uses a local model or guided study. |
 | **Any device without a ready model** | Books, saved sources, conversations and source-based exercises remain available. The app labels prepared practice. Load the web app once online so the browser can cache it. Installed apps bundle their files. |
 
-The iPhone and desktop Chrome paths are demonstrated on hardware. The Android emulator demonstration covers offline prepared practice. Open **Offline AI setup** before going offline to check text, image and speech readiness. Chrome can offer a model download. Apple manages its model through **Settings → Apple Intelligence & Siri**.
+The iPhone and desktop Chrome paths are demonstrated on hardware. A disconnected Galaxy S26+ revealed a source-based history flashcard. None of the three Android lab phones offered a model download. The Samsung had the factory AICore stub and its Play Store required sign-in to update it. Android generative replies after download remain unverified on these devices. Open **Offline AI setup** before going offline to check text, image and speech readiness. Chrome can offer a model download. Apple manages its model through **Settings → Apple Intelligence & Siri**.
 
 <img src="https://storage.googleapis.com/termleaf-515623-showcase/submission/v2/07-hybrid-architecture.jpg" alt="Two routes for a selected figure: Gemini cloud captions for iPhone and fresh-pixel inference on desktop Chrome" width="720">
 
 ## Capture a figure from Chrome
 
 1. Unzip the extension, open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the folder containing `manifest.json`. The repository also includes the [unpacked extension](builds/chrome-extension).
-2. With the local desk running, open `http://localhost:4176/material/cooling.html` in Chrome. You can also clip a normal article tab. Click the toolbar leaf to crop a graph. Highlight text and choose **Study this passage in Termleaf** to collect a passage. **Ask beside this page** keeps the source visible.
+2. With the local desk running, open `http://localhost:4176/material/market-town.html` in Chrome. You can also clip a normal article tab. Click the toolbar leaf and crop the ledger. Highlight text and choose **Study this passage in Termleaf** to collect a passage. **Ask beside this page** keeps the source visible.
 3. **Continue in study desk** opens the same clipping and conversation. **Take notebook to the app** exports a `.termleaf` file. Choose **Import a book** in the receiving library.
 
 ## Run it locally

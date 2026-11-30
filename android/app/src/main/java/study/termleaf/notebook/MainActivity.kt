@@ -51,7 +51,7 @@ import com.google.firebase.ai.ondevice.OnDeviceModelStatus
 import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.GenerativeBackend
 import com.google.firebase.appcheck.FirebaseAppCheck
-import com.google.firebase.appcheck.playintegrity.PlayIntegrityAppCheckProviderFactory
+import com.google.firebase.appcheck.recaptcha.RecaptchaAppCheckProviderFactory
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -410,7 +410,7 @@ class MainActivity : ComponentActivity() {
         if (config?.projectId == "termleaf-515623") {
             if (FirebaseApp.getApps(this).isEmpty()) FirebaseApp.initializeApp(this, config)
             FirebaseAppCheck.getInstance()
-                .installAppCheckProviderFactory(PlayIntegrityAppCheckProviderFactory.getInstance())
+                .installAppCheckProviderFactory(RecaptchaAppCheckProviderFactory.getInstance(getString(R.string.app_check_site_key)))
         }
         lifecycleScope.launch {
             runCatching {

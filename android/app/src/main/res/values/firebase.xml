@@ -2,4 +2,5 @@
 <resources>
   <string name="gcm_defaultSenderId" translatable="false">87617095209</string>
   <string name="project_id" translatable="false">termleaf-515623</string>
+  <string name="app_check_site_key" translatable="false">6Lf7ezouAAAAAEdG9WqrFNmnMSDEcPUhqjwUTTF2</string>
 </resources>

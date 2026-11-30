@@ -173,6 +173,7 @@ export function homeView(p: Profile, lessons: Lesson[], books: Volume[]) {
   const recent = lessons.filter(s => s.id !== reading?.id);
   const book =
     books.find((b) => b.id === reading?.books[0]) ||
+    books.find((b) => b.id === "starter-tram") ||
     books.find((b) => b.sample) ||
     books[0];
   return (

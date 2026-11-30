@@ -20,6 +20,9 @@ Stop the local server with Ctrl+C after testing.
 Choose Continue with email. If the form says Create account, choose
 Already have an account? Sign in. Use the private credentials supplied to judges.
 Complete the profile and enable Use online AI when needed to try cloud Gemini.
+The local server serves files only. Chrome contacts Firebase over HTTPS for sign-in,
+App Check, and cloud Gemini. Keep this server running even when you switch off Wi-Fi.
+Try The last tram to the museum or Did a bridge change the market? from the Library.
 For offline generation, check the avatar menu > Offline AI setup before disconnecting.
 Use the same Chrome profile and localhost address when you return.
 """

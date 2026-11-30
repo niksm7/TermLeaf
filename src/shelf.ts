@@ -165,9 +165,7 @@ export function legacyBook(b: Book): Volume {
     legacyId: b.id,
   };
 }
-export async function seedShelf(owner: string) {
-  const key = bookKey(owner, "starter");
-  if (await read(key)) return;
+function heatSample(): Volume {
   const b = legacyBook(sample());
   b.id = "starter";
   b.sample = true;
@@ -178,7 +176,55 @@ export async function seedShelf(owner: string) {
     text: "Two cups started at 80 °C. After ten minutes the covered cup was at 68 °C and the open cup at 60 °C. After twenty minutes the covered cup was at 58 °C and the open cup at 46 °C.",
     image: "brand/heat-loss-cups.webp",
   };
-  await put(key, b);
+  return b;
+}
+
+const additionalSamples: Volume[] = [
+  {
+    id: "starter-tram",
+    title: "The last tram to the museum",
+    sample: true,
+    count: 2,
+    pages: [
+      {
+        title: "Two routes from Harbor to Museum",
+        image: "brand/museum-tram.webp",
+        text: "The direct tram from Harbor to Museum takes 19 minutes. On the other route, Harbor to Union takes 6 minutes. Changing trains at Union takes 2 minutes, and Union to Museum takes 9 minutes. Both routes leave Harbor at the same time.",
+      },
+      {
+        title: "Announcement at Harbor",
+        text: "Tonight the change at Union takes five minutes longer than usual. Travel times on board both trams stay the same. Decide whether to change trains, and explain which part of the timetable changes your answer.",
+      },
+    ],
+  },
+  {
+    id: "starter-market",
+    title: "Did a bridge change the market?",
+    sample: true,
+    count: 2,
+    pages: [
+      {
+        title: "Three entries from Merewick",
+        image: "brand/merewick-ledger.webp",
+        text: "In this fictional town, the clerk counted 18 toll-paying stalls on the first Saturday in May 1842. East Bridge opened to carts in September 1844. In May 1846 the clerk counted 27 toll-paying stalls on the corresponding Saturday.",
+      },
+      {
+        title: "What the clerk counted",
+        text: "The entries count paying stalls on one Saturday each. They do not count shoppers, sales or untaxed stalls. The council minute gives the date the bridge opened. The records do not say why traders came. Build an argument and name one further record that could help test it.",
+      },
+    ],
+  },
+];
+export async function seedShelf(owner: string) {
+  const key = (id: string) => bookKey(owner, id);
+  const marker = "desk/" + owner + "/starter-edition-2";
+  if (await read(marker)) return;
+  const samples = [heatSample(), ...additionalSamples];
+  const existing = await Promise.all(samples.map(book => read(key(book.id))));
+  const records: (readonly [string, unknown])[] = samples.flatMap((book, i) =>
+    existing[i] ? [] : [[key(book.id), book] as const],
+  );
+  await putRecords([...records, [marker, true]]);
 }
 async function earlierState(): Promise<{ books: Book[] } | undefined> {
   return native

@@ -38,7 +38,7 @@ export function mountOfflineSetup(box: HTMLDetailsElement) {
       guide += " For pages, save a Gemini caption while online. In Chill zone, online AI saves a drawing caption when you send a story turn.";
     } else if (text === "unavailable" || image === "unavailable") {
       guide = window.TermleafAndroid
-        ? "Update Android and AICore on a compatible device. Guided activities work while the model is unavailable."
+        ? "On a compatible phone, update Android AICore in Google Play. Leave Wi-Fi on while it initializes, return here and choose Check again. Source-based practice is available now."
         : "Use up-to-date desktop Chrome with sufficient storage. Check chrome://on-device-internals for eligibility. For Nano 4, check the Gemma 4 for built-in AI setting in chrome://flags.";
     }
     if (voice !== "available") {
@@ -50,6 +50,9 @@ export function mountOfflineSetup(box: HTMLDetailsElement) {
       row("Image AI", ios ? "Online with permission" : labels[image] || "Unavailable here") +
       row("Speech to text", labels[voice] || "Type a transcript") + "</dl>" +
       (guide.trim() ? "<p>" + esc(guide.trim()) + "</p>" : "") +
+      (window.TermleafAndroid && text === "unavailable"
+        ? '<p><a href="https://play.google.com/store/apps/details?id=com.google.android.aicore">Open Android AICore in Google Play</a></p>'
+        : "") +
       (downloadNote ? '<p role="status">' + esc(downloadNote) + "</p>" : "") +
       '<div class="actions">' +
       (canDownload && !pending && navigator.onLine ? button("model", "Download offline AI") : "") +

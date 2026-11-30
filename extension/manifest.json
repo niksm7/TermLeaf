@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Termleaf \u00b7 Clip and study",
   "description": "Save a passage or diagram from the current tab and use it in your Termleaf study desk.",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "permissions": [
     "activeTab",
     "sidePanel",

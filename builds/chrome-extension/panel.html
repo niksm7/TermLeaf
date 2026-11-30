@@ -26,6 +26,7 @@
           <label>What should we call you?<input id="panelName" maxlength="60" required></label>
           <label>Age<input type="number" id="panelAge" min="1" step="1" required></label>
           <label>How do you like to learn?<select id="panelStyle"></select></label>
+          <label id="panelAddressLabel" hidden>Judge setup URL<input id="panelAddress" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"><small>Paste the URL from your private testing instructions to enable online Gemini. You can also add it later.</small></label>
           <button class="primary" type="submit">Open my notebook</button>
         </form>
         <button id="setupProfile" class="link">More sign-in and device options ↗</button>
@@ -33,6 +34,13 @@
       <section id="captureDesk" hidden>
         <h1>Clip this page</h1>
         <p>Keep a passage or diagram beside your books.</p>
+        <details id="panelConnection" hidden>
+          <summary id="connectionTitle">Set up online Gemini</summary>
+          <form id="connectionForm" class="stack">
+            <label>Judge setup URL<input id="updatedAddress" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" required><small>Use the address supplied with your judge login.</small></label>
+            <button type="submit" class="soft">Save connection</button>
+          </form>
+        </details>
         <div class="actions">
           <button id="selection" class="soft">Capture selection</button
           ><button id="figure" class="soft">Crop a figure</button>

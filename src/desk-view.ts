@@ -61,7 +61,7 @@ export function authView(signup: boolean, emailOpen: boolean) {
     "<small>Works offline. Anyone using this device profile can open its books.</small></section></div>"
   );
 }
-export function profileView(p?: Profile, earlier = false) {
+export function profileView(p?: Profile, earlier = false, judge = false, configured = false) {
   return (
     '<section class="onboard paper"><p class="eyebrow">' +
     (p ? "Your profile" : "Make this desk yours") +
@@ -84,7 +84,11 @@ export function profileView(p?: Profile, earlier = false) {
           "</span></label>",
       )
       .join("") +
-    '</div></fieldset><label class="check"><input type="checkbox" id="cloud" ' +
+    "</div></fieldset>" +
+    (judge ? '<label>Judge setup URL<input id="judgeAddress" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="judgeHint"><small id="judgeHint">' +
+      (configured ? "Saved on this device. Paste a replacement only if your instructions change." : "Paste the URL from your private testing instructions to enable online Gemini on this device.") +
+      '</small></label>' : "") +
+    '<label class="check"><input type="checkbox" id="cloud" ' +
     (p?.cloud ? "checked" : "") +
     '><span>Use online AI when needed<small>The private judging account can send selected material to Gemini. In Chill zone, sending a story turn also saves a caption of your drawing for offline use.</small></span></label><button class="primary">' +
     (p ? "Save profile" : "Open my study desk") +

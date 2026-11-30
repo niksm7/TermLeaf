@@ -13,19 +13,22 @@ const config = process.env.TERMLEAF_FIREBASE_WEB
   : JSON.parse(await fs.readFile("config/web.json", "utf8"));
 if (config && config.projectId !== "termleaf-515623")
   throw Error("Firebase configuration targets a different project.");
+const fingerprint = (await fs.readFile("config/judge-relay.sha256", "utf8")).trim();
+if (!/^[0-9a-f]{64}$/.test(fingerprint)) throw Error("Invalid judging relay fingerprint.");
+const firebaseDefines = { __CONFIG__: JSON.stringify(config), __RELAY_FINGERPRINT__: JSON.stringify(fingerprint) };
 await build({
   entryPoints: ["src/desk.ts"],
   bundle: true,
   minify: true,
   target: "es2022",
   outfile: dst + "/app.js",
-  define: { __CONFIG__: JSON.stringify(config) },
+  define: firebaseDefines,
 });
 await build({
   entryPoints: ["src/extension-signin.ts"],
   bundle: true, minify: true, target: "es2022",
   outfile: dst + "/extension-signin.js",
-  define: { __CONFIG__: JSON.stringify(config) },
+  define: firebaseDefines,
 });
 await build({
   entryPoints: ["src/pdf.ts"],
@@ -65,7 +68,7 @@ await build({
   entryPoints: ["extension/panel.ts", "extension/worker.ts", "extension/google-result.ts"],
   outdir: "builds/chrome-extension",
   supported: { "template-literal": false },
-  define: { __CONFIG__: JSON.stringify(config) },
+  define: firebaseDefines,
   bundle: true,
   minify: true,
   target: "es2022",
@@ -92,5 +95,5 @@ await fs.copyFile("hosting/retire-desk.js", callbackDir + "/sw.js");
 await fs.copyFile("hosting/extension-cloud.html", callbackDir + "/extension-cloud.html");
 await build({
   entryPoints:["src/extension-cloud.ts"], outfile:callbackDir + "/extension-cloud.js",
-  bundle:true, minify:true, target:"es2022", define:{__CONFIG__:JSON.stringify(config)},
+  bundle:true, minify:true, target:"es2022", define:firebaseDefines,
 });

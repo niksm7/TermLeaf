@@ -78,6 +78,8 @@ import {
 } from "./activity-media";
 import { speechStatus, captions } from "./speech";
 
+import { savedAddress, saveJudgeAddress, setupHint } from "./judge-setup";
+
 const root = document.getElementById("app")!;
 
 async function finishLaunch() {
@@ -103,6 +105,7 @@ let owner = "",
   books: Volume[] = [],
   sessions: Lesson[] = [];
 let hasEarlier = false;
+let judge = false;
 let tourStep = -1;
 const tourKey = (id: string) => "desk/tour/" + id;
 let screen = "auth",
@@ -387,7 +390,7 @@ async function render() {
     screen === "auth"
       ? authView(signup, emailOpen)
       : screen === "profile"
-        ? profileView(profile, hasEarlier && !!profile)
+        ? profileView(profile, hasEarlier && !!profile, judge, !!savedAddress(owner))
         : screen === "home"
           ? homeView(profile!, sessions, books)
           : screen === "library"
@@ -403,6 +406,8 @@ async function render() {
   root.innerHTML =
     header(profile) +
     '<main id="main">' +
+    (screen === "home" && judge && !savedAddress(owner)
+      ? btn("profile", "Set up online Gemini", "soft") : "") +
     content +
     '<p id="notice" role="status" aria-live="polite"></p></main>' +
     (profile && isTab(screen) ? navigationView(screen) : "");
@@ -487,7 +492,10 @@ async function restore(): Promise<void> {
     [p, step] = who ? await Promise.all([
       read<Profile>(profileKey(who)), read<number>(tourKey(who)),
     ]) : [];
+  const user = auth.currentUser;
+  const claims = user && user.uid === who ? await user.getIdTokenResult().catch(() => undefined) : undefined;
   if (turn !== version) return;
+  judge = claims?.claims.termleafCloud === true;
   if (who !== owner) {
     setup = stateFor("read");
     roughPages = [];
@@ -1313,6 +1321,11 @@ root.addEventListener("submit", (e) => {
       if (!isNumericAge(p.age)) throw Error("Enter your age in whole years.");
       if (!p.name || !styles.includes(p.style))
         throw Error("Enter your name and choose a study style.");
+      if (judge) {
+        const address = value("judgeAddress");
+        if (address) await saveJudgeAddress(owner, address);
+        else if (p.cloud && !savedAddress(owner)) throw Error(setupHint);
+      }
       await putRecords(profile ? [[profileKey(owner), p]] : [[profileKey(owner), p], [tourKey(owner), 0]]);
       profile = p;
       if (location.hash === "#profile") history.replaceState(null, "", "#home");

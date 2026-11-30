@@ -1,3 +1,4 @@
+import { savedAddress, verifiedEndpoint } from "./judge-setup";
 import { auth } from "./desk-auth";
 import { native, bridge } from "./native";
 import {
@@ -11,6 +12,7 @@ const origin = "https://termleaf-515623.firebaseapp.com";
 const restricted =
   "Online Gemini is available with the private judging account. You can still study on this device.";
 function askFromPanel(
+  address: string,
   token: string,
   payload: CloudPayload,
   signal: AbortSignal,
@@ -49,7 +51,7 @@ function askFromPanel(
     };
     frame.onload = () =>
       frame.contentWindow?.postMessage(
-        { type: "termleaf-clip-reply", token, payload },
+        { type: "termleaf-clip-reply", address, token, payload },
         origin,
         [port2],
       );
@@ -67,10 +69,11 @@ export async function judgeReply(
   // A judge may have signed in before receiving cloud access.
   if (id.claims.termleafCloud !== true) id = await user.getIdTokenResult(true);
   if (id.claims.termleafCloud !== true) throw Error(restricted);
+  const address = await verifiedEndpoint(savedAddress(user.uid));
   if (location.protocol === "chrome-extension:")
-    return askFromPanel(id.token, payload, signal);
+    return askFromPanel(address, id.token, payload, signal);
   const check = native
     ? await bridge("appCheck", "", signal)
     : await webAttestation();
-  return requestCloud(id.token, check, payload, signal);
+  return requestCloud(address, id.token, check, payload, signal);
 }

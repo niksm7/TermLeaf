@@ -1,4 +1,5 @@
 // This module runs on the registered HTTPS App Check origin, outside the extension.
+import { verifiedEndpoint } from "./judge-setup";
 import { requestCloud, webAttestation } from "./cloud-transport";
 window.addEventListener("message", async (event) => {
   if (
@@ -11,8 +12,9 @@ window.addEventListener("message", async (event) => {
     return;
   const port = event.ports[0];
   try {
-    const { token, payload } = event.data;
+    const { address, token, payload } = event.data;
     if (
+      typeof address !== "string" ||
       typeof token !== "string" ||
       token.length > 16384 ||
       typeof payload?.text !== "string"
@@ -20,6 +22,7 @@ window.addEventListener("message", async (event) => {
       throw Error("Invalid clipping request.");
     port.postMessage(
       await requestCloud(
+        await verifiedEndpoint(address),
         token,
         await webAttestation(),
         payload,

@@ -1,7 +1,27 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { once } from "node:events";
 
 // Exercise the real UI and persistent library with a controlled native model bridge.
 export async function checkDrawingCaptions(browser, url) {
+  // Serve this test's own relay fingerprint, including in the service worker's offline cache.
+  const address = "https://caption-fixture.run.app";
+  const realPin = (await readFile("config/judge-relay.sha256","utf8")).trim();
+  const fixturePin = createHash("sha256").update(address + "/reply").digest("hex");
+  const origin = new URL(url).origin;
+  const fixture = createServer(async (req,res) => {
+    try {
+      const resource = new URL(req.url, origin);
+      if (resource.origin !== origin) { res.writeHead(400).end(); return; }
+      const source = await fetch(resource);
+      res.writeHead(source.status, {"Content-Type":source.headers.get("content-type") || "application/octet-stream"});
+      res.end(resource.pathname === "/app.js" ? (await source.text()).replaceAll(realPin, fixturePin)
+        : Buffer.from(await source.arrayBuffer()));
+    } catch { res.writeHead(500).end(); }
+  }).listen(0,"127.0.0.1");
+  await once(fixture, "listening");
   const ctx = await browser.newContext({ viewport: { width: 430, height: 880 } });
   try {
     const now = Math.floor(Date.now() / 1000);
@@ -60,12 +80,17 @@ export async function checkDrawingCaptions(browser, url) {
       await idle();
     };
     const count = () => p.evaluate(() => window.captionProbe.images);
-    await p.goto(url);
+    await p.goto("http://127.0.0.1:" + fixture.address().port);
     await p.locator(".email-panel summary").click();
     await p.locator("#email").fill(email); await p.locator("#password").fill("test-password");
     await p.locator("#account button.primary").click();
     await p.locator("#name").fill("Mira"); await p.locator("#age").fill("20");
     await p.getByText("Step by step",{exact:true}).click();
+    await p.locator("#judgeAddress").fill("https://different-fixture.run.app");
+    await p.getByRole("button",{name:"Open my study desk"}).click();
+    await p.getByText(/address does not match this build/).waitFor();
+    assert.equal(await count(), 0);
+    await p.locator("#judgeAddress").fill(address);
     await p.getByRole("button",{name:"Open my study desk"}).click();
     await click("tour-skip");
     await startStory();
@@ -111,5 +136,5 @@ export async function checkDrawingCaptions(browser, url) {
     await p.locator("#clearDrawing").click(); await p.locator("#confirmClear").click(); await idle();
     assert.equal(await p.locator(".saved-caption").count(),0);
     console.log("Drawing captions: automatic, one-time permission, cache, offline reopen, edits, failure, retry and clear");
-  } finally { await ctx.close(); }
+  } finally { await ctx.close(); fixture.close(); fixture.closeAllConnections(); }
 }

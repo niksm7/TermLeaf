@@ -16,6 +16,7 @@ import {
 } from "../src/shelf";
 import { coach } from "../src/study-coach";
 import { turnsView } from "../src/desk-view";
+import { savedAddress, saveJudgeAddress } from "../src/judge-setup";
 import { generate } from "../src/ai";
 import { account, auth, authMessage, ownerId } from "../src/desk-auth";
 const $ = <T extends HTMLElement = HTMLInputElement>(n: string) =>
@@ -30,9 +31,9 @@ let profile: Profile | undefined;
 let approved = false;
 let asking = false;
 function routes() {
-  $("onlineAsk").hidden = !approved || !navigator.onLine;
+  $("onlineAsk").hidden = !approved || !savedAddress(owner) || !navigator.onLine;
   $("routeNote").textContent = approved && navigator.onLine
-    ? "Online sends this clip and your question to Gemini. Device replies stay here."
+    ? !savedAddress(owner) ? "Choose Set up online Gemini above and paste your judge URL." : "Online sends this clip and your question to Gemini. Device replies stay here."
     : navigator.onLine ? "Device AI and guided study are available. Online Gemini requires the judging account."
     : "Offline. Use the downloaded device model or guided study.";
 }
@@ -83,6 +84,7 @@ for (const id of ["panelSignIn", "panelProfile"]) {
       } else {
         const who = await ownerId(), name = $("panelName").value.trim(), age = $("panelAge").value;
         if (!who || !name || !isNumericAge(age)) throw Error("Enter a name and a whole number for age.");
+        if (approved && $("panelAddress").value.trim()) await saveJudgeAddress(who, $("panelAddress").value);
         await put(profileKey(who), {name, age, style:$("panelStyle").value, cloud:false} satisfies Profile);
       }
       tell("");
@@ -90,6 +92,18 @@ for (const id of ["panelSignIn", "panelProfile"]) {
     } catch (e) { tell(authMessage(e)); } finally { button.disabled = false; }
   };
 }
+$<HTMLFormElement>("connectionForm").onsubmit = async event => {
+  event.preventDefault();
+  try {
+    await checkOwner();
+    if (!approved) throw Error("Sign in with the judging account.");
+    await saveJudgeAddress(owner, $("updatedAddress").value);
+    $("updatedAddress").value = "";
+    $<HTMLDetailsElement>("panelConnection").open = false;
+    await load();
+    tell("Online Gemini is ready on this device.");
+  } catch (e) { tell(authMessage(e)); }
+};
 async function load() {
   const who = await ownerId();
   if (owner && who !== owner) {
@@ -101,6 +115,8 @@ async function load() {
     $("marginQuestion").value = "";
     pic = undefined;
     $("quote").value = "";
+    $("panelAddress").value = "";
+    $("updatedAddress").value = "";
     $("title").value = "";
     url = "";
     timeMs = undefined;
@@ -127,6 +143,12 @@ async function load() {
     approved = result?.claims.termleafCloud === true;
     routes();
   }
+  $("panelAddressLabel").hidden = !approved;
+  $("panelConnection").hidden = !p || !approved;
+  const configured = !!savedAddress(owner);
+  $("connectionTitle").textContent = configured ? "Online Gemini connection" : "Set up online Gemini";
+  if (approved && p && !configured) $<HTMLDetailsElement>("panelConnection").open = true;
+  if (p) $("panelAddress").value = "";
   if (!p) return;
   const books = (await booksFor(owner)).filter((b) => !b.pdf && !b.sample);
   const current = $("target").value;

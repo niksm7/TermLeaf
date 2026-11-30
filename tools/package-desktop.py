@@ -19,7 +19,7 @@ Stop the local server with Ctrl+C after testing.
 
 Choose Continue with email. If the form says Create account, choose
 Already have an account? Sign in. Use the private credentials supplied to judges.
-Complete the profile and enable Use online AI when needed to try cloud Gemini.
+Paste the private judge setup URL in the profile and enable Use online AI when needed to try cloud Gemini.
 The local server serves files only. Chrome signs in with Firebase. The judge account and Firebase App Check authorize
 cloud Gemini through Termleaf’s relay. Keep this server running even when you switch off Wi-Fi.
 Try The last tram to the museum or Did a bridge change the market? from the Library.

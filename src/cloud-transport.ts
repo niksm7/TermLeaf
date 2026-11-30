@@ -7,8 +7,7 @@ import {
 import type { Attachment } from "./ai";
 
 declare const __CONFIG__: FirebaseOptions & { siteKey: string };
-const endpoint =
-  "https://termleaf-judge-cloud-87617095209.us-central1.run.app/reply";
+import { verifiedEndpoint } from "./judge-setup";
 let webCheck: ReturnType<typeof initializeAppCheck> | undefined;
 export async function webAttestation() {
   if (!webCheck) {
@@ -24,12 +23,16 @@ export async function webAttestation() {
 export type CloudPayload = { text: string; media?: Attachment };
 export type CloudReply = { text: string; route: string };
 export async function requestCloud(
+  address: string,
   token: string,
   check: string,
   payload: CloudPayload,
   signal?: AbortSignal,
 ): Promise<CloudReply> {
+  const endpoint = await verifiedEndpoint(address);
   const response = await fetch(endpoint, {
+    redirect: "error",
+    referrerPolicy: "no-referrer",
     method: "POST",
     signal,
     cache: "no-store",
